@@ -29,7 +29,8 @@ export type IconName =
   | 'duplicate'
   | 'reset'
   | 'bulletin'
-  | 'import';
+  | 'import'
+  | 'edit';
 
 export interface IconProps {
   name: IconName;
@@ -223,6 +224,15 @@ function paths(name: IconName) {
           <path d="M8 2.5v7.5" />
           <path d="M4.8 7l3.2 3.2 3.2-3.2" />
           <path d="M2.5 11v2.5h11v-2.5" />
+        </>
+      );
+    // Pencil: a slanted barrel with the tip resting on a baseline — rename
+    // or edit the thing this sits beside.
+    case 'edit':
+      return (
+        <>
+          <path d="M3 13l.6-3.1 6.9-6.9 2.5 2.5-6.9 6.9z" />
+          <path d="M9 4.5l2.5 2.5" />
         </>
       );
   }

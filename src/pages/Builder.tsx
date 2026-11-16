@@ -3019,22 +3019,6 @@ function PmlPalettePane({
 }) {
   return (
     <div style={{ flex: 1, overflow: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <div
-        style={{
-          padding: '6px 8px',
-          background: SW_COLORS.paperDeep,
-          border: `1px dashed ${SW_COLORS.line}`,
-          borderRadius: 4,
-          fontSize: 11,
-          color: SW_COLORS.muted,
-          lineHeight: 1.4,
-        }}
-      >
-        Drop a block to model one piece of the floor — a bundle source,
-        an op station, a buffer, an inspection gate. Wire them in the
-        <strong> PROCESS</strong> view by clicking port dots.
-      </div>
-
       {APPAREL_BLOCK_GROUPS.map((group) => {
         const presets = apparelPresetsInGroup(group.id);
         if (presets.length === 0) return null;
@@ -3202,13 +3186,6 @@ function CanvasSVG(props: CanvasSVGProps) {
   const floorBR = P(gMaxX, gMaxY);
   const floorBL = P(gMinX, gMaxY);
 
-  // Ghost outline of the original factory footprint — keeps the user
-  // oriented while still allowing drops anywhere outside it.
-  const factoryTL = P(0, 0);
-  const factoryTR = P(twin.gridW, 0);
-  const factoryBR = P(twin.gridW, twin.gridH);
-  const factoryBL = P(0, twin.gridH);
-
   return (
     <svg
       width="100%"
@@ -3250,20 +3227,6 @@ function CanvasSVG(props: CanvasSVGProps) {
           views rule the same paper. Pitch comes from `projection`, so this
           is a diamond lattice in ISO and a square one in 2D with no branch. */}
       <CanvasGrid projection={projection} cam={cam} stageSize={stageSize} />
-
-      {/* Original factory footprint — drawn as a faint outline so the user
-          retains a "you are here" reference inside the otherwise infinite
-          surface. Pointer-events disabled so the floor underneath still
-          receives canvas-background clicks for panning. */}
-      <polygon
-        points={ptsToStr([factoryTL, factoryTR, factoryBR, factoryBL])}
-        fill="none"
-        stroke="#E8EDF52E"
-        strokeWidth={1.2}
-        strokeDasharray="6 4"
-        style={{ pointerEvents: 'none' }}
-      />
-
 
       {/* SEWING LINE BANDS — translucent halo around the convex bounding box
           of each line's member workstations. Drawn above departments so the
@@ -6265,7 +6228,7 @@ function LinePolicyEditor({
       >
           <div>
             <label style={{ ...fieldLabel, marginTop: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
-              <span>Piece flow</span>
+              <span>Flow</span>
               <HelpDot label="What do the flow types mean?">
                 <div style={{ marginBottom: 4 }}>
                   <strong>Bundle</strong> — pieces move together; a station
@@ -6287,8 +6250,8 @@ function LinePolicyEditor({
               size="sm"
               width="100%"
               options={[
-                { value: 'yes', label: 'Piece-by-piece' },
-                { value: 'no', label: 'Batched (bundle)' },
+                { value: 'yes', label: 'Piece' },
+                { value: 'no', label: 'Bundle' },
               ]}
             />
           </div>

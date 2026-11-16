@@ -1,6 +1,6 @@
 import { SW_COLORS, SW_FONTS, SW_RADIUS } from '../design/tokens';
 import { alpha } from '../design/color-utils';
-import { Card, Button, Stat, Tag, HudSelect, EmptyState, NewGarmentTemplateDialog, NumberInput, useConfirm, Icon, ViewTitle } from '../components';
+import { Card, Button, Stat, Tag, HudSelect, EmptyState, NewGarmentTemplateDialog, NumberInput, useConfirm, Icon, ViewTitle, type IconName } from '../components';
 import { useRef, useState, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -129,6 +129,10 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
   const [importSummary, setImportSummary] = useState<string | null>(null);
   const [newGarmentOpen, setNewGarmentOpen] = useState(!!openNewGarment);
   const importInputRef = useRef<HTMLInputElement | null>(null);
+  /** The name being typed while the garment field is in rename mode; null
+   *  while it is the selector. A draft, so Escape can abandon it and an
+   *  emptied field never becomes the garment's name. */
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
 
   const handleImportPick = (files: FileList | null) => {
     if (!files || files.length === 0) return;
@@ -285,6 +289,12 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
     project.patchGarment(garmentId, builtIn, p);
   }
 
+  function commitName() {
+    const next = nameDraft?.trim();
+    if (next && next !== garment.name) patch({ name: next });
+    setNameDraft(null);
+  }
+
   function addOp() {
     const newOp: Operation = {
       id: `${garmentId}-${Date.now().toString(36)}`,
@@ -312,21 +322,53 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {/* Garment picker + meta */}
       <Card padding={16}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', marginBottom: 12 }}>
-          <span style={{ fontFamily: SW_FONTS.mono, fontSize: 10, fontWeight: 700, color: SW_COLORS.muted, letterSpacing: '0.5px' }}>GARMENT</span>
-          <HudSelect
-            value={garmentId}
-            onChange={setGarmentId}
-            variant="light"
-            width={280}
-            options={garments.all.map((g) => ({
-              value: g.id,
-              label: g.name.replace(/\s*\(.*\)/, '') + (project.garmentEdits[g.id] ? ' ●' : ''),
-              meta: `${g.operations.length} ops`,
-            }))}
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14, flexWrap: 'wrap', marginBottom: 12 }}>
+          {/* Label above the field, the same anatomy as Description below. */}
+          <div>
+          <div style={{ fontSize: 11, fontWeight: 700, color: SW_COLORS.muted, marginBottom: 4 }}>Garment</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          {/* One field for the garment's name. It is the selector; the pencil
+              turns it into a text box to rename the garment in place. There
+              used to be a separate Name input below repeating this value. */}
+          {nameDraft === null ? (
+            <HudSelect
+              value={garmentId}
+              onChange={setGarmentId}
+              variant="light"
+              width={280}
+              options={garments.all.map((g) => ({
+                value: g.id,
+                label: g.name + (project.garmentEdits[g.id] ? ' ●' : ''),
+                meta: `${g.operations.length} ops`,
+              }))}
+            />
+          ) : (
+            <input
+              autoFocus
+              value={nameDraft}
+              onChange={(e) => setNameDraft(e.target.value)}
+              onFocus={(e) => e.target.select()}
+              onBlur={commitName}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') commitName();
+                if (e.key === 'Escape') setNameDraft(null);
+              }}
+              aria-label="Garment name"
+              style={{ ...headerField, width: 280, marginRight: 4, height: 34, padding: '6px 10px', borderColor: SW_COLORS.brand }}
+            />
+          )}
+          {/* Every action on the garment, as icons beside its field. The
+              tooltip carries the name each one used to spell out. */}
+          <IconAction
+            icon={nameDraft === null ? 'edit' : 'check'}
+            title="Rename garment"
+            tone={nameDraft === null ? 'muted' : 'brand'}
+            // Keeps focus in the text box, so a click here while renaming
+            // does not blur-commit and then reopen the field.
+            keepFocus
+            onClick={() => (nameDraft === null ? setNameDraft(garment.name) : commitName())}
           />
-          <div style={{ flex: 1 }}/>
-          <Button variant="secondary" size="sm" icon="+" title="New garment" onClick={() => setNewGarmentOpen(true)}>New</Button>
+          <IconAction icon="plus" title="New garment" onClick={() => setNewGarmentOpen(true)} />
           {/* Import from Excel — feeds an industry operation-breakdown sheet
               (any standard ERP-exported bulletin) through
               `parseGarmentXlsx` and previews the result in a confirm modal.
@@ -342,39 +384,32 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
               e.target.value = '';
             }}
           />
-          <Button
-            variant="secondary"
-            size="sm"
-            icon="⇣"
-            title="Import garments from Excel"
+          <IconAction
+            icon="import"
+            title={importing ? 'Reading…' : 'Import garments from Excel'}
             onClick={() => importInputRef.current?.click()}
             disabled={importing}
-          >
-            {importing ? 'Reading…' : 'Import'}
-          </Button>
+          />
           {/* Built-in edited rows expose a Reset that drops the override but
               keeps the garment in the picker — separate from the delete
               action, which removes it from the library entirely. */}
           {isBuiltIn && isEdited && (
-            <Button
-              variant="secondary"
-              size="sm"
+            <IconAction
+              icon="reset"
               title="Reset to built-in"
               onClick={async () => {
                 if (await confirm({ title: 'Reset garment', message: `Reset ${garment.name} back to its built-in defaults? Your edits will be discarded.`, confirmLabel: 'Reset' })) {
                   project.resetGarment(garmentId);
                 }
               }}
-            >
-              Reset
-            </Button>
+            />
           )}
           {/* Delete works for every garment — built-ins are hidden from the
               picker (and their edits dropped) while customs are removed. */}
-          <Button
-            variant="danger"
-            size="sm"
+          <IconAction
+            icon="trash"
             title="Delete garment"
+            tone="alarm"
             onClick={async () => {
               if (!(await confirm({ title: 'Delete garment', message: `Delete ${garment.name}?`, confirmLabel: 'Delete', variant: 'danger' }))) return;
               const remaining = garments.all.filter((g) => g.id !== garmentId);
@@ -386,9 +421,9 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
               }
               setGarmentId(nextId);
             }}
-          >
-            Delete
-          </Button>
+          />
+          </div>
+          </div>
         </div>
         {hiddenIds.length > 0 && (
           <div style={{
@@ -424,16 +459,7 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
         )}
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, alignItems: 'start' }}>
-          {/* Left column — Name and Description as peer text fields. They sit
-              at the same visual level (same label style, same input style,
-              stacked) so neither one feels more important than the other. */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: SW_COLORS.muted, marginBottom: 4 }}>Name</div>
-              <input value={garment.name} onChange={(e) => patch({ name: e.target.value })}
-                aria-label="Garment name"
-                style={headerField}/>
-            </div>
             <div>
               <div style={{ fontSize: 11, fontWeight: 700, color: SW_COLORS.muted, marginBottom: 4 }}>Description</div>
               <input value={garment.description} onChange={(e) => patch({ description: e.target.value })}
@@ -1114,6 +1140,40 @@ function cellInput(width: number): React.CSSProperties {
  * 6.2:1 on `paperDeep`, so both clear AA.
  */
 const HEADER_FIELD_TEXT = SW_COLORS.brand;
+
+/** A borderless icon button for the garment header's action strip. */
+function IconAction({ icon, title, onClick, tone = 'muted', disabled, keepFocus }: {
+  icon: IconName;
+  title: string;
+  onClick: () => void;
+  tone?: 'muted' | 'brand' | 'alarm';
+  disabled?: boolean;
+  keepFocus?: boolean;
+}) {
+  const [hover, setHover] = useState(false);
+  const color = tone === 'alarm' ? SW_COLORS.alarm : tone === 'brand' ? SW_COLORS.brand : hover ? SW_COLORS.ink : SW_COLORS.muted;
+  return (
+    <button
+      type="button"
+      title={title}
+      aria-label={title}
+      disabled={disabled}
+      onMouseDown={keepFocus ? (e) => e.preventDefault() : undefined}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      onClick={onClick}
+      style={{
+        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+        width: 30, height: 30, padding: 0, flex: 'none',
+        border: 'none', borderRadius: SW_RADIUS.sm,
+        background: hover && !disabled ? SW_COLORS.paperEdge : 'transparent',
+        color, cursor: disabled ? 'default' : 'pointer', opacity: disabled ? 0.5 : 1,
+      }}
+    >
+      <Icon name={icon} size={14} />
+    </button>
+  );
+}
 
 const headerField: React.CSSProperties = {
   width: '100%',

@@ -196,7 +196,6 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
   const liveSim = useLineSim();
   const liveRuns = liveSim.runs;
   const runDurationMin = liveSim.spec.durationMin;
-  const runSeed = liveSim.spec.seed;
   /** Sim-minutes the live run has played so far. */
   const elapsedMin = liveRuns[0]?.state.time ?? 0;
   const perLineAggs = useMemo(() => {
@@ -288,13 +287,8 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
       : { width:'100%', height:'100%', overflow:'auto', background: SW_COLORS.paperDeep, padding: 24 }}>
       {/* No kicker or title: the Insights tab strip already says REPORTS and
           the Performance / Line Balance / Scenarios switch below names the
-          view, so the header keeps only the run description and controls. */}
+          view, so the header keeps only the controls. */}
       <SectionHeader
-        sub={
-          tab === 'balance'
-            ? `Read from the twin · ${(reportsTwin.lines ?? []).length} sewing ${(reportsTwin.lines ?? []).length === 1 ? 'line' : 'lines'}`
-            : `Live run · minute ${Math.round(elapsedMin)} of ${runDurationMin}${periodMultiplier > 1 ? ` × ${periodMultiplier} (${periodLabel.toLowerCase()})` : ''} · ${factoryScope ? `Factory of ${factoryLineCount} wired ${factoryLineCount === 1 ? 'line' : 'lines'}` : 'No wired line'} · seed ${runSeed}`
-        }
         right={
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             {/* No line picker here: Reports is only ever shown inside INSIGHTS,
