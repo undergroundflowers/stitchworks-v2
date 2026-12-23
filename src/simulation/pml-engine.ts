@@ -11,12 +11,12 @@
  *   • SelectOutput   — probabilistic pass / fail router (drives QC)
  *   • ResourcePool   — capacity contributor; not in the flow itself
  *   • Conveyor       — treated as a fixed-time Delay (v1)
- *
- * Other PML kinds (Delay, Hold, Wait, Batch, Unbatch, Combine, Match,
- * Assembler, Split, MoveTo, Seize/Release standalone, SelectOutput5)
- * fall through to a degenerate pass-through in v1: they accept an agent
- * and forward it on the first output port immediately. This keeps a
- * partial graph runnable while we extend coverage in follow-up turns.
+ *   • Hold           — gate: passes one agent, then shuts for one cycle
+ *   • Wait           — parks every agent; nothing in a twin can release it
+ *   • Seize          — takes one operator from the line's pool; the operator
+ *                      travels with the agent and works the Services it visits
+ *   • Release        — gives back every operator the agent is carrying, then
+ *                      forwards it like a Queue
  *
  * Architecture:
  *   • One MinHeap of timestamped events (priority queue keyed by sim time).
@@ -146,6 +146,51 @@ export function validatePmlGraph(twin: Twin): PmlIssue[] {
     }
   }
 
+  for (const ws of blockByKind.get('Wait') ?? []) {
+    issues.push({
+      level: 'warn',
+      wsId: ws.id,
+      message: `Wait "${ws.name}" has nothing to release it, so every bundle that reaches it stays there for the rest of the run. Use a Delay for a timed wait or a Hold to pace the flow.`,
+    });
+  }
+
+  // Seize draws on the same pool a Service would, and the operator it takes
+  // is only free again once the bundle reaches a Release.
+  const adj = new Map<string, string[]>();
+  for (const c of twin.connectors) {
+    const list = adj.get(c.fromWsId) ?? [];
+    list.push(c.toWsId);
+    adj.set(c.fromWsId, list);
+  }
+  for (const ws of blockByKind.get('Seize') ?? []) {
+    if (!poolScopes.has(ws.lineId ?? FACTORY_POOL_KEY)) {
+      issues.push({
+        level: 'warn',
+        wsId: ws.id,
+        message: `Seize "${ws.name}" has no ResourcePool on its ${ws.lineId ? 'line' : 'factory floor'}, so there is no operator to take and bundles pass straight through.`,
+      });
+      continue;
+    }
+    const seen = new Set<string>([ws.id]);
+    const frontier = [ws.id];
+    let released = false;
+    while (frontier.length > 0 && !released) {
+      for (const next of adj.get(frontier.pop()!) ?? []) {
+        if (seen.has(next)) continue;
+        seen.add(next);
+        frontier.push(next);
+        if (wsKind.get(next) === 'Release') released = true;
+      }
+    }
+    if (!released) {
+      issues.push({
+        level: 'warn',
+        wsId: ws.id,
+        message: `Seize "${ws.name}" has no Release after it, so each operator it takes stays with the bundle until the bundle leaves the line.`,
+      });
+    }
+  }
+
   // Per-block parameter sanity + dangling-port checks
   const incomingByWs = new Map<string, number>();
   const outgoingByWs = new Map<string, number>();
@@ -208,12 +253,6 @@ export function validatePmlGraph(twin: Twin): PmlIssue[] {
   // bounded depth (5 hops) to keep this O(n).
   const SHIFT_MIN = 480;
   const AGENT_BUDGET_THRESHOLD = 500_000;
-  const adj = new Map<string, string[]>();
-  for (const c of twin.connectors) {
-    const list = adj.get(c.fromWsId) ?? [];
-    list.push(c.toWsId);
-    adj.set(c.fromWsId, list);
-  }
   for (const ws of blockByKind.get('Source') ?? []) {
     const r = getBlockParams(ws);
     let estimatedAgents = (r.sourceRatePerHr * SHIFT_MIN) / 60;
@@ -423,7 +462,9 @@ export interface BlockObserved {
   finalQueueLen: number;
   /** Cumulative busy minutes (Service blocks only — 0 for everyone else). */
   busyMin: number;
-  /** Cumulative seized resource-units across the run (Service / Assembler). */
+  /** Cumulative operator-minutes drawn from the pool by this block. A Service
+   *  counts the pieces it drew an operator for; a Seize counts every minute an
+   *  operator it took was away from the pool, so the two never overlap. */
   resourceBusyUnitMin: number;
   /** Per-output-port agent count. e.g. SelectOutput sees `pass` vs `fail` here. */
   perPortOut: Record<string, number>;
@@ -638,6 +679,18 @@ interface Agent {
    *  in service, or blocked). Same per-block overwrite semantics as
    *  `queuedAt`. Credits `sojournSumMin` when the agent leaves. */
   enteredBlockAt?: number;
+  /** Operators travelling with this agent: taken at a Seize, given back at a
+   *  Release or when the agent leaves the simulation. */
+  held?: HeldUnit[];
+  /** The current (or latest) Service ran on an operator the agent brought, so
+   *  that Service has no pool unit of its own to give back. */
+  servedByHeld?: boolean;
+}
+
+/** One operator an agent is carrying: whose pool, and which Seize took them. */
+interface HeldUnit {
+  pool: OperatorPool;
+  seizedAt: BlockState;
 }
 
 /** All the precomputed routing for a block — output port → list of next
@@ -718,6 +771,8 @@ type Event =
   // the starved station next happens to be poked. De-duplicated via
   // `poolRetryScheduled`.
   | { time: number; kind: 'poolRelease'; poolKey: string }
+  // A Hold's gate reopens after being shut for one cycle.
+  | { time: number; kind: 'gateOpen'; wsId: string }
   // P5 — zero every queueing accumulator so the end-of-run rollup describes
   // the post-transient regime. Fires once, at `warmupMin`.
   | { time: number; kind: 'warmupReset' }
@@ -732,8 +787,8 @@ interface BlockState {
    *  is the spread of individual waits, which is exactly what the sim is for. */
   discipline: QueueDiscipline;
   /** Internal FIFO queue. Used by Queue, Service (when all units busy),
-   *  Batch (accumulator), Hold (when blocked), SelectOutput, and the
-   *  pass-through fallback — i.e. single-input blocks. */
+   *  Batch (accumulator), Hold (gate shut), Wait (always), Seize (no operator
+   *  free) and Release (next buffer full) — i.e. single-input blocks. */
   queue: Agent[];
   /** Per-INPUT-port FIFO queues. Multi-input blocks (Combine, Match,
    *  Assembler) need to wait until each input has at least one agent
@@ -809,6 +864,16 @@ interface BlockState {
    *  Drained by `retryForward` when the downstream frees a slot. Only Service
    *  / Delay / MoveTo / Conveyor ever populate this. */
   blocked: Agent[];
+  /** Hold-only: sim time the gate next opens. Open whenever `now` is at or
+   *  past it. */
+  gateOpensAt: number;
+  /** Seize-only: operators taken here and not yet given back. */
+  unitsHeld: number;
+  /** ∫unitsHeld dt — operator-minutes. Seize only. */
+  areaUnitsHeld: number;
+  /** Service-only: the part of `busyMin` worked by operators the agents
+   *  brought with them. Those minutes are billed to the Seize. */
+  heldBusyMin: number;
   /** P2 — cumulative minutes this block held ≥1 blocked agent. */
   blockedMin: number;
   /** P2 — sim time the current blocked interval began, or null when not
@@ -1309,6 +1374,9 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
     const shareFactor = shareFactorMap.get(ws.id) ?? 1;
     const line = ws.lineId ? linesById.get(ws.lineId) : undefined;
     const isSync = spec.kind === 'Combine' || spec.kind === 'Assembler';
+    // A Hold runs on the clock, not at an operator's pace, so its time is taken
+    // as authored: no efficiency, no operator share.
+    const isHold = spec.kind === 'Hold';
     // Spec order is kept, so the first wired port is the garment stream. With
     // nothing wired the block falls back to every port and simply never fires,
     // which is what an unconnected join should do.
@@ -1327,8 +1395,12 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
       inflowPieces: 0,
       busyMin: 0,
       inService: 0,
-      cycleMin: cycleMinFor(ws, line, shareFactor, opts.garmentsById),
-      cycleDist: cycleDistFor(ws, opts.garmentsById, line, shareFactor),
+      cycleMin: isHold
+        ? getBlockParams(ws).cycleS / 60
+        : cycleMinFor(ws, line, shareFactor, opts.garmentsById),
+      cycleDist: isHold
+        ? getBlockParams(ws).cycleDist
+        : cycleDistFor(ws, opts.garmentsById, line, shareFactor),
       arrivalIntervalMin: arrivalIntervalFor(ws),
       arrivalDist: arrivalDistFor(ws),
       passProb: passProbFor(ws),
@@ -1344,6 +1416,10 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
       // pre-P2 push-semantics engine.
       sysCapacity: systemCapacityFor(ws, opts.garmentsById),
       blocked: [],
+      gateOpensAt: 0,
+      unitsHeld: 0,
+      areaUnitsHeld: 0,
+      heldBusyMin: 0,
       blockedMin: 0,
       blockedSince: null,
       // P5 queueing observables — all raw, all start empty.
@@ -1419,6 +1495,10 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
     pool.capacity += poolUnitsFor(ws);
     operatorPools.set(key, pool);
   }
+
+  /** Lets the seize path skip its search for carried operators — and every line
+   *  without a Seize run exactly as before. */
+  const seizeBlockCount = [...blocks.values()].filter((b) => b.kind === 'Seize').length;
 
   // ── Build on-demand operators ─────────────────────────────────────────────
   // An operator marked `onDemand` is a resource in the AnyLogic sense: every
@@ -1661,11 +1741,43 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
     pool.lastChangeAt = now;
   }
 
+  /** Take one operator out of a pool. The caller has checked one is free. */
+  function takeUnit(pool: OperatorPool, now: number): void {
+    bumpPoolAccum(pool, now);
+    pool.busy += 1;
+  }
+
+  /** Put one operator back, and wake whoever is queued on the pool. */
+  function returnUnit(pool: OperatorPool, now: number): void {
+    bumpPoolAccum(pool, now);
+    pool.busy = Math.max(0, pool.busy - 1);
+    notifyPoolWaiters(pool, now);
+  }
+
+  /** Give back every operator an agent is carrying. Called by a Release, and
+   *  wherever an agent ceases to exist: operators are people on the line, so
+   *  they must not disappear with a bundle that was sunk, scrapped or lost. */
+  function returnHeld(agent: Agent, now: number): void {
+    if (!agent.held) return;
+    for (const { pool, seizedAt } of agent.held) {
+      advanceAreas(seizedAt, now);
+      seizedAt.unitsHeld -= 1;
+      returnUnit(pool, now);
+    }
+    agent.held = undefined;
+  }
+
+  /** The operators carried by several agents, for the one agent they become. */
+  function pooledHeld(agents: Agent[]): HeldUnit[] | undefined {
+    const all = agents.flatMap((a) => a.held ?? []);
+    return all.length > 0 ? all : undefined;
+  }
+
   /**
    * Advance this block's time-integral accumulators to `now`.
    *
    * MUST be called immediately BEFORE any mutation of `queue`,
-   * `queueByInputPort`, `inService` or `blocked`. The areas are rectangles
+   * `queueByInputPort`, `inService`, `blocked` or `unitsHeld`. The areas are rectangles
    * under piecewise-constant counts, so it is the PRE-change level that earns
    * credit for the elapsed span — calling it after the mutation attributes the
    * span to the wrong level and silently biases every derived ρ̂ / L̄q / L̄.
@@ -1682,6 +1794,7 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
       b.areaL += (waiting + b.inService) * dt;
       b.areaBusyServers += busy * dt;
       b.areaBlockedServers += blocked * dt;
+      b.areaUnitsHeld += b.unitsHeld * dt;
     }
     b.lastAccumAt = now;
   }
@@ -1787,22 +1900,31 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
     // separately for the canvas overlay — see `rotationCells` /
     // `advanceRotationPointer` below.
     const pool = operatorPools.get(poolKeyFor(b.ws));
-    if (pool) {
-      if (pool.busy >= pool.capacity) {
-        // No free unit. Park this station on the pool's wait list so the next
-        // release wakes it — returning bare `false` here is what let a station
-        // that lost the race idle behind a non-empty queue.
+    // An agent that came through a Seize brings its operator along, and that
+    // operator works the station. Drawing a second one would deadlock a
+    // one-operator line: the agent would wait for the person it is holding.
+    const carries = (a: Agent) => a.held?.some((h) => h.pool === pool) ?? false;
+    let carrierIdx = -1;
+    if (pool && pool.busy >= pool.capacity) {
+      // No free unit, so only an agent with its own operator can start.
+      if (seizeBlockCount > 0) carrierIdx = b.queue.findIndex(carries);
+      if (carrierIdx < 0) {
+        // Park this station on the pool's wait list so the next release wakes
+        // it — returning bare `false` here is what let a station that lost the
+        // race idle behind a non-empty queue.
         joinPoolQueue(pool, b.ws.id);
         return false;
       }
-      bumpPoolAccum(pool, now);
-      pool.busy += 1;
     }
     if (opRes) opRes.busy += 1;
     // Areas must be credited at the PRE-shift levels (one more waiting, one
     // fewer in service) before the mutations below.
     advanceAreas(b, now);
-    const a = dequeue(b)!;
+    const a = carrierIdx >= 0 ? b.queue.splice(carrierIdx, 1)[0] : dequeue(b)!;
+    a.servedByHeld = carries(a);
+    if (pool && !a.servedByHeld) takeUnit(pool, now);
+    // Agents left behind may still need the pool even though this one did not.
+    if (pool && a.servedByHeld && starvedOnPool(b)) joinPoolQueue(pool, b.ws.id);
     // Measured queue wait: the span this agent actually spent in the buffer.
     // This is the number Ŵq is built from — not Lq/λ rearranged, which is
     // what made Little's law untestable here before.
@@ -1822,6 +1944,61 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
     // on the agent record itself which we still have here.
     inFlightAgents.set(a.id, a);
     emitFlow('startService', a, b.ws.id);
+    return true;
+  }
+
+  // ── Hold / Seize ──────────────────────────────────────────────────────────
+
+  /** Take one agent out of a server-less block's queue, crediting its wait. */
+  function leaveQueue(b: BlockState, idx: number, now: number): Agent {
+    advanceAreas(b, now);
+    const a = b.queue.splice(idx, 1)[0];
+    b.waitSumMin += Math.max(0, now - (a.queuedAt ?? now));
+    b.waitStarts += 1;
+    b.sojournSumMin += Math.max(0, now - (a.enteredBlockAt ?? now));
+    b.sojournExits += 1;
+    return a;
+  }
+
+  /** Let the next agent through a Hold, then shut the gate for one cycle.
+   *  Agents that arrive meanwhile queue in order. The gate stays open while
+   *  the next buffer is full, and `retryForward` tries again. */
+  function drainHold(b: BlockState, now: number): void {
+    if (b.queue.length === 0 || now < b.gateOpensAt || downstreamFull(b)) return;
+    const a = leaveQueue(b, 0, now);
+    b.gateOpensAt = now + drawCycle(b);
+    pq.push({ time: b.gateOpensAt, kind: 'gateOpen', wsId: b.ws.id });
+    tryForwardFirstOutput(b, a, now);
+  }
+
+  /**
+   * Give the next agent queued at a Seize an operator and send it on. Returns
+   * whether one left. First come, first served; the operator is only taken
+   * once the agent can actually move, so a full buffer downstream does not tie
+   * anyone up here.
+   */
+  function seizeNext(b: BlockState, now: number): boolean {
+    if (b.queue.length === 0 || downstreamFull(b)) return false;
+    const pool = operatorPools.get(poolKeyFor(b.ws));
+    // Rework can bring an agent back while it still has the operator it took
+    // here. It keeps that one instead of queueing for a second.
+    const carries = (a: Agent) => a.held?.some((h) => h.seizedAt === b) ?? false;
+    let idx = 0;
+    if (pool && pool.busy >= pool.capacity) {
+      idx = b.queue.findIndex(carries);
+      if (idx < 0) {
+        joinPoolQueue(pool, b.ws.id);
+        return false;
+      }
+    }
+    const a = leaveQueue(b, idx, now);
+    if (pool && !carries(a)) {
+      takeUnit(pool, now);
+      b.unitsHeld += 1;
+      a.held = [...(a.held ?? []), { pool, seizedAt: b }];
+    }
+    if (pool && b.queue.length > 0) joinPoolQueue(pool, b.ws.id);
+    tryForwardFirstOutput(b, a, now);
     return true;
   }
 
@@ -1854,7 +2031,9 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
       if (retryScheduled.has(fId)) continue;
       const f = blocks.get(fId);
       if (!f) continue;
-      const holding = f.blocked.length > 0 || (f.kind === 'Queue' && f.queue.length > 0);
+      const buffers =
+        f.kind === 'Queue' || f.kind === 'Hold' || f.kind === 'Seize' || f.kind === 'Release';
+      const holding = f.blocked.length > 0 || (buffers && f.queue.length > 0);
       if (!holding) continue;
       retryScheduled.add(fId);
       pq.push({ time: now, kind: 'retryForward', wsId: fId });
@@ -1902,7 +2081,9 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
    *  given seed always resolves contention the same way.
    *
    *  Terminates: each pass either consumes a unit (bounded by `capacity`) or
-   *  drops a waiter (bounded by the list length). */
+   *  drops a waiter (bounded by the list length). An agent that brought its own
+   *  operator consumes neither, so if those use up the guard the rest of the
+   *  sweep is rescheduled rather than lost. */
   function wakePool(pool: OperatorPool, now: number): void {
     let guard = pool.waiting.length + pool.capacity + 1;
     while (pool.busy < pool.capacity && pool.waiting.length > 0 && guard-- > 0) {
@@ -1913,23 +2094,22 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
       // work queued it goes to the back of the line rather than taking more.
       // A station no longer startable is simply dropped — it re-registers on
       // its next seize attempt.
-      if (tryStartService(b, now) && starvedOnPool(b)) joinPoolQueue(pool, wsId);
+      if (b.kind === 'Seize') seizeNext(b, now); // re-joins by itself
+      else if (tryStartService(b, now) && starvedOnPool(b)) joinPoolQueue(pool, wsId);
     }
+    if (pool.busy < pool.capacity) notifyPoolWaiters(pool, now);
   }
 
   /** Release one occupied server slot (and, for a Service, its dept-pool
-   *  unit). The inverse of the seize in `tryStartService`. */
-  function freeServer(b: BlockState, now: number): void {
+   *  unit). The inverse of the seize in `startService`: `servedByHeld` says the
+   *  agent brought its own operator, so there is no unit to give back. Read it
+   *  off the agent BEFORE forwarding, because the next station overwrites it. */
+  function freeServer(b: BlockState, now: number, servedByHeld: boolean): void {
     advanceAreas(b, now);
     b.inService = Math.max(0, b.inService - 1);
     if (isServer(b)) {
       const pool = operatorPools.get(poolKeyFor(b.ws));
-      if (pool) {
-        bumpPoolAccum(pool, now);
-        pool.busy = Math.max(0, pool.busy - 1);
-        // The returned unit is free — wake whoever is queued on it.
-        notifyPoolWaiters(pool, now);
-      }
+      if (pool && !servedByHeld) returnUnit(pool, now);
       // Hand the on-demand operator back. Nothing is woken here: every call
       // site follows a release with `tryStartService`, which re-dispatches the
       // operator across all of their stations.
@@ -1939,6 +2119,11 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
       // real operator would walk to their other machine.
       const opRes = opResByWs.get(b.ws.id);
       if (opRes) opRes.busy = Math.max(0, opRes.busy - 1);
+      // Capacity counts agents in service, so one leaving is what makes room.
+      // Starting the next piece also notifies, but with a buffer no bigger than
+      // the server count nothing is queued to start, and whoever feeds this
+      // station would wait forever.
+      if (b.sysCapacity !== Infinity) notifyFeeders(b, now);
     }
   }
 
@@ -2003,6 +2188,7 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
         totalProduced += agent.pieces;
         if ((agent.reworkCount ?? 0) === 0) piecesProducedFTR += agent.pieces;
         leadTimeAccum += (now - agent.bornAt) * agent.pieces;
+        returnHeld(agent, now);
         if (stopAtProduced > 0 && stop.at === null && totalProduced >= stopAtProduced) {
           stop.at = now;
         }
@@ -2010,6 +2196,7 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
       case 'Source':
       case 'ResourcePool':
         // Sources have no inputs; ResourcePools are referenced, not flowed.
+        returnHeld(agent, now);
         return;
       case 'Queue':
         // Push semantics — downstream blocks have internal buffers, so
@@ -2057,10 +2244,32 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
         return;
       }
       case 'Hold':
-        // v1: static — agent passes straight through. Hold acts as a
-        // pass-through marker; turn-3 polish will add a real on/off
-        // toggle that buffers agents while closed.
-        emitOnFirstOutput(b, agent, now);
+        agent.queuedAt = now;
+        agent.enteredBlockAt = now;
+        b.queue.push(agent);
+        drainHold(b, now);
+        return;
+      case 'Wait':
+        // Held until an outside trigger, and a twin has no way to author one,
+        // so agents stay for the rest of the run. `validatePmlGraph` says so.
+        agent.queuedAt = now;
+        agent.enteredBlockAt = now;
+        b.queue.push(agent);
+        return;
+      case 'Seize':
+        agent.queuedAt = now;
+        agent.enteredBlockAt = now;
+        b.queue.push(agent);
+        seizeNext(b, now);
+        return;
+      case 'Release':
+        // The operator is free at once, even if the agent then has to wait
+        // here for room in the next buffer.
+        returnHeld(agent, now);
+        agent.queuedAt = now;
+        agent.enteredBlockAt = now;
+        b.queue.push(agent);
+        drainQueue(b, now);
         return;
       case 'Batch': {
         // Accumulate until we hit batchSize, then emit one batched agent
@@ -2076,12 +2285,14 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
           // A batch is as urgent as its most urgent member — batching a rush
           // bundle in with routine ones must not quietly demote it.
           const topPriority = b.queue.reduce((m, a) => Math.min(m, a.priority), b.queue[0].priority);
+          const held = pooledHeld(b.queue);
           b.queue.length = 0;
           const bundle: Agent = {
             id: nextAgentId++,
             bornAt: oldestBornAt,
             pieces: totalPieces,
             priority: topPriority,
+            held,
           };
           emitOnFirstOutput(b, bundle, now);
         }
@@ -2112,6 +2323,8 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
             bornAt: agent.bornAt,
             pieces: 1,
             priority: agent.priority,
+            // One operator cannot follow every piece: they go with the first.
+            held: i === 0 ? agent.held : undefined,
           };
           emitOnFirstOutput(b, piece, now);
         }
@@ -2148,13 +2361,16 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
         // Pieces are duplicated, NOT split — Split is logical fan-out,
         // not physical division. (Use Unbatch for physical division.)
         const spec = getBlockSpec(b.ws);
+        let held = agent.held; // stays with the original, not the copies
         for (const out of spec.outputs) {
           const dup: Agent = {
             id: nextAgentId++,
             bornAt: agent.bornAt,
             pieces: agent.pieces,
             priority: agent.priority,
+            held,
           };
+          held = undefined;
           emitOnPort(b, out.id, dup, now);
         }
         return;
@@ -2221,6 +2437,7 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
         // A join is as urgent as its most urgent member.
         priority: popped.reduce((m, a) => Math.min(m, a.priority), primary.priority),
         reworkCount: primary.reworkCount,
+        held: pooledHeld(popped),
       };
       // Everything popped ends its life here; the garment carries on under the
       // new id. Without this the playback would leave each part sitting at the
@@ -2294,13 +2511,12 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
     return idx === 0 ? b.queue.shift() : b.queue.splice(idx, 1)[0];
   }
 
-  /** Drain a Queue block — forward head-of-line agents while the downstream
+  /** Drain a Queue (or Release) block — forward head-of-line agents while the downstream
    *  target will accept. Stops when the target's buffer is full (back-pressure);
    *  the remaining agents stay in this Queue's own bounded buffer. Under the
    *  default unbounded buffers `tryForwardFirstOutput` never blocks, so this
    *  forwards everything immediately, exactly as before. */
   function drainQueue(b: BlockState, now: number): void {
-    if (b.kind !== 'Queue') return;
     while (b.queue.length > 0) {
       // Under a non-FCFS discipline the agent that leaves next is not
       // necessarily the head, so pick first and then test THAT one against
@@ -2383,6 +2599,7 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
     if (attempts > params.maxAttempts) {
       // Scrap — the piece is consumed without ever reaching a Sink.
       piecesScrapped += agent.pieces;
+      returnHeld(agent, now);
       return true;
     }
     agent.reworkCount = attempts;
@@ -2424,7 +2641,7 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
     b.outflowByPort.set(portId, (b.outflowByPort.get(portId) ?? 0) + 1);
     b.outflowPieces += agent.pieces;
     const targets = routing.get(b.ws.id)?.outputs.get(portId) ?? [];
-    if (targets.length === 0) return; // dangling output — silently drop
+    let delivered = false; // stays false on a dangling output — silently drop
     for (const t of targets) {
       // Non-holding emit: this block kind can't exert back-pressure, so a
       // saturated finite downstream buffer means the piece is DROPPED (and
@@ -2441,8 +2658,18 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
       // agent's id is the one that just left `b` — new ids minted inside
       // accept get their own moves when they in turn emit.
       emitFlow('move', agent, t.targetWsId, b.ws.id);
+      delivered = true;
       accept(t.targetWsId, t.targetInPort, agent, now);
     }
+    if (!delivered) returnHeld(agent, now);
+  }
+
+  /** Must this block keep its agent because the one place it goes is full?
+   *  Fan-out never holds — see `tryForwardFirstOutput`. */
+  function downstreamFull(b: BlockState): boolean {
+    const portId = getBlockSpec(b.ws).outputs[0]?.id;
+    const targets = (portId && routing.get(b.ws.id)?.outputs.get(portId)) || [];
+    return targets.length === 1 && !canAcceptAt(targets[0].targetWsId);
   }
 
   /**
@@ -2456,26 +2683,10 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
    * non-holding drop-on-full path (a documented v1 limitation).
    */
   function tryForwardFirstOutput(b: BlockState, agent: Agent, now: number): boolean {
-    const spec = getBlockSpec(b.ws);
-    const portId = spec.outputs[0]?.id;
-    if (!portId) return true; // no output — agent leaves (nothing to count)
-    const targets = routing.get(b.ws.id)?.outputs.get(portId) ?? [];
     // Single downstream that's full → block (nothing counted; agent stays).
-    if (targets.length === 1 && !canAcceptAt(targets[0].targetWsId)) return false;
+    if (downstreamFull(b)) return false;
     // Committed to emit.
-    b.outflowByPort.set(portId, (b.outflowByPort.get(portId) ?? 0) + 1);
-    b.outflowPieces += agent.pieces;
-    if (targets.length === 0) return true; // dangling
-    for (const t of targets) {
-      if (!canAcceptAt(t.targetWsId)) {
-        piecesLost += agent.pieces;
-        recordBalk(t.targetWsId, agent.pieces);
-        warnLossOnce(b);
-        continue;
-      }
-      emitFlow('move', agent, t.targetWsId, b.ws.id);
-      accept(t.targetWsId, t.targetInPort, agent, now);
-    }
+    emitOnFirstOutput(b, agent, now);
     return true;
   }
 
@@ -2504,20 +2715,31 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
   /** Re-attempt the forward a block was blocked on (fired by a retryForward
    *  event once a downstream freed a slot). */
   function retryForward(b: BlockState, now: number): void {
-    if (b.kind === 'Queue') {
+    if (b.kind === 'Queue' || b.kind === 'Release') {
       drainQueue(b, now);
+      return;
+    }
+    if (b.kind === 'Hold') {
+      drainHold(b, now);
+      return;
+    }
+    if (b.kind === 'Seize') {
+      while (seizeNext(b, now)) {
+        /* until the operators or the room downstream run out */
+      }
       return;
     }
     // Service / Delay / MoveTo / Conveyor holders: flush blocked agents FIFO.
     let freed = false;
     while (b.blocked.length > 0) {
+      const servedByHeld = b.blocked[0].servedByHeld ?? false;
       if (!tryForwardFirstOutput(b, b.blocked[0], now)) break;
       advanceAreas(b, now);
       const moved = b.blocked.shift()!;
       b.sojournSumMin += Math.max(0, now - (moved.enteredBlockAt ?? now));
       b.sojournExits += 1;
       emitFlow('unblock', moved, b.ws.id);
-      freeServer(b, now);
+      freeServer(b, now, servedByHeld);
       freed = true;
     }
     if (b.blocked.length === 0) endBlockInterval(b, now);
@@ -2569,6 +2791,7 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
         b.areaL = 0;
         b.areaBusyServers = 0;
         b.areaBlockedServers = 0;
+        b.areaUnitsHeld = 0;
         b.balked = 0;
         b.balkedPieces = 0;
         b.waitSumMin = 0;
@@ -2633,6 +2856,8 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
       // only — any subsequent blocking time is tracked separately in blockedMin.
       const elapsed = a?.cycleMin ?? b.cycleMin;
       b.busyMin += elapsed;
+      const servedByHeld = a?.servedByHeld ?? false;
+      if (servedByHeld) b.heldBusyMin += elapsed;
       if (a) emitFlow('endService', a, b.ws.id);
       // Rotation pointer hops on each Service completion (canvas overlay only).
       if (b.kind === 'Service') advanceRotation(b);
@@ -2643,13 +2868,13 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
       // deadlock — a documented v1 simplification. maybeRework consumes the
       // agent when it returns true.
       if (b.kind === 'Service' && a && maybeRework(b, a, now)) {
-        freeServer(b, now);
+        freeServer(b, now, servedByHeld);
         tryStartService(b, now);
         continue;
       }
 
       if (!a) {
-        freeServer(b, now);
+        freeServer(b, now, servedByHeld);
         tryStartService(b, now);
         continue;
       }
@@ -2661,7 +2886,7 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
       if (tryForwardFirstOutput(b, a, now)) {
         b.sojournSumMin += Math.max(0, now - (a.enteredBlockAt ?? now));
         b.sojournExits += 1;
-        freeServer(b, now);
+        freeServer(b, now, servedByHeld);
         tryStartService(b, now);
       } else {
         // Becoming blocked moves a server from PRODUCTIVE to BLOCKED, and the
@@ -2691,9 +2916,17 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
       const pool = operatorPools.get(e.poolKey);
       if (!pool) continue;
       wakePool(pool, now);
+      // A Seize woken here can send its agent straight to a Sink.
+      if (stop.at !== null) break;
       continue;
     }
 
+    if (e.kind === 'gateOpen') {
+      const b = blocks.get(e.wsId);
+      if (b) drainHold(b, now);
+      if (stop.at !== null) break;
+      continue;
+    }
   }
 
   // The run ends where it was stopped, if it was. Everything below — the
@@ -2740,8 +2973,8 @@ export function runPmlSim(opts: PmlSimOpts): PmlSimResult {
 
     let resourceBusy = 0;
     let poolUtilization = 0;
-    if (isServer(b)) {
-      resourceBusy = b.busyMin;
+    if (isServer(b) || b.kind === 'Seize') {
+      resourceBusy = b.kind === 'Seize' ? b.areaUnitsHeld : b.busyMin - b.heldBusyMin;
       const pool = operatorPools.get(poolKeyFor(b.ws));
       poolUtilization =
         pool && pool.capacity > 0

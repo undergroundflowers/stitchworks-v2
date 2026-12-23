@@ -101,7 +101,6 @@ function emitBlockArgs(
       break;
     case 'Delay':
     case 'Hold':
-    case 'Wait':
     case 'Conveyor':
     case 'MoveTo':
       parts.push(field('cycleS', num(params.cycleS)));

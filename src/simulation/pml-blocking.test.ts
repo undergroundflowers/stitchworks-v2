@@ -3,8 +3,8 @@ import { runPmlSim } from './pml-engine';
 import { buildGarmentTwin } from '../domain/reference-twin';
 import { GARMENT_TEMPLATES } from '../domain/garments';
 import { getBlockKind } from '../domain/pml';
-import type { Twin, Workstation } from '../domain/twin';
-import type { PmlBlockParams } from '../domain/pml';
+import { emptyTwin, makeWorkstation, newConnectorId, type Twin, type Workstation } from '../domain/twin';
+import { pmlFixtureId, type PmlBlockKind, type PmlBlockParams } from '../domain/pml';
 
 /**
  * P2 finite WIP buffers + blocking-after-service. The engine defaults to
@@ -152,5 +152,39 @@ describe('authored op.queueCapacity reaches the DES (bake wiring)', () => {
     const totalBlocked = [...r.blocks.values()].reduce((s, b) => s + b.blockedMin, 0);
     expect(totalBlocked).toBeGreaterThan(0);
     expect(r.piecesLost).toBe(0);
+  });
+});
+
+describe('a buffer no bigger than the server count', () => {
+  it('wakes the upstream station when the only piece leaves', () => {
+    const twin = emptyTwin('buffer of one');
+    const add = (kind: PmlBlockKind, params: PmlBlockParams): Workstation => {
+      const ws = makeWorkstation({
+        lineId: twin.lines[0].id,
+        catalogId: pmlFixtureId(kind),
+        position: { x: twin.workstations.length * 3, y: 2 },
+        name: kind,
+      });
+      ws.block = { kind, params };
+      twin.workstations.push(ws);
+      return ws;
+    };
+    const line = [
+      add('Source', { sourceRatePerHr: 60, maxArrivals: 5 }),
+      add('Service', { cycleS: 60 }),
+      add('Service', { cycleS: 300, queueCapacity: 1 }),
+      add('Sink', {}),
+    ];
+    for (let i = 1; i < line.length; i++) {
+      twin.connectors.push({
+        id: newConnectorId(),
+        kind: 'flow',
+        fromWsId: line[i - 1].id,
+        toWsId: line[i].id,
+      });
+    }
+    const res = runPmlSim({ twin, durationMin: 120, seed: 1, samplePeriodMin: 0 });
+    expect(res.totalProduced).toBe(5);
+    expect(res.piecesLost).toBe(0);
   });
 });
