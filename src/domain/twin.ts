@@ -749,12 +749,17 @@ export interface Scenario {
 // ID GENERATION
 // ============================================================================
 
-/** Compact, mostly-monotonic id with a type prefix. Deterministic enough
- *  for debug logs, random enough to avoid collision in fast-fork loops. */
+let idSeq = 0;
+
+/** Compact, mostly-monotonic id with a type prefix. The counter is what makes
+ *  ids unique: a fork mints a hundred or so in one millisecond, and four random
+ *  characters alone clashed in about one twin per thousand, which merged two
+ *  stations and quietly changed the run. The random part covers two tabs. */
 function newId(prefix: string): string {
   const t = Date.now().toString(36);
   const r = Math.random().toString(36).slice(2, 6);
-  return `${prefix}-${t}-${r}`;
+  idSeq += 1;
+  return `${prefix}-${t}-${idSeq.toString(36)}-${r}`;
 }
 
 export const newLineId = () => newId('line');
