@@ -862,6 +862,16 @@ const FIELD_CYCLE_S: ParamFieldSpec = {
   resolveDefault: (r) => r.cycleS,
 };
 
+/** A Hold's cycle is how long its gate stays shut, not an operator's work. */
+const FIELD_HOLD_S: ParamFieldSpec = {
+  id: 'cycleS',
+  label: 'Closed for',
+  unit: 's',
+  step: 1,
+  hint: 'Lets one bundle through, then stays shut this long. Bundles behind it wait in order.',
+  resolveDefault: (r) => r.cycleS,
+};
+
 const FIELD_PASS_PROB: ParamFieldSpec = {
   id: 'passProb',
   label: 'Pass',
@@ -978,7 +988,7 @@ export const PARAM_FIELDS_BY_KIND: Partial<Record<PmlBlockKind, ParamFieldSpec[]
   // enforces it (`canAcceptAt`). It previously had no fields at all.
   Queue: [FIELD_QUEUE_CAPACITY],
   Delay: [FIELD_CYCLE_S],
-  Hold: [FIELD_CYCLE_S],
+  Hold: [FIELD_HOLD_S],
   Conveyor: [FIELD_CYCLE_S],
   MoveTo: [FIELD_CYCLE_S],
   SelectOutput: [FIELD_PASS_PROB],
