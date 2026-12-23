@@ -44,6 +44,8 @@ export interface UseMultiPmlSimResult extends Omit<UseSimResult, 'state'> {
   views: PmlTwinView[];
   /** Per-line PML run report, parallel to `lineTwins`. Null until it runs. */
   results: (PmlSimResult | null)[];
+  /** Key of the shared session behind these runs; '' when there is none. */
+  sessionKey: string;
 }
 
 export function useMultiPmlSim(
@@ -129,7 +131,18 @@ export function useMultiPmlSim(
     [session, lineTwins],
   );
 
-  return { states, views, results, playing, speed, setPlaying, setSpeed, reset, step };
+  return {
+    states,
+    views,
+    results,
+    playing,
+    speed,
+    setPlaying,
+    setSpeed,
+    reset,
+    step,
+    sessionKey: key,
+  };
 }
 
 // ============================================================================

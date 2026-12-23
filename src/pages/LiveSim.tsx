@@ -70,6 +70,7 @@ import {
   parseHHMM,
 } from '../simulation/timeUnit';
 import { lineRateCap } from '../simulation/line-rate-cap';
+import { useSimSession } from '../simulation/useSimSession';
 import { DEFAULT_SIM_SEED, useSimScope } from '../store/simScope';
 import { useProject, useGarments } from '../store';
 import { isoProj, flatProj, CuboidFaces, SW_PAL, shade, isoFixtureForMachineCode, MACHINE_CATALOG, lookupFixture, stationMark, CAM_IDENTITY, fitBounds, ISO_PROJECTION, FLAT_PROJECTION, FLAT_CELL, type Cam, type CamBounds, type MachineCode, type Projection } from '../domain';
@@ -409,6 +410,16 @@ export function LiveSimPage() {
   const setPlaying = inMultiLineScope ? multiSim.setPlaying : baseSim.setPlaying;
   const setSpeed = inMultiLineScope ? multiSim.setSpeed : baseSim.setSpeed;
   const reset = inMultiLineScope ? multiSim.reset : baseSim.reset;
+
+  // Tell the session which run is on the floor, so it is saved to its scenario
+  // when it finishes. One line out of several is not the scenario's output, so
+  // it is not offered: its rate would be compared against whole factories.
+  const showsWholeFactory = scope.kind === 'factory' || linesInTwin.length === 1;
+  const floorKey = showsWholeFactory
+    ? (inMultiLineScope ? multiSim.sessionKey : baseSim.sessionKey) || null
+    : null;
+  const setFloorKey = useSimSession((s) => s.setFloorKey);
+  useEffect(() => setFloorKey(floorKey), [setFloorKey, floorKey]);
 
   // ── Real bundle playback (Phase 3) ────────────────────────────────────────
   // Index the recorded entity-flow stream so the views can place each bundle

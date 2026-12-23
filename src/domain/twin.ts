@@ -742,7 +742,36 @@ export interface Scenario {
   createdAt: string;
   modifiedAt: string;
   twin: Twin;
+  /** Finished runs, newest first. */
   runs: SimRun[];
+}
+
+export interface BestScenario {
+  id: string;
+  name: string;
+  throughput: number;
+  eff: number;
+}
+
+/**
+ * The leader on latest-run throughput/hr, with efficiencyPct as a tiebreaker.
+ * Scenarios with no runs are ignored. Null when nothing's been simulated yet.
+ */
+export function pickBestScenario(scenarios: readonly Scenario[]): BestScenario | null {
+  let winner: BestScenario | null = null;
+  for (const scn of scenarios) {
+    const k = scn.runs[0]?.kpis;
+    if (!k) continue;
+    const cand = { id: scn.id, name: scn.name, throughput: k.throughputPerHr, eff: k.efficiencyPct };
+    if (
+      !winner ||
+      cand.throughput > winner.throughput ||
+      (cand.throughput === winner.throughput && cand.eff > winner.eff)
+    ) {
+      winner = cand;
+    }
+  }
+  return winner;
 }
 
 // ============================================================================

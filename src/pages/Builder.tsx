@@ -98,6 +98,7 @@ import type {
 import {
   DEFAULT_LINE_POLICY,
   lineSystemBadge,
+  pickBestScenario,
   shareDebtForLine,
   validateTwinWarnings,
   // The floor extent of a workstation. Shared with LiveSim so a machine
@@ -704,25 +705,7 @@ export function BuilderPage() {
     [selected, extraSelectedWs],
   );
 
-  // Best scenario — leader on latest-run throughput/hr, with efficiencyPct as
-  // a tiebreaker. Scenarios with no runs are ignored. Null when nothing's
-  // been simulated yet.
-  const bestScenario = useMemo(() => {
-    let winner: { id: string; name: string; throughput: number; eff: number } | null = null;
-    for (const scn of scenarios) {
-      const k = scn.runs[0]?.kpis;
-      if (!k) continue;
-      const cand = { id: scn.id, name: scn.name, throughput: k.throughputPerHr, eff: k.efficiencyPct };
-      if (
-        !winner ||
-        cand.throughput > winner.throughput ||
-        (cand.throughput === winner.throughput && cand.eff > winner.eff)
-      ) {
-        winner = cand;
-      }
-    }
-    return winner;
-  }, [scenarios]);
+  const bestScenario = useMemo(() => pickBestScenario(scenarios), [scenarios]);
   const errorCount = pmlIssues.filter((i) => i.level === 'error').length;
   const warnCount = pmlIssues.filter((i) => i.level === 'warn').length;
   const infoCount = pmlIssues.filter((i) => i.level === 'info').length;

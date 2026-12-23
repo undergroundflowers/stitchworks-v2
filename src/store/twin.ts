@@ -307,6 +307,15 @@ function snapshotOf(s: TwinState): TwinSnapshot {
   };
 }
 
+/** Undo and redo step the authored design, not the run history: a snapshot
+ *  taken before a run finished must not erase that run when it is restored. */
+function keepRuns(restored: Scenario[], current: Scenario[]): Scenario[] {
+  return restored.map((scn) => {
+    const runs = current.find((c) => c.id === scn.id)?.runs ?? scn.runs;
+    return runs === scn.runs ? scn : { ...scn, runs };
+  });
+}
+
 /** Apply a pure update to the active twin (canonical or scenario fork)
  *  *without* touching the undo history. Used by sim-side writes that
  *  shouldn't pile onto the editor's undo stack (e.g. `setKpiObserved`). */
@@ -402,7 +411,7 @@ export const useTwin = create<TwinState>()(
           return {
             ...s,
             canonical: prev.canonical,
-            scenarios: prev.scenarios,
+            scenarios: keepRuns(prev.scenarios, s.scenarios),
             activeScenarioId: prev.activeScenarioId,
             past,
             future,
@@ -419,7 +428,7 @@ export const useTwin = create<TwinState>()(
           return {
             ...s,
             canonical: next.canonical,
-            scenarios: next.scenarios,
+            scenarios: keepRuns(next.scenarios, s.scenarios),
             activeScenarioId: next.activeScenarioId,
             past,
             future,
