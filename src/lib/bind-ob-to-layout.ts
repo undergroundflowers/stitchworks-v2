@@ -13,6 +13,8 @@
  * them joined with "&" / "+". Anything else is left unbound and reported, so
  * the user assigns it by hand rather than trusting a guess. A wrong time on a
  * station is worse than a missing one: it silently moves the bottleneck.
+ * `suggest-ob-matches` ranks likely operations for those stations; what the
+ * user confirms comes back in here as `picks`, and nothing else does.
  *
  * What comes out is a *station bulletin* — a garment template with exactly one
  * operation per bound station, carrying that station's total work content:
@@ -34,6 +36,11 @@ export interface LayoutStationRef {
   codeNo?: number;
 }
 
+/** The user's own choice of operations, by station index. Takes the place of
+ *  the name match for that station. An empty list means "no operation": the
+ *  station was looked at and does nothing the bulletin times. */
+export type StationPicks = ReadonlyMap<number, readonly string[]>;
+
 export interface ObBinding {
   /** The bulletin the stations were matched against. */
   source: GarmentTemplate;
@@ -42,6 +49,9 @@ export interface ObBinding {
   /** Parallel to the input stations: the op id in `garment`, or null when
    *  nothing in the bulletin matched that station. */
   opIdByStation: (string | null)[];
+  /** Parallel to the input stations: ids of the bulletin (`source`) operations
+   *  that station carries. Empty when it is unbound. */
+  sourceOpIdsByStation: string[][];
   /** How many stations were bound. */
   matched: number;
   /** Names of the stations left unbound. */
@@ -103,11 +113,15 @@ const round = (n: number, dp: number) => Math.round(n * 10 ** dp) / 10 ** dp;
  * `lineLabel` names the line in the new garment ("Line 3"); it also keeps the
  * id stable, so importing the same layout again replaces the station bulletin
  * instead of piling up copies.
+ *
+ * `picks` are the operations the user confirmed by hand. They are timed exactly
+ * like a name match: summed on one station, split across several.
  */
 export function bindObToLayout(
   stations: LayoutStationRef[],
   ob: GarmentTemplate,
   lineLabel: string,
+  picks?: StationPicks,
 ): ObBinding {
   const keyToIndex = new Map<string, number>();
   ob.operations.forEach((op, i) => {
@@ -117,7 +131,14 @@ export function bindObToLayout(
     if (key && !keyToIndex.has(key)) keyToIndex.set(key, i);
   });
 
-  const perStation = stations.map((s) => matchStationOps(s.name, keyToIndex));
+  const idToIndex = new Map(ob.operations.map((op, i) => [op.id, i]));
+  const perStation = stations.map((s, si) => {
+    const picked = picks?.get(si);
+    if (!picked) return matchStationOps(s.name, keyToIndex);
+    // An id the bulletin no longer has is dropped rather than bound to nothing.
+    const idxs = picked.map((id) => idToIndex.get(id)).filter((i): i is number => i != null);
+    return Array.from(new Set(idxs));
+  });
 
   // How many stations share each bulletin op — its SMV splits evenly.
   const claims = new Map<number, number>();
@@ -178,6 +199,7 @@ export function bindObToLayout(
     source: ob,
     garment,
     opIdByStation,
+    sourceOpIdsByStation: perStation.map((idxs) => idxs.map((i) => ob.operations[i].id)),
     matched: operations.length,
     unmatchedStations,
     unplacedOps,

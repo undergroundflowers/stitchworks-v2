@@ -1,6 +1,6 @@
-import { SW_COLORS, SW_FONTS, SW_RADIUS } from '../design/tokens';
+import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_Z } from '../design/tokens';
 import { alpha } from '../design/color-utils';
-import { Card, Button, Stat, Tag, HudSelect, EmptyState, NewGarmentTemplateDialog, NumberInput, useConfirm, Icon, ViewTitle, type IconName } from '../components';
+import { Card, Button, Stat, Tag, HudSelect, EmptyState, NewGarmentTemplateDialog, NumberInput, StationOpCell, useConfirm, Icon, ViewTitle, type IconName } from '../components';
 import { useRef, useState, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
@@ -20,7 +20,8 @@ import {
   type ImportedFloor,
   type LayoutPlacement,
 } from '../lib/import-floor-xlsx';
-import { bindObToLayout, pickObForLayout, type ObBinding } from '../lib/bind-ob-to-layout';
+import { bindObToLayout, pickObForLayout, type ObBinding, type StationPicks } from '../lib/bind-ob-to-layout';
+import { suggestStationOps } from '../lib/suggest-ob-matches';
 
 /**
  * Resources page — the garment operation bulletins.
@@ -120,7 +121,13 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
   // pages through the batch one entry at a time.
   type ImportEntry =
     | { kind: 'garment'; preview: ImportedGarment }
-    | { kind: 'layout'; preview: ImportedFloor; placement: LayoutPlacement };
+    | {
+        kind: 'layout';
+        preview: ImportedFloor;
+        placement: LayoutPlacement;
+        /** Operations the user confirmed in the preview, by station. */
+        picks: StationPicks;
+      };
   const [importBatch, setImportBatch] = useState<ImportEntry[]>([]);
   const [importBatchIndex, setImportBatchIndex] = useState(0);
   const [importFailures, setImportFailures] = useState<{ file: string; reason: string }[]>([]);
@@ -162,7 +169,7 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
               // Every layout sheet in the workbook (some files genuinely hold
               // more than one) becomes its own batch entry.
               for (const floor of parseFloorXlsx(buf, file.name)) {
-                entries.push({ kind: 'layout', preview: floor, placement: placeLayoutStations(floor) });
+                entries.push({ kind: 'layout', preview: floor, placement: placeLayoutStations(floor), picks: new Map() });
               }
             } catch (e) {
               layoutError = e instanceof Error ? e.message : String(e);
@@ -204,7 +211,8 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
 
   /** The bulletin that times a layout's stations, if one is on hand: one read
    *  in this same batch, or one already saved in the project. Undefined when
-   *  none fits or none of its operations are on the layout. */
+   *  none fits. It can come back with no station matched: the preview still
+   *  needs the bulletin then, to suggest matches from. */
   const bindingFor = (entry: Extract<ImportEntry, { kind: 'layout' }>): ObBinding | undefined => {
     const inBatch = importBatch.flatMap((e) =>
       e.kind === 'garment' ? [{ garment: e.preview.garment, fileName: e.preview.source.fileName }] : [],
@@ -221,10 +229,14 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
     const lineLabel = entry.preview.source.lineNo != null
       ? `Line ${entry.preview.source.lineNo}`
       : entry.placement.lineName;
-    const binding = bindObToLayout(entry.placement.stations, ob, lineLabel);
-    return binding.matched > 0 ? binding : undefined;
+    return bindObToLayout(entry.placement.stations, ob, lineLabel, entry.picks);
   };
   const previewBinding = importPreview?.kind === 'layout' ? bindingFor(importPreview) : undefined;
+
+  const setPreviewPicks = (picks: StationPicks) =>
+    setImportBatch((batch) =>
+      batch.map((e, i) => (i === importBatchIndex && e.kind === 'layout' ? { ...e, picks } : e)),
+    );
 
   const commitEntry = (entry: ImportEntry): string => {
     if (entry.kind === 'garment') {
@@ -233,7 +245,8 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
       setGarmentId(g.id);
       return `${g.name} (${g.operations.length} ops)`;
     }
-    const binding = bindingFor(entry);
+    const found = bindingFor(entry);
+    const binding = found && found.matched > 0 ? found : undefined;
     // The stations point at this bulletin by id, so it has to be in the
     // library before the line that references it.
     if (binding) project.setGarmentEdit(binding.garment.id, binding.garment);
@@ -640,6 +653,8 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
           preview={importPreview.preview}
           placement={importPreview.placement}
           binding={previewBinding}
+          picks={importPreview.picks}
+          onPicksChange={setPreviewPicks}
           batchIndex={importBatchIndex}
           batchTotal={importBatch.length}
           onCancel={cancelImport}
@@ -839,6 +854,8 @@ function LayoutPreviewModal({
   preview,
   placement,
   binding,
+  picks,
+  onPicksChange,
   onCancel,
   onConfirm,
   onSkip,
@@ -850,6 +867,9 @@ function LayoutPreviewModal({
   placement: LayoutPlacement;
   /** The bulletin timing this layout's stations, when one was found. */
   binding?: ObBinding;
+  /** The user's confirmed operations, by index into `placement.stations`. */
+  picks: StationPicks;
+  onPicksChange: (picks: StationPicks) => void;
   onCancel: () => void;
   onConfirm: () => void;
   onSkip?: () => void;
@@ -868,6 +888,28 @@ function LayoutPreviewModal({
     const smvById = new Map(binding.garment.operations.map((o) => [o.id, o.smv]));
     return binding.opIdByStation.map((id) => (id ? smvById.get(id) ?? null : null));
   }, [binding]);
+
+  const source = binding?.source;
+  const suggestions = useMemo(
+    () => (source ? suggestStationOps(placement.stations, source) : []),
+    [placement.stations, source],
+  );
+  /** Stations still without an operation and not yet looked at. */
+  const open = binding
+    ? placement.stations.flatMap((_, i) => (binding.opIdByStation[i] == null && !picks.has(i) ? [i] : []))
+    : [];
+  const strong = open.filter((i) => suggestions[i]?.strong);
+  const pick = (station: number, opIds: string[]) => onPicksChange(new Map(picks).set(station, opIds));
+  const unpick = (station: number) => {
+    const next = new Map(picks);
+    next.delete(station);
+    onPicksChange(next);
+  };
+  const confirmStrong = () => {
+    const next = new Map(picks);
+    for (const i of strong) next.set(i, suggestions[i]!.opIds);
+    onPicksChange(next);
+  };
 
   // Schematic dimensions
   const cellPx = 18;
@@ -888,7 +930,7 @@ function LayoutPreviewModal({
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          width: 'min(960px, 96vw)',
+          width: 'min(1120px, 96vw)',
           maxHeight: '88vh',
           background: SW_COLORS.paper,
           border: `1px solid ${SW_COLORS.line}`,
@@ -941,9 +983,21 @@ function LayoutPreviewModal({
           <span style={{ fontFamily: SW_FONTS.mono, fontSize: 10, fontWeight: 700, color: SW_COLORS.muted, marginRight: 6, letterSpacing: '0.5px' }}>TIMES</span>
           {binding ? (
             <>
-              <Tag>{`From: ${binding.source.name}`}</Tag>
-              <Tag>{`${binding.matched} of ${placement.stations.length} stations matched`}</Tag>
-              <Tag>{`${binding.unplacedOps.length} bulletin operations with no station`}</Tag>
+              <Tag soft>{`From: ${binding.source.name}`}</Tag>
+              <Tag soft>{`${binding.matched} of ${placement.stations.length} stations matched`}</Tag>
+              <Tag soft>{`${binding.unplacedOps.length} bulletin operations with no station`}</Tag>
+              {open.length > 0 && (
+                <span style={{ fontSize: 11, color: SW_COLORS.warn }}>
+                  {open.length} without an operation. {binding.matched > 0
+                    ? 'They stay on the floor but out of the flow until you match them below.'
+                    : 'Match at least one below, or the line runs at catalogue default cycles.'}
+                </span>
+              )}
+              {strong.length > 0 && (
+                <Button variant="secondary" size="sm" onClick={confirmStrong} style={{ marginLeft: 'auto' }}>
+                  Confirm {strong.length} close {strong.length === 1 ? 'match' : 'matches'}
+                </Button>
+              )}
             </>
           ) : (
             <span style={{ fontSize: 11, color: SW_COLORS.warn }}>
@@ -1019,13 +1073,13 @@ function LayoutPreviewModal({
           <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: SW_FONTS.body, fontSize: 12 }}>
             <thead>
               <tr style={{ background: SW_COLORS.paperDeep }}>
-                {['Seq', 'Code', 'Name', ...(stationSmv ? ['SMV'] : []), 'Raw M/C', 'Mapped', 'Side'].map((h) => (
+                {['Seq', 'Code', 'Name', ...(stationSmv ? ['Bulletin operation', 'SMV'] : []), 'Raw M/C', 'Mapped', 'Side'].map((h) => (
                   <th key={h} style={{
                     padding: '6px 8px', textAlign: 'left',
                     fontFamily: SW_FONTS.mono, fontSize: 10, fontWeight: 700,
                     color: SW_COLORS.muted, letterSpacing: '0.5px',
                     borderBottom: `1px solid ${SW_COLORS.line}`,
-                    position: 'sticky', top: 0, background: SW_COLORS.paperDeep,
+                    position: 'sticky', top: 0, background: SW_COLORS.paperDeep, zIndex: SW_Z.raised,
                   }}>{h}</th>
                 ))}
               </tr>
@@ -1036,9 +1090,21 @@ function LayoutPreviewModal({
                   <td style={{ padding: '4px 8px', fontFamily: SW_FONTS.mono, color: SW_COLORS.muted, width: 32 }}>{s.seq + 1}</td>
                   <td style={{ padding: '4px 8px', fontFamily: SW_FONTS.mono, fontSize: 11 }}>{s.codeNo ?? ''}</td>
                   <td style={{ padding: '4px 8px' }}>{s.name}</td>
+                  {binding && (
+                    <td style={{ padding: '4px 8px', maxWidth: 380 }}>
+                      <StationOpCell
+                        operations={binding.source.operations}
+                        assigned={binding.sourceOpIdsByStation[i]}
+                        picked={picks.has(i)}
+                        suggestion={suggestions[i] ?? null}
+                        onPick={(opIds) => pick(i, opIds)}
+                        onReset={() => unpick(i)}
+                      />
+                    </td>
+                  )}
                   {stationSmv && (
                     <td style={{ padding: '4px 8px', fontFamily: SW_FONTS.mono, fontSize: 11, color: stationSmv[i] == null ? SW_COLORS.warn : SW_COLORS.ink }}>
-                      {stationSmv[i] == null ? 'no match' : stationSmv[i]!.toFixed(3)}
+                      {stationSmv[i] == null ? '—' : stationSmv[i]!.toFixed(3)}
                     </td>
                   )}
                   <td style={{ padding: '4px 8px', fontFamily: SW_FONTS.mono, fontSize: 11, color: SW_COLORS.muted }}>{s.rawMachine}</td>

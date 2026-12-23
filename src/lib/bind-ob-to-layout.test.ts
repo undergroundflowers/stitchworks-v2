@@ -123,6 +123,52 @@ describe('bindObToLayout', () => {
   });
 });
 
+describe('bindObToLayout with confirmed picks', () => {
+  const stations = [
+    { name: 'COLLAR RUNSTITCH', codeNo: 1 },
+    { name: 'Collar stitching', codeNo: 2 },
+    { name: 'Overlock shoulder, close side', codeNo: 3 },
+    { name: 'Pair front and back', codeNo: 4 },
+  ];
+  const bind = (picks?: Map<number, string[]>) => bindObToLayout(stations, bulletin(OPS), 'Line 3', picks);
+  const smvAt = (b: ReturnType<typeof bind>, i: number) =>
+    b.garment.operations.find((o) => o.id === b.opIdByStation[i])?.smv;
+
+  it('binds nothing new until the user confirms', () => {
+    expect(bind().matched).toBe(1);
+    expect(bind(new Map()).opIdByStation).toEqual(bind().opIdByStation);
+  });
+
+  it('times a confirmed station with the sum of its operations', () => {
+    const b = bind(new Map([[2, ['c', 'd']]]));
+    expect(b.matched).toBe(2);
+    expect(smvAt(b, 2)).toBeCloseTo(0.9, 6);
+    expect(b.sourceOpIdsByStation).toEqual([['a'], [], ['c', 'd'], []]);
+    expect(b.unmatchedStations).toEqual(['Collar stitching', 'Pair front and back']);
+    expect(b.unplacedOps.map((o) => o.id)).toEqual(['b', 'e', 'f']);
+  });
+
+  it('splits an operation between a name match and a confirmed station', () => {
+    const b = bind(new Map([[1, ['a']]]));
+    expect(smvAt(b, 0)).toBeCloseTo(0.25, 6);
+    expect(smvAt(b, 1)).toBeCloseTo(0.25, 6);
+    expect(b.garment.totalSmv).toBeCloseTo(0.5, 6);
+  });
+
+  it('lets the user overrule a name match, including with no operation', () => {
+    expect(smvAt(bind(new Map([[0, ['f']]])), 0)).toBeCloseTo(0.7, 6);
+    const none = bind(new Map([[0, []]]));
+    expect(none.opIdByStation[0]).toBeNull();
+    expect(none.matched).toBe(0);
+  });
+
+  it('counts a repeated pick once and drops one the bulletin does not have', () => {
+    const b = bind(new Map([[1, ['b', 'b', 'gone']], [3, ['gone']]]));
+    expect(smvAt(b, 1)).toBeCloseTo(0.4, 6);
+    expect(b.opIdByStation[3]).toBeNull();
+  });
+});
+
 describe('pickObForLayout', () => {
   const shirt = bulletin(OPS, 'ob-shirt', 'Style 4401 shirt');
   const dress = bulletin(OPS, 'ob-dress', 'Style 7702 dress');

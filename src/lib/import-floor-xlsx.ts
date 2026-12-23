@@ -200,7 +200,7 @@ export function parseLayoutRows(rows: unknown[][], fileName: string, sheetName: 
     const lName = toString(row[COL_L_NAME]);
     const lMach = toString(row[COL_L_M]);
     const lCode = toNumber(row[COL_L_CODE]);
-    if (lName && lMach) {
+    if (lName && lMach && !isLayoutLegend(lName, lMach)) {
       const { catalogId, matched } = resolveCatalogId(lMach);
       if (!matched) warnings.push(`Left col row ${r + 1}: machine "${lMach}" unmapped — fell back to ${catalogId}.`);
       stations.push({
@@ -217,7 +217,7 @@ export function parseLayoutRows(rows: unknown[][], fileName: string, sheetName: 
     const rName = toString(row[COL_R_NAME]);
     const rMach = toString(row[COL_R_M]);
     const rCode = toNumber(row[COL_R_CODE]);
-    if (rName && rMach) {
+    if (rName && rMach && !isLayoutLegend(rName, rMach)) {
       const { catalogId, matched } = resolveCatalogId(rMach);
       if (!matched) warnings.push(`Right col row ${r + 1}: machine "${rMach}" unmapped — fell back to ${catalogId}.`);
       stations.push({
@@ -241,6 +241,14 @@ export function parseLayoutRows(rows: unknown[][], fileName: string, sheetName: 
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────
+/** The sheet's footer has a tick-box legend, "1  Initial Layout -" and
+ *  "2  Final Layout -", drawn in the same columns as the stations and beside
+ *  the machine tally ("SN - 4"). Read as a row it looks like a station
+ *  called "SN - 4" on a machine called "Initial Layout". */
+function isLayoutLegend(...cells: string[]): boolean {
+  return cells.some((c) => /^\W*\d*\W*(initial|final)\s+layout\W*$/i.test(c));
+}
+
 function findLayoutHeaderRow(rows: unknown[][]): number {
   // Look in the first ~40 rows for one that has "TYPE OF M/C" along with
   // "OPERATION" or "CODE NO." — these three header labels uniquely identify
