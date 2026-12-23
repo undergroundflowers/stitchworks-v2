@@ -5,10 +5,14 @@ import './index.css';
 import App from './App.tsx';
 import { ErrorBoundary, ToastProvider, ConfirmProvider } from './components';
 import { startFileLinkTracking } from './store/fileLink';
+import { startScenarioRunSaving } from './simulation/scenario-runs';
 import { startCroppedTextMarquee } from './lib/croppedTextMarquee';
 
 // Restore which .swproj file the open factory is linked to, and watch for edits.
 startFileLinkTracking();
+
+// Save each finished simulation run to the scenario it belongs to.
+startScenarioRunSaving();
 
 // Any cropped single-line text slides on hover so it can be read in full.
 startCroppedTextMarquee();

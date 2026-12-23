@@ -1,5 +1,11 @@
-import { describe, it, expect } from 'vitest';
-import { DEFAULT_LINE_POLICY, emptyTwin, normalizeTwin, staffedOperatorsForLine } from '../domain/twin';
+import { describe, it, expect, vi } from 'vitest';
+import {
+  DEFAULT_LINE_POLICY,
+  emptyTwin,
+  newWorkstationId,
+  normalizeTwin,
+  staffedOperatorsForLine,
+} from '../domain/twin';
 
 describe('emptyTwin (free-space seed)', () => {
   it('seeds exactly one sewing line so the analysis surfaces have a scope', () => {
@@ -17,6 +23,16 @@ describe('emptyTwin (free-space seed)', () => {
   it('starts with no workstations — the floor is empty free space', () => {
     const t = emptyTwin('X');
     expect(t.workstations).toHaveLength(0);
+  });
+});
+
+describe('ids', () => {
+  it('stay unique when minted in the same millisecond with the same random draw', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    const ids = Array.from({ length: 200 }, newWorkstationId);
+    vi.restoreAllMocks();
+    expect(new Set(ids).size).toBe(200);
   });
 });
 

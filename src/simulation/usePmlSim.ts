@@ -74,6 +74,8 @@ export interface UsePmlSimResult extends UseSimResult {
   result: PmlSimResult | null;
   /** Static metadata about the twin's stations (opCode, machineCode, etc.). */
   view: PmlTwinView;
+  /** Key of the shared session behind this run; '' when there is none. */
+  sessionKey: string;
 }
 
 /**
@@ -160,6 +162,7 @@ export function usePmlSim(twin: Twin, opts?: UsePmlSimOpts): UsePmlSimResult {
     step: sessionStep,
     result: slot?.result ?? null,
     view: slot?.view ?? fallbackView,
+    sessionKey: key,
   };
 }
 

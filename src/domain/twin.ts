@@ -742,19 +742,53 @@ export interface Scenario {
   createdAt: string;
   modifiedAt: string;
   twin: Twin;
+  /** Finished runs, newest first. */
   runs: SimRun[];
+}
+
+export interface BestScenario {
+  id: string;
+  name: string;
+  throughput: number;
+  eff: number;
+}
+
+/**
+ * The leader on latest-run throughput/hr, with efficiencyPct as a tiebreaker.
+ * Scenarios with no runs are ignored. Null when nothing's been simulated yet.
+ */
+export function pickBestScenario(scenarios: readonly Scenario[]): BestScenario | null {
+  let winner: BestScenario | null = null;
+  for (const scn of scenarios) {
+    const k = scn.runs[0]?.kpis;
+    if (!k) continue;
+    const cand = { id: scn.id, name: scn.name, throughput: k.throughputPerHr, eff: k.efficiencyPct };
+    if (
+      !winner ||
+      cand.throughput > winner.throughput ||
+      (cand.throughput === winner.throughput && cand.eff > winner.eff)
+    ) {
+      winner = cand;
+    }
+  }
+  return winner;
 }
 
 // ============================================================================
 // ID GENERATION
 // ============================================================================
 
-/** Compact, mostly-monotonic id with a type prefix. Deterministic enough
- *  for debug logs, random enough to avoid collision in fast-fork loops. */
+let idSeq = 0;
+
+/** Compact, mostly-monotonic id with a type prefix. The counter is what makes
+ *  ids unique: a fork mints a hundred or so in one millisecond, and four random
+ *  characters alone clashed in about one twin per thousand, which merged two
+ *  stations and quietly changed the run. The random part covers two tabs. */
 function newId(prefix: string): string {
   const t = Date.now().toString(36);
   const r = Math.random().toString(36).slice(2, 6);
-  return `${prefix}-${t}-${r}`;
+  idSeq += 1;
+  return `${prefix}-${t}-${idSeq.toString(36)}-${r}`;
 }
 
 export const newLineId = () => newId('line');

@@ -85,6 +85,8 @@ export interface SimRunSlot {
 export interface SimSession {
   key: string;
   spec: SimSpec;
+  /** When the engine computed this run (ISO). */
+  ranAt: string;
   runs: SimRunSlot[];
   maxFrame: number;
   /** Frame index of the warm-up boundary. */
@@ -100,6 +102,13 @@ export interface SimSessionState {
   speed: number;
   status: 'idle' | 'running' | 'ready' | 'error';
   error: string | null;
+  /**
+   * The whole-factory run the Sim floor is showing, or null when the floor is
+   * empty or narrowed to one line of several. Several sessions share the clock,
+   * so "the clock reached the end" does not by itself say which run finished.
+   * Read by `scenario-runs.ts` to save finished runs.
+   */
+  floorKey: string | null;
 
   /**
    * Register (or reuse) a session for this spec. Idempotent and cheap when the
@@ -119,6 +128,7 @@ export interface SimSessionState {
   reset: () => void;
   setPlaying: (p: boolean) => void;
   setSpeed: (s: number) => void;
+  setFloorKey: (key: string | null) => void;
 }
 
 // ============================================================================
@@ -311,6 +321,7 @@ export const useSimSession = create<SimSessionState>()((set, get) => ({
   speed: 1,
   status: 'idle',
   error: null,
+  floorKey: null,
 
   ensure: (spec, opts) => {
     // A spec with no lines has nothing to run. Returning early keeps an
@@ -336,6 +347,7 @@ export const useSimSession = create<SimSessionState>()((set, get) => ({
       const session: SimSession = {
         key,
         spec,
+        ranAt: new Date().toISOString(),
         runs,
         maxFrame,
         warmupFrame,
@@ -396,6 +408,7 @@ export const useSimSession = create<SimSessionState>()((set, get) => ({
 
   setPlaying: (playing) => set({ playing }),
   setSpeed: (speed) => set({ speed: Math.max(0, speed) }),
+  setFloorKey: (floorKey) => set({ floorKey }),
 }));
 
 // ============================================================================
