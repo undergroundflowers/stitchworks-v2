@@ -69,6 +69,29 @@ describe('layout parsing', () => {
   });
 });
 
+describe('layout footer', () => {
+  // The legend sits under the stations, in the machine column, with the
+  // machine tally beside it in the name column.
+  const footer: unknown[][] = [
+    ['1   Flow', null, null, null, '1   Initial Layout          -', null, 'SN - 4'],
+    ['2   Flow', null, null, null, '2   Final Layout            -', null, 'IRON - 1'],
+    ['Initial Layout', null, 'X', null, null, null, null],
+  ];
+
+  it('does not read the Initial / Final Layout legend as stations', () => {
+    const withFooter = parseLayoutRows([...LAYOUT_ROWS, ...footer], 'test.xlsx', 'layout');
+    expect(withFooter.stations).toEqual(parsed.stations);
+    expect(withFooter.warnings).toEqual(parsed.warnings);
+  });
+
+  it('keeps a station that only mentions a layout or a final step', () => {
+    const rows = [...LAYOUT_ROWS, ['Final layout check of panels', 8, 'TABLE', null, 'IRON', 9, 'Final press']];
+    const names = parseLayoutRows(rows, 'test.xlsx', 'layout').stations.map((s) => s.name);
+    expect(names).toContain('Final layout check of panels');
+    expect(names).toContain('Final press');
+  });
+});
+
 describe('commitFloorImport — layout only', () => {
   beforeEach(() => useTwin.getState().resetTwin());
 
@@ -174,6 +197,16 @@ describe('commitFloorImport — with a bulletin bound', () => {
     // default cycles (35 s a station) the same line would pass over 85.
     expect(run.throughputPerHr).toBeGreaterThan(48);
     expect(run.throughputPerHr).toBeLessThan(62);
+  });
+
+  it('puts a station the user confirmed into the flow with its time', () => {
+    const at = placement.stations.findIndex((st) => st.name === 'Pair front and back');
+    const confirmed = bindObToLayout(placement.stations, BULLETIN, 'Line 7', new Map([[at, ['f']]]));
+    const res = commitFloorImport(useTwin.getState(), parsed, placement, { binding: confirmed });
+    expect(res.inFlowCount).toBe(6);
+    const ws = stationNamed(res.lineId, 'Pair front and back')[0];
+    expect(getBlockParams(ws).cycleS / 60).toBeCloseTo(0.7, 6);
+    expect(ws.operation.opId).toBe(confirmed.opIdByStation[at]);
   });
 
   it('falls back to a plain layout import when the bulletin matches nothing', () => {

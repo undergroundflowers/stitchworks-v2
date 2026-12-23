@@ -44,6 +44,7 @@ export {
   type StationSeriesBasis,
 } from './StationTimeseriesChart';
 export { StageOverlay } from './StageOverlay';
+export { StationOpCell, type StationOpCellProps } from './StationOpCell';
 export { StationGlyph } from './StationGlyph';
 export { BlockParamRow } from './queueParamFields';
 export { StationTypeDialog, type StationTypeDialogProps } from './StationTypeDialog';

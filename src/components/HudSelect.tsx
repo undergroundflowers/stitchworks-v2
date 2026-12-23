@@ -59,6 +59,8 @@ export interface HudSelectProps<T extends string> {
   width?: number | string;
   /** Cap the panel height before it scrolls. */
   maxPanelHeight?: number;
+  /** Least width of the open panel, for a small trigger over long labels. */
+  minPanelWidth?: number;
   /** Text shown when no value matches. */
   placeholder?: string;
   /** Force-disable the whole control. */
@@ -108,6 +110,7 @@ export function HudSelect<T extends string>({
   minWidth = 200,
   width,
   maxPanelHeight = 320,
+  minPanelWidth = 180,
   placeholder = 'Select…',
   disabled = false,
   mono = false,
@@ -182,7 +185,7 @@ export function HudSelect<T extends string>({
     // Never narrower than legible: a `size="sm"` trigger in a table cell is
     // too tight for its own option labels.
     const width = Math.min(
-      Math.max(r.width, 180),
+      Math.max(r.width, minPanelWidth),
       Math.max(120, window.innerWidth - 2 * EDGE),
     );
     const wanted = panelHeight || maxPanelHeight;
@@ -207,7 +210,7 @@ export function HudSelect<T extends string>({
         ? prev
         : next,
     );
-  }, [panelHeight, maxPanelHeight]);
+  }, [panelHeight, maxPanelHeight, minPanelWidth]);
 
   // Re-pin while open. `capture: true` because the scroll that moves the
   // trigger is usually a nested pane's, not the window's, and those do not
