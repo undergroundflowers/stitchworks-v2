@@ -42,7 +42,7 @@ const ToastContext = createContext<ToastFn | null>(null);
 
 const KIND_STYLE: Record<ToastKind, { accent: string; glyph: string }> = {
   success: { accent: SW_COLORS.ok, glyph: '✓' },
-  info: { accent: SW_COLORS.bobbin, glyph: 'i' },
+  info: { accent: SW_COLORS.brand, glyph: 'i' },
   error: { accent: SW_COLORS.alarm, glyph: '!' },
 };
 
@@ -77,7 +77,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         aria-live="polite"
         style={{
           position: 'fixed',
-          top: 18,
+          top: 62,
           right: 18,
           zIndex: 10050,
           display: 'flex',
@@ -107,12 +107,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 borderTop: `1px solid ${SW_COLORS.line}`,
                 borderRight: `1px solid ${SW_COLORS.line}`,
                 borderBottom: `1px solid ${SW_COLORS.line}`,
-                borderLeft: `4px solid ${ks.accent}`,
-                borderRadius: SW_RADIUS.md,
+                borderLeft: `3px solid ${ks.accent}`,
+                borderRadius: SW_RADIUS.tile,
                 boxShadow: SW_SHADOWS.hi,
                 padding: '12px 14px',
                 fontFamily: SW_FONTS.body,
-                fontSize: 13,
+                fontSize: 12.5,
                 lineHeight: 1.4,
                 color: SW_COLORS.ink,
                 animation: 'sw-toast-in 160ms ease-out',
@@ -126,9 +126,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   height: 18,
                   borderRadius: '50%',
                   background: ks.accent,
-                  color: SW_COLORS.paper,
+                  color: SW_COLORS.onAccent,
                   fontSize: 11,
-                  fontWeight: 800,
+                  fontWeight: 700,
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',

@@ -170,15 +170,14 @@ function OperatorRow({
         {o.mode !== 'dedicated' && (
           <span
             style={{
-              fontFamily: SW_FONTS.mono,
-              fontSize: 9,
-              fontWeight: 800,
-              letterSpacing: '0.08em',
+              fontFamily: SW_FONTS.body,
+              fontSize: 10.5,
+              fontWeight: 700,
               color: SW_COLORS.brandText,
               marginRight: 6,
             }}
           >
-            {o.mode === 'onDemand' ? 'ON DEMAND' : 'SPLIT'}
+            {o.mode === 'onDemand' ? 'On demand' : 'Split'}
           </span>
         )}
         {covers}
@@ -186,7 +185,7 @@ function OperatorRow({
       <div
         style={{
           height: 8,
-          borderRadius: 4,
+          borderRadius: SW_RADIUS.xs,
           background: alpha(SW_COLORS.ink, 0.08),
           overflow: 'hidden',
         }}

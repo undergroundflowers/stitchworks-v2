@@ -24,7 +24,7 @@ import { NumberInput } from './NumberInput';
 import { QueueAnalysisPanel } from './QueueAnalysisPanel';
 import { useTwin, selectActiveTwin } from '../store/twin';
 import { StationTimeseriesChart } from './StationTimeseriesChart';
-import { SW_COLORS, SW_FONTS, SW_RADIUS } from '../design/tokens';
+import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_SHADOWS } from '../design/tokens';
 import type { StationView, StationHistoryPoint } from '../simulation';
 
 export function SimStationDetail({
@@ -45,11 +45,11 @@ export function SimStationDetail({
         <div>
           <div
             style={{
-              fontFamily: SW_FONTS.mono,
-              fontSize: 9,
+              fontFamily: SW_FONTS.body,
+              fontSize: 10.5,
               fontWeight: 700,
               color: SW_COLORS.muted,
-              letterSpacing: '1.5px',
+              letterSpacing: '0.06em',
               textTransform: 'uppercase',
             }}
           >
@@ -59,7 +59,7 @@ export function SimStationDetail({
             style={{
               fontFamily: SW_FONTS.display,
               fontSize: 18,
-              fontWeight: 900,
+              fontWeight: 700,
               color: SW_COLORS.ink,
               lineHeight: 1.1,
               marginTop: 2,
@@ -76,7 +76,7 @@ export function SimStationDetail({
 
       {!warm && (
         <div style={hint()}>
-          Press <strong>▶ PLAY</strong> or <strong>+1h</strong> to accumulate history for the trend
+          Press <strong>▶ Play</strong> or <strong>+1h</strong> to accumulate history for the trend
           charts.
         </div>
       )}
@@ -201,7 +201,7 @@ function TargetRow({
           fontFamily: SW_FONTS.mono,
           background: SW_COLORS.paper,
           color: SW_COLORS.ink,
-          border: `1px solid ${SW_COLORS.line}`,
+          border: `1px solid ${SW_COLORS.lineStrong}`,
           borderRadius: SW_RADIUS.sm,
         }}
       />
@@ -210,9 +210,9 @@ function TargetRow({
         style={{
           fontFamily: SW_FONTS.mono,
           fontSize: 12,
-          fontWeight: 800,
+          fontWeight: 700,
           textAlign: 'right',
-          color: met == null ? SW_COLORS.muted : met ? SW_COLORS.ok : SW_COLORS.alarm,
+          color: met == null ? SW_COLORS.muted : met ? SW_COLORS.okInk : SW_COLORS.alarmInk,
         }}
       >
         {achieved}
@@ -234,7 +234,7 @@ const drawer = (): CSSProperties => ({
   background: SW_COLORS.paper,
   border: `1px solid ${SW_COLORS.line}`,
   borderRadius: SW_RADIUS.md,
-  boxShadow: '0 12px 40px rgba(0,0,0,0.4)',
+  boxShadow: SW_SHADOWS.hud,
   zIndex: 7,
   display: 'flex',
   flexDirection: 'column',

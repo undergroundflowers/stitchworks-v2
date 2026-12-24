@@ -19,10 +19,7 @@ import { Caret } from './Chevron';
  * Every table in Stitchworks had been hand-rolled at its call site, and each
  * one drifted: its own header type, its own row rhythm, its own idea of what
  * a "quiet" row looks like. The worst of it was zebra striping — the station
- * table banded alternate rows with a hard-coded cream `#FAF7F0`, which had
- * been written against a light theme. On the Control Room ground (`paper` is
- * near-black, `ink` near-white) that band paints a white slab under
- * near-white text, and every second row of the table goes unreadable. A
+ * table banded alternate rows with a hard-coded cream of its own. A
  * banded row is decoration pretending to be structure; a hairline does the
  * same job with none of the contrast risk.
  *
@@ -603,9 +600,8 @@ export function DataTable<T>({
                         aria-hidden
                         style={{
                           flex: 'none',
-                          fontSize: 8,
-                          letterSpacing: 0,
-                          color: sorted ? SW_COLORS.brand : SW_COLORS.faint,
+                          fontSize: 10.5,
+                          color: sorted ? SW_COLORS.brandText : SW_COLORS.faint,
                         }}
                       >
                         {sorted === 'asc' ? '▲' : '▼'}

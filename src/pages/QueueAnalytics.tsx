@@ -36,6 +36,7 @@ import {
   type StationSeriesBasis,
 } from '../components';
 import { SW_COLORS, SW_FONTS, SW_RADIUS } from '../design/tokens';
+import { alpha } from '../design/color-utils';
 import type { StationView } from '../simulation';
 import { useLineSim } from '../simulation/useLineSim';
 import { useSimSession } from '../simulation/useSimSession';
@@ -103,9 +104,9 @@ export function QueueAnalyticsPage({ embedded = false }: QueueAnalyticsPageProps
         <div>
           <div
             style={{
-              fontFamily: SW_FONTS.mono,
+              fontFamily: SW_FONTS.body,
               fontSize: 11,
-              letterSpacing: '0.6px',
+              letterSpacing: '0.06em',
               color: SW_COLORS.muted,
               textTransform: 'uppercase',
             }}
@@ -119,7 +120,7 @@ export function QueueAnalyticsPage({ embedded = false }: QueueAnalyticsPageProps
             style={{
               fontFamily: SW_FONTS.display,
               fontSize: 32,
-              fontWeight: 900,
+              fontWeight: 700,
               letterSpacing: '-0.02em',
               color: SW_COLORS.ink,
               margin: '6px 0 0 0',
@@ -146,7 +147,7 @@ export function QueueAnalyticsPage({ embedded = false }: QueueAnalyticsPageProps
           <button
             type="button"
             onClick={() => step(60)}
-            style={{ ...navBtn(), background: SW_COLORS.brand, color: SW_COLORS.paper, border: 'none' }}
+            style={{ ...navBtn(), background: SW_COLORS.brand, color: SW_COLORS.onAccent, border: 'none' }}
             title="Advance the sim by 1 hour"
           >
             +1 hr
@@ -307,7 +308,7 @@ function StationRow({
         padding: 12,
         border: `1px solid ${isBottleneck ? SW_COLORS.alarm : SW_COLORS.line}`,
         borderRadius: SW_RADIUS.md,
-        background: isBottleneck ? `${SW_COLORS.alarm}08` : SW_COLORS.paper,
+        background: isBottleneck ? alpha(SW_COLORS.alarm, 0.03) : SW_COLORS.paper,
       }}
     >
       <RowHeader
@@ -371,12 +372,12 @@ function RowHeader({
             cursor: 'pointer',
             fontFamily: SW_FONTS.display,
             fontSize: 16,
-            fontWeight: 800,
+            fontWeight: 700,
             color: SW_COLORS.ink,
             textAlign: 'left',
             textDecoration: 'underline',
             textUnderlineOffset: 3,
-            textDecorationColor: SW_COLORS.line,
+            textDecorationColor: SW_COLORS.lineStrong,
           }}
           title="Open the full inspector for this station"
         >
@@ -387,16 +388,15 @@ function RowHeader({
             style={{
               display: 'inline-block',
               padding: '2px 8px',
-              borderRadius: 4,
-              fontSize: 10,
+              borderRadius: SW_RADIUS.xs,
+              fontSize: 10.5,
               fontWeight: 700,
-              letterSpacing: '0.3px',
-              background: `${SW_COLORS.alarm}20`,
-              color: SW_COLORS.alarm,
-              fontFamily: SW_FONTS.mono,
+              background: alpha(SW_COLORS.alarm, 0.13),
+              color: SW_COLORS.alarmInk,
+              fontFamily: SW_FONTS.body,
             }}
           >
-            SLOWEST STATION
+            Slowest station
           </span>
         )}
       </div>

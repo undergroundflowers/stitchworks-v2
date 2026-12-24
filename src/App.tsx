@@ -1,9 +1,9 @@
 import { useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { SideBar } from './shell/SideBar';
+import { TopBar } from './shell/TopBar';
 import { useKeepAliveSurfaces, type Surface } from './shell/KeepAlive';
 import { SW_COLORS, SW_FONTS } from './design/tokens';
-import { ErrorBoundary, useToast } from './components';
+import { ErrorBoundary, Logo, useToast } from './components';
 import { QUOTA_EVENT, type QuotaEventDetail } from './store/persist-storage';
 import { useStoresHydrated } from './store/storage/useHydrated';
 import { useBackspaceGuard } from './lib/use-backspace-guard';
@@ -22,7 +22,7 @@ import { QueueLabPage } from './pages/QueueLab';
 import { HelpPage } from './pages/Help';
 
 /**
- * The rail's surfaces. These are kept mounted across tab switches (see
+ * The top bar's surfaces. These are kept mounted across tab switches (see
  * `shell/KeepAlive.tsx`), so each one is exactly as it was left when the user
  * comes back to it. Resources holds the garment operation bulletins —
  * everything the others draw from.
@@ -42,7 +42,7 @@ const SURFACES: readonly Surface[] = [
 ];
 
 /**
- * App shell: sidebar + route outlet. On launch the app opens straight to the
+ * App shell: top bar + route outlet. On launch the app opens straight to the
  * home menu (route "/").
  */
 export default function App() {
@@ -83,7 +83,6 @@ export default function App() {
     return () => window.removeEventListener(QUOTA_EVENT, onQuota);
   }, [toast]);
 
-  const showSideBar = location.pathname !== '/';
   const surfaces = useKeepAliveSurfaces(SURFACES);
 
   // Gate the first render until the IndexedDB-backed stores have rehydrated,
@@ -102,9 +101,7 @@ export default function App() {
           fontFamily: SW_FONTS.body,
         }}
       >
-        <div style={{ fontFamily: SW_FONTS.display, fontSize: 22, color: SW_COLORS.brand, letterSpacing: 1 }}>
-          STITCHWORKS
-        </div>
+        <Logo size={28} />
         <div style={{ fontSize: 12, color: SW_COLORS.muted }}>Loading your factory…</div>
       </div>
     );
@@ -115,7 +112,7 @@ export default function App() {
       style={{
         height: '100vh',
         display: 'flex',
-        flexDirection: 'row',
+        flexDirection: 'column',
         background: SW_COLORS.paperDeep,
       }}
     >
@@ -127,12 +124,12 @@ export default function App() {
         the run.
       */}
       <SimSessionDriver />
-      {showSideBar && <SideBar />}
-      <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
+      <TopBar />
+      <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
         {/* Every surface visited so far — the current one showing, the rest
             hidden but intact. */}
         {surfaces.node}
-        {/* Everything that is not a rail surface: the home menu, a drill-down,
+        {/* Everything that is not a top-bar surface: the home menu, a drill-down,
             the redirects. Rendered only while one of those is the live path,
             so none of these routes ever competes with a surface above. */}
         {!surfaces.active && (

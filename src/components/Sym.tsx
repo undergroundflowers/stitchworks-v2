@@ -35,9 +35,8 @@ export function Sym({ quantity, bracketed = false, size, color, style }: SymProp
       style={{
         // The whole point: opt out of any inherited uppercase transform.
         textTransform: 'none',
-        fontFamily: SW_FONTS.mono,
+        fontFamily: SW_FONTS.body,
         fontStyle: 'italic',
-        letterSpacing: 0,
         whiteSpace: 'nowrap',
         fontSize: size,
         color,
@@ -74,7 +73,7 @@ export function FieldLabel({ quantity, name, showUnit = true, style }: FieldLabe
       {name ?? q.name}{' '}
       <Sym quantity={quantity} bracketed color={SW_COLORS.brandText} />
       {showUnit && q.unit ? (
-        <span style={{ textTransform: 'none', opacity: 0.7 }}> {q.unit}</span>
+        <span style={{ textTransform: 'none', fontWeight: 400 }}> {q.unit}</span>
       ) : null}
     </span>
   );

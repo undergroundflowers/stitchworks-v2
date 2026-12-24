@@ -237,7 +237,6 @@ export function LabSweep({ node, lambda }: LabSweepProps) {
           <HudSelect
             value={variable}
             onChange={(v) => setVariable(v as SweepVar)}
-            variant="light"
             size="sm"
             width="100%"
             options={SWEEP_OPTIONS}
@@ -342,7 +341,7 @@ export function LabSweep({ node, lambda }: LabSweepProps) {
               <text
                 x={sx(saturationX) + 5}
                 y={PAD_T + 10}
-                fill={SW_COLORS.alarm}
+                fill={SW_COLORS.alarmInk}
                 fontFamily={SW_FONTS.mono}
                 fontSize={9}
                 fontWeight={700}
@@ -573,9 +572,9 @@ function round3(v: number): number {
 }
 
 const labelStyle = {
-  fontFamily: SW_FONTS.mono,
-  fontSize: 10,
-  letterSpacing: '0.5px',
+  fontFamily: SW_FONTS.body,
+  fontSize: 10.5,
+  letterSpacing: '0.06em',
   textTransform: 'uppercase' as const,
   color: SW_COLORS.muted,
   fontWeight: 700,

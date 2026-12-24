@@ -89,7 +89,7 @@ export function validatePmlGraph(twin: Twin): PmlIssue[] {
   if ((blockByKind.get('Source') ?? []).length === 0) {
     issues.push({
       level: 'error',
-      message: 'No Source blocks. The sim has nothing to generate — drop a Source from the PROCESS palette.',
+      message: 'No Source blocks. The sim has nothing to generate — drop a Source from the Process palette.',
     });
   }
   if ((blockByKind.get('Sink') ?? []).length === 0) {

@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react';
 import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_SHADOWS } from '../design/tokens';
 import { Chevron } from './Chevron';
 import { HelpDot } from './HelpDot';
-import { alpha } from '../design/color-utils';
 import { StageOverlay } from './StageOverlay';
 
 /**
@@ -31,16 +30,14 @@ export function CanvasLegend({
       style={{
         position: 'absolute',
         right: 14,
-        bottom: 56,
+        bottom: 58,
         width: open ? width : 'auto',
         alignItems: 'stretch',
         maxHeight: 'calc(100% - 48px)',
-        background: alpha(SW_COLORS.steel, 0.95),
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
+        background: SW_COLORS.paper,
         border: `1px solid ${SW_COLORS.line}`,
-        borderRadius: SW_RADIUS.md,
-        boxShadow: SW_SHADOWS.hud,
+        borderRadius: open ? SW_RADIUS.tile : SW_RADIUS.sm,
+        boxShadow: open ? SW_SHADOWS.hud : SW_SHADOWS.float,
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
@@ -59,17 +56,14 @@ export function CanvasLegend({
           border: 'none',
           borderBottom: open ? `1px solid ${SW_COLORS.lineSoft}` : 'none',
           color: SW_COLORS.ink,
-          fontFamily: SW_FONTS.mono,
-          fontSize: 9,
-          fontWeight: 900,
-          letterSpacing: '0.18em',
+          fontFamily: SW_FONTS.body,
+          fontSize: 12,
+          fontWeight: 600,
           cursor: 'pointer',
           textAlign: 'left',
         }}
       >
-        <span style={{ color: SW_COLORS.brand }}>▣</span>
-        {/* Just "LEGEND" — the view switcher already says which view is on. */}
-        <span>LEGEND</span>
+        <span>Legend</span>
         <span style={{ flex: 1, minWidth: 12 }} />
         <Chevron open={open} />
       </button>
@@ -141,11 +135,10 @@ export function LegendRow({
         style={{
           flex: 1,
           minWidth: 0,
-          fontFamily: SW_FONTS.mono,
-          fontSize: 11,
-          fontWeight: 800,
+          fontFamily: SW_FONTS.body,
+          fontSize: 12,
+          fontWeight: 500,
           color: SW_COLORS.ink,
-          letterSpacing: '0.04em',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',

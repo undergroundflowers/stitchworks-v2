@@ -1,8 +1,8 @@
-import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_Z } from '../design/tokens';
+import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_TYPE, SW_Z, SW_SHADOWS } from '../design/tokens';
 import { alpha } from '../design/color-utils';
-import { Card, Button, Stat, Tag, HudSelect, EmptyState, NewGarmentTemplateDialog, NumberInput, StationOpCell, useConfirm, Icon, ViewTitle, type IconName } from '../components';
+import { Card, Button, Stat, Tag, HudSelect, EmptyState, NewGarmentTemplateDialog, NumberInput, StationOpCell, useConfirm, Icon, PageTitleBar, type IconName } from '../components';
 import { useRef, useState, useMemo } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import {
   ALL_MACHINES,
   type MachineCode,
@@ -48,40 +48,15 @@ export function ResourcesPage() {
   // page is the only place either can be done. (`?tab=operations` from older
   // links is accepted and ignored: there is only one tab now.)
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
   const initialGarment = searchParams.get('garment') ?? undefined;
   const openNewGarment = searchParams.get('new') === '1';
   const garments = useGarments();
 
   return (
     <div style={{ width:'100%', height:'100%', display:'flex', flexDirection:'column', background: SW_COLORS.paperDeep }}>
-      {/* Title bar — the same back button + view title the Factory Builder
-          uses, so moving between the two reads as one app. */}
-      <div style={{ display:'flex', alignItems:'center', gap: 12, padding:'10px 16px', background: SW_COLORS.paper, borderBottom: `1px solid ${SW_COLORS.line}` }}>
-        <button
-          onClick={() => navigate('/line')}
-          title="Back to Builder"
-          aria-label="Back to Builder"
-          style={{
-            width: 30,
-            height: 30,
-            padding: 0,
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: SW_COLORS.paper,
-            border: `1px solid ${SW_COLORS.line}`,
-            borderRadius: 6,
-            color: SW_COLORS.muted,
-            cursor: 'pointer',
-          }}
-        >
-          <Icon name="back" />
-        </button>
-        <ViewTitle title="Resources" />
-      </div>
+      <PageTitleBar title="Resources" />
 
-      <div style={{ flex:1, overflow:'auto', padding:'24px' }}>
+      <div style={{ flex:1, overflow:'auto', padding:'6px 20px 60px' }}>
         <OperationsPanel garments={garments} initialGarmentId={initialGarment} openNewGarment={openNewGarment}/>
       </div>
     </div>
@@ -338,7 +313,7 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14, flexWrap: 'wrap', marginBottom: 12 }}>
           {/* Label above the field, the same anatomy as Description below. */}
           <div>
-          <div style={{ fontSize: 11, fontWeight: 700, color: SW_COLORS.muted, marginBottom: 4 }}>Garment</div>
+          <div style={{ ...SW_TYPE.label, fontSize: 12, color: SW_COLORS.muted, marginBottom: 5 }}>Garment</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           {/* One field for the garment's name. It is the selector; the pencil
               turns it into a text box to rename the garment in place. There
@@ -347,7 +322,6 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
             <HudSelect
               value={garmentId}
               onChange={setGarmentId}
-              variant="light"
               width={280}
               options={garments.all.map((g) => ({
                 value: g.id,
@@ -445,7 +419,7 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
             background: SW_COLORS.paperEdge, borderRadius: SW_RADIUS.md,
             fontSize: 11, color: SW_COLORS.muted,
           }}>
-            <span style={{ fontFamily: SW_FONTS.mono, fontWeight: 700, letterSpacing: '0.5px' }}>HIDDEN</span>
+            <span style={{ fontFamily: SW_FONTS.body, fontWeight: 700 }}>Hidden</span>
             <span>· {hiddenIds.length} built-in{hiddenIds.length === 1 ? '' : 's'} removed from the picker:</span>
             {hiddenIds.map((id) => {
               const def = GARMENT_TEMPLATES[id];
@@ -458,7 +432,7 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
                     setGarmentId(id);
                   }}
                   style={{
-                    background: SW_COLORS.paper, border: `1px solid ${SW_COLORS.line}`,
+                    background: SW_COLORS.paper, border: `1px solid ${SW_COLORS.lineStrong}`,
                     borderRadius: SW_RADIUS.sm, padding: '2px 8px', cursor: 'pointer',
                     fontSize: 11, color: SW_COLORS.ink, fontFamily: SW_FONTS.body,
                   }}
@@ -474,7 +448,7 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, alignItems: 'start' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: SW_COLORS.muted, marginBottom: 4 }}>Description</div>
+              <div style={{ ...SW_TYPE.label, fontSize: 12, color: SW_COLORS.muted, marginBottom: 5 }}>Description</div>
               <input value={garment.description} onChange={(e) => patch({ description: e.target.value })}
                 aria-label="Garment description"
                 placeholder="What is this garment?"
@@ -485,14 +459,12 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
           <div style={{
             border: `1px solid ${SW_COLORS.line}`,
             borderRadius: SW_RADIUS.sm,
-            background: SW_COLORS.paperDeep,
+            background: SW_COLORS.well,
             overflow: 'hidden',
           }}>
             <div style={{ padding: '6px 10px' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: SW_COLORS.muted, marginBottom: 4 }}>Total SAM</div>
-              {/* Ink, not brand — this one is summed from the operations table,
-                  so it is the derived half of the pair. */}
-              <div style={{ fontFamily: SW_FONTS.mono, fontSize: 14, fontWeight: 700, color: SW_COLORS.ink }}>
+              <div style={{ ...SW_TYPE.label, fontSize: 12, color: SW_COLORS.muted, marginBottom: 5 }}>Total SAM</div>
+              <div style={{ fontFamily: SW_FONTS.mono, fontSize: 16, fontWeight: 700, color: SW_COLORS.ink }}>
                 {garment.totalSmv.toFixed(3)} min
                 <span style={{ color: SW_COLORS.muted, fontWeight: 600, marginLeft: 6, fontSize: 11 }}>· {garment.operations.length} ops</span>
               </div>
@@ -502,18 +474,18 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
       </Card>
 
       {/* Operations table */}
-      <Card padding={0} style={{ overflow: 'auto', maxHeight: 'calc(100vh - 380px)' }}>
+      <Card padding={0} style={{ overflow: 'auto', maxHeight: 'max(320px, calc(100vh - 310px))' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: SW_FONTS.body, fontSize: 12 }}>
           <thead>
-            <tr style={{ background: SW_COLORS.paperDeep, borderBottom: `1px solid ${SW_COLORS.line}` }}>
+            <tr style={{ background: SW_COLORS.well, borderBottom: `1px solid ${SW_COLORS.lineSoft}` }}>
               {['#', 'Order', 'Code', 'Name', 'SMV (min)', 'Machine', ''].map((h) => (
-                <th key={h} style={{ padding: '10px 10px', textAlign: 'left', fontFamily: SW_FONTS.mono, fontSize: 10, fontWeight: 700, color: SW_COLORS.muted, letterSpacing: '0.5px' }}>{h}</th>
+                <th key={h} style={{ padding: '10px 10px', textAlign: 'left', ...SW_TYPE.overline, color: SW_COLORS.muted }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {garment.operations.map((op, i) => (
-              <tr key={op.id} style={{ borderBottom: `1px solid ${SW_COLORS.line}` }}>
+              <tr key={op.id} style={{ borderBottom: `1px solid ${SW_COLORS.lineSoft}` }}>
                 <td style={{ padding: '6px 10px', fontFamily: SW_FONTS.mono, fontWeight: 700, color: SW_COLORS.muted, width: 28 }}>{i + 1}</td>
                 <td style={{ padding: '6px 6px', whiteSpace: 'nowrap' }}>
                   <button onClick={() => project.moveOperation(garmentId, builtIn, op.id, -1)} disabled={i === 0}
@@ -544,7 +516,6 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
                   <HudSelect
                     value={op.machineCode}
                     onChange={(v) => project.updateOperation(garmentId, builtIn, op.id, { machineCode: v as MachineCode })}
-                    variant="light"
                     size="sm"
                     mono
                     width="100%"
@@ -554,7 +525,7 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
                 <td style={{ padding: '6px 10px', textAlign: 'right' }}>
                   <button onClick={async () => {
                     if (await confirm({ title: 'Delete operation', message: `Delete ${op.code ?? op.name}?`, confirmLabel: 'Delete', variant: 'danger' })) project.removeOperation(garmentId, builtIn, op.id);
-                  }} style={{ ...miniBtn(false), background: 'transparent', color: SW_COLORS.alarm, fontSize: 13 }}>×</button>
+                  }} style={{ ...miniBtn(false), background: 'transparent', color: SW_COLORS.alarmInk, fontSize: 13 }}>×</button>
                 </td>
               </tr>
             ))}
@@ -586,7 +557,7 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
             border: `1px solid ${SW_COLORS.alarm}`,
             borderRadius: SW_RADIUS.sm,
             fontSize: 12,
-            color: SW_COLORS.alarm,
+            color: SW_COLORS.alarmInk,
             display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'space-between',
           }}
         >
@@ -607,7 +578,7 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-            <strong style={{ color: SW_COLORS.warn }}>
+            <strong style={{ color: SW_COLORS.warnInk }}>
               {importFailures.length} file{importFailures.length === 1 ? '' : 's'} skipped during import
             </strong>
             <Button variant="ghost" size="sm" onClick={() => setImportFailures([])}>Dismiss</Button>
@@ -632,7 +603,7 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
             display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
           }}
         >
-          <span><strong style={{ color: SW_COLORS.ok }}>✓ Import complete</strong> — {importSummary}</span>
+          <span><strong style={{ color: SW_COLORS.okInk }}>✓ Import complete</strong> — {importSummary}</span>
           <Button variant="ghost" size="sm" onClick={() => setImportSummary(null)}>Dismiss</Button>
         </div>
       )}
@@ -722,21 +693,21 @@ function ImportPreviewModal({
           background: SW_COLORS.paper,
           border: `1px solid ${SW_COLORS.line}`,
           borderRadius: SW_RADIUS.md,
-          boxShadow: '0 24px 60px rgba(15,20,25,0.35)',
+          boxShadow: SW_SHADOWS.overlay,
           display: 'flex', flexDirection: 'column',
         }}
       >
         <div style={{ padding: '14px 18px', borderBottom: `1px solid ${SW_COLORS.line}`, display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
           <div>
-            <div style={{ fontFamily: SW_FONTS.mono, fontSize: 10, textTransform: 'uppercase', letterSpacing: 1.5, color: SW_COLORS.muted }}>
+            <div style={{ fontFamily: SW_FONTS.body, fontSize: 10.5, textTransform: 'uppercase', letterSpacing: '0.06em', color: SW_COLORS.muted }}>
               Import preview
               {batchTotal > 1 && (
-                <span style={{ marginLeft: 8, color: SW_COLORS.brand }}>
+                <span style={{ marginLeft: 8, color: SW_COLORS.brandText }}>
                   · {batchIndex + 1} of {batchTotal}
                 </span>
               )}
             </div>
-            <div style={{ fontFamily: SW_FONTS.display, fontSize: 20, fontWeight: 800, color: SW_COLORS.ink, marginTop: 2 }}>{g.name}</div>
+            <div style={{ fontFamily: SW_FONTS.display, fontSize: 20, fontWeight: 700, color: SW_COLORS.ink, marginTop: 2 }}>{g.name}</div>
           </div>
           <button
             type="button"
@@ -768,7 +739,7 @@ function ImportPreviewModal({
 
         {machineBreakdown.length > 0 && (
           <div style={{ padding: '8px 18px', display: 'flex', flexWrap: 'wrap', gap: 6, borderBottom: `1px solid ${SW_COLORS.line}` }}>
-            <span style={{ fontFamily: SW_FONTS.mono, fontSize: 10, fontWeight: 700, color: SW_COLORS.muted, marginRight: 6, alignSelf: 'center', letterSpacing: '0.5px' }}>MIX</span>
+            <span style={{ fontFamily: SW_FONTS.body, fontSize: 10.5, fontWeight: 700, color: SW_COLORS.muted, marginRight: 6, alignSelf: 'center' }}>MIX</span>
             {machineBreakdown.map(([code, n]) => (
               <Tag key={code}>{`${code} · ${n}`}</Tag>
             ))}
@@ -778,7 +749,7 @@ function ImportPreviewModal({
         {preview.warnings.length > 0 && (
           <div style={{ padding: '8px 18px 0', display: 'flex', flexDirection: 'column', gap: 4 }}>
             {preview.warnings.map((w, i) => (
-              <div key={i} style={{ fontSize: 11, color: SW_COLORS.warn }}>⚠ {w}</div>
+              <div key={i} style={{ fontSize: 11, color: SW_COLORS.warnInk }}>⚠ {w}</div>
             ))}
           </div>
         )}
@@ -786,16 +757,16 @@ function ImportPreviewModal({
         <div style={{ flex: 1, overflow: 'auto', padding: '12px 18px' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: SW_FONTS.body, fontSize: 12 }}>
             <thead>
-              <tr style={{ background: SW_COLORS.paperDeep }}>
+              <tr style={{ background: SW_COLORS.well }}>
                 {['#', 'Code', 'Name', 'SMV', 'Machine', 'Skill', 'Category', 'Notes'].map((h) => (
                   <th
                     key={h}
                     style={{
                       padding: '6px 8px', textAlign: 'left',
-                      fontFamily: SW_FONTS.mono, fontSize: 10, fontWeight: 700,
-                      color: SW_COLORS.muted, letterSpacing: '0.5px',
+                      fontFamily: SW_FONTS.mono, fontSize: 10.5, fontWeight: 700,
+                      color: SW_COLORS.muted,
                       borderBottom: `1px solid ${SW_COLORS.line}`,
-                      position: 'sticky', top: 0, background: SW_COLORS.paperDeep,
+                      position: 'sticky', top: 0, background: SW_COLORS.well,
                     }}
                   >
                     {h}
@@ -805,7 +776,7 @@ function ImportPreviewModal({
             </thead>
             <tbody>
               {g.operations.map((op, i) => (
-                <tr key={op.id} style={{ borderBottom: `1px solid ${SW_COLORS.line}` }}>
+                <tr key={op.id} style={{ borderBottom: `1px solid ${SW_COLORS.lineSoft}` }}>
                   <td style={{ padding: '4px 8px', fontFamily: SW_FONTS.mono, color: SW_COLORS.muted, width: 28 }}>{i + 1}</td>
                   <td style={{ padding: '4px 8px', fontFamily: SW_FONTS.mono, fontSize: 11 }}>{op.code ?? ''}</td>
                   <td style={{ padding: '4px 8px' }}>{op.name}</td>
@@ -935,21 +906,21 @@ function LayoutPreviewModal({
           background: SW_COLORS.paper,
           border: `1px solid ${SW_COLORS.line}`,
           borderRadius: SW_RADIUS.md,
-          boxShadow: '0 24px 60px rgba(15,20,25,0.35)',
+          boxShadow: SW_SHADOWS.overlay,
           display: 'flex', flexDirection: 'column',
         }}
       >
         <div style={{ padding: '14px 18px', borderBottom: `1px solid ${SW_COLORS.line}`, display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
           <div>
-            <div style={{ fontFamily: SW_FONTS.mono, fontSize: 10, textTransform: 'uppercase', letterSpacing: 1.5, color: SW_COLORS.muted }}>
+            <div style={{ fontFamily: SW_FONTS.body, fontSize: 10.5, textTransform: 'uppercase', letterSpacing: '0.06em', color: SW_COLORS.muted }}>
               Layout preview
               {batchTotal > 1 && (
-                <span style={{ marginLeft: 8, color: SW_COLORS.brand }}>
+                <span style={{ marginLeft: 8, color: SW_COLORS.brandText }}>
                   · {batchIndex + 1} of {batchTotal}
                 </span>
               )}
             </div>
-            <div style={{ fontFamily: SW_FONTS.display, fontSize: 20, fontWeight: 800, color: SW_COLORS.ink, marginTop: 2 }}>
+            <div style={{ fontFamily: SW_FONTS.display, fontSize: 20, fontWeight: 700, color: SW_COLORS.ink, marginTop: 2 }}>
               {placement.lineName}
             </div>
           </div>
@@ -980,14 +951,14 @@ function LayoutPreviewModal({
         </div>
 
         <div style={{ padding: '8px 18px', display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', borderBottom: `1px solid ${SW_COLORS.line}` }}>
-          <span style={{ fontFamily: SW_FONTS.mono, fontSize: 10, fontWeight: 700, color: SW_COLORS.muted, marginRight: 6, letterSpacing: '0.5px' }}>TIMES</span>
+          <span style={{ fontFamily: SW_FONTS.body, fontSize: 10.5, fontWeight: 700, color: SW_COLORS.muted, marginRight: 6 }}>Times</span>
           {binding ? (
             <>
               <Tag soft>{`From: ${binding.source.name}`}</Tag>
               <Tag soft>{`${binding.matched} of ${placement.stations.length} stations matched`}</Tag>
               <Tag soft>{`${binding.unplacedOps.length} bulletin operations with no station`}</Tag>
               {open.length > 0 && (
-                <span style={{ fontSize: 11, color: SW_COLORS.warn }}>
+                <span style={{ fontSize: 11, color: SW_COLORS.warnInk }}>
                   {open.length} without an operation. {binding.matched > 0
                     ? 'They stay on the floor but out of the flow until you match them below.'
                     : 'Match at least one below, or the line runs at catalogue default cycles.'}
@@ -1000,7 +971,7 @@ function LayoutPreviewModal({
               )}
             </>
           ) : (
-            <span style={{ fontSize: 11, color: SW_COLORS.warn }}>
+            <span style={{ fontSize: 11, color: SW_COLORS.warnInk }}>
               No operation bulletin matched. Stations will run at catalogue default cycles.
             </span>
           )}
@@ -1008,7 +979,7 @@ function LayoutPreviewModal({
 
         {counts.length > 0 && (
           <div style={{ padding: '8px 18px', display: 'flex', flexWrap: 'wrap', gap: 6, borderBottom: `1px solid ${SW_COLORS.line}` }}>
-            <span style={{ fontFamily: SW_FONTS.mono, fontSize: 10, fontWeight: 700, color: SW_COLORS.muted, marginRight: 6, alignSelf: 'center', letterSpacing: '0.5px' }}>MIX</span>
+            <span style={{ fontFamily: SW_FONTS.body, fontSize: 10.5, fontWeight: 700, color: SW_COLORS.muted, marginRight: 6, alignSelf: 'center' }}>MIX</span>
             {counts.map(([id, n]) => (
               <Tag key={id}>{`${id.replace(/^a_/, '')} · ${n}`}</Tag>
             ))}
@@ -1018,7 +989,7 @@ function LayoutPreviewModal({
         {preview.warnings.length > 0 && (
           <div style={{ padding: '8px 18px 0', display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 80, overflow: 'auto' }}>
             {preview.warnings.slice(0, 6).map((w, i) => (
-              <div key={i} style={{ fontSize: 11, color: SW_COLORS.warn }}>⚠ {w}</div>
+              <div key={i} style={{ fontSize: 11, color: SW_COLORS.warnInk }}>⚠ {w}</div>
             ))}
             {preview.warnings.length > 6 && (
               <div style={{ fontSize: 11, color: SW_COLORS.muted }}>… and {preview.warnings.length - 6} more</div>
@@ -1028,8 +999,8 @@ function LayoutPreviewModal({
 
         <div style={{ flex: 1, overflow: 'auto', padding: '12px 18px' }}>
           {/* Top-down schematic of the two facing rows */}
-          <div style={{ marginBottom: 12, fontFamily: SW_FONTS.mono, fontSize: 10, fontWeight: 700, color: SW_COLORS.muted, letterSpacing: '0.5px' }}>
-            SCHEMATIC · {placement.widthCells}×{placement.depthCells} cells
+          <div style={{ marginBottom: 12, fontFamily: SW_FONTS.body, fontSize: 10.5, fontWeight: 700, color: SW_COLORS.muted }}>
+            Schematic · {placement.widthCells}×{placement.depthCells} cells
           </div>
           <div style={{
             background: SW_COLORS.paperDeep,
@@ -1072,21 +1043,21 @@ function LayoutPreviewModal({
           {/* Station list as a table */}
           <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: SW_FONTS.body, fontSize: 12 }}>
             <thead>
-              <tr style={{ background: SW_COLORS.paperDeep }}>
+              <tr style={{ background: SW_COLORS.well }}>
                 {['Seq', 'Code', 'Name', ...(stationSmv ? ['Bulletin operation', 'SMV'] : []), 'Raw M/C', 'Mapped', 'Side'].map((h) => (
                   <th key={h} style={{
                     padding: '6px 8px', textAlign: 'left',
-                    fontFamily: SW_FONTS.mono, fontSize: 10, fontWeight: 700,
-                    color: SW_COLORS.muted, letterSpacing: '0.5px',
+                    fontFamily: SW_FONTS.mono, fontSize: 10.5, fontWeight: 700,
+                    color: SW_COLORS.muted,
                     borderBottom: `1px solid ${SW_COLORS.line}`,
-                    position: 'sticky', top: 0, background: SW_COLORS.paperDeep, zIndex: SW_Z.raised,
+                    position: 'sticky', top: 0, background: SW_COLORS.well, zIndex: SW_Z.raised,
                   }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {placement.stations.map((s, i) => (
-                <tr key={s.seq} style={{ borderBottom: `1px solid ${SW_COLORS.line}` }}>
+                <tr key={s.seq} style={{ borderBottom: `1px solid ${SW_COLORS.lineSoft}` }}>
                   <td style={{ padding: '4px 8px', fontFamily: SW_FONTS.mono, color: SW_COLORS.muted, width: 32 }}>{s.seq + 1}</td>
                   <td style={{ padding: '4px 8px', fontFamily: SW_FONTS.mono, fontSize: 11 }}>{s.codeNo ?? ''}</td>
                   <td style={{ padding: '4px 8px' }}>{s.name}</td>
@@ -1103,7 +1074,7 @@ function LayoutPreviewModal({
                     </td>
                   )}
                   {stationSmv && (
-                    <td style={{ padding: '4px 8px', fontFamily: SW_FONTS.mono, fontSize: 11, color: stationSmv[i] == null ? SW_COLORS.warn : SW_COLORS.ink }}>
+                    <td style={{ padding: '4px 8px', fontFamily: SW_FONTS.mono, fontSize: 11, color: stationSmv[i] == null ? SW_COLORS.warnInk : SW_COLORS.ink }}>
                       {stationSmv[i] == null ? '—' : stationSmv[i]!.toFixed(3)}
                     </td>
                   )}
@@ -1149,7 +1120,7 @@ function catalogColor(catalogId: string): string {
   if (catalogId.startsWith('a_inspect') || catalogId.includes('table')) return SW_COLORS.muted;
   if (catalogId.startsWith('a_op')) return SW_COLORS.thread;
   if (catalogId.startsWith('a_bart') || catalogId.startsWith('a_button')) return SW_COLORS.alarm;
-  if (catalogId.startsWith('a_kn') || catalogId.startsWith('a_cnc') || catalogId.startsWith('a_spread')) return SW_COLORS.steel;
+  if (catalogId.startsWith('a_kn') || catalogId.startsWith('a_cnc') || catalogId.startsWith('a_spread')) return SW_COLORS.faint;
   return SW_COLORS.brand;
 }
 
@@ -1158,11 +1129,11 @@ function miniBtn(disabled: boolean): React.CSSProperties {
     width: 22, height: 22, marginRight: 2,
     background: disabled ? SW_COLORS.paperEdge : SW_COLORS.paper,
     color: disabled ? SW_COLORS.faint : SW_COLORS.ink,
-    border: `1px solid ${SW_COLORS.line}`,
-    borderRadius: 4,
+    border: `1px solid ${SW_COLORS.lineStrong}`,
+    borderRadius: SW_RADIUS.xs,
     cursor: disabled ? 'not-allowed' : 'pointer',
     fontSize: 11,
-    fontWeight: 800,
+    fontWeight: 700,
     fontFamily: SW_FONTS.mono,
   };
 }
@@ -1171,41 +1142,14 @@ function cellInput(width: number): React.CSSProperties {
   return {
     width,
     padding: '5px 7px',
-    border: `1px solid ${SW_COLORS.line}`,
-    borderRadius: 4,
+    border: `1px solid ${SW_COLORS.lineStrong}`,
+    borderRadius: SW_RADIUS.xs,
     fontFamily: SW_FONTS.body,
-    fontSize: 12,
-    fontWeight: 600,
+    fontSize: 12.5,
     background: SW_COLORS.paper,
     color: SW_COLORS.ink,
   };
 }
-
-/**
- * The garment header's three editable fields — Name, Description, Default
- * bundle size.
- *
- * These were the last inputs in the app still carrying hand-rolled styles, and
- * all three were unreadable for the same reason: an `<input>` left without a
- * `background` falls back to the UA's light `field` ground, and left without a
- * `color` to the UA's dark `fieldtext`. Name got UA-on-UA (legible, but a white
- * hole punched in a dark panel); Description set `color: ink` and kept the
- * white ground, so near-white text sat on near-white; bundle size set
- * `background: transparent` over the `paperDeep` well and kept UA text, so
- * near-black sat on near-black. Two of the three were invisible.
- *
- * `colorScheme: 'dark'` is what actually fixes the class of bug rather than
- * these three instances: it moves the UA's own `field`/`fieldtext`/caret
- * defaults to their dark variants, so the fallbacks are dark-correct even
- * where a style is later overridden.
- *
- * The typed value reads in `brand`, not `ink`: everything in this header is
- * authored by the user, and the header sits directly above an operations table
- * whose numbers are computed from it (Total SAM, the SMV column). Orange for
- * "you typed this", ink for "the app derived this" — 6.8:1 on `paper` and
- * 6.2:1 on `paperDeep`, so both clear AA.
- */
-const HEADER_FIELD_TEXT = SW_COLORS.brand;
 
 /** A borderless icon button for the garment header's action strip. */
 function IconAction({ icon, title, onClick, tone = 'muted', disabled, keepFocus }: {
@@ -1217,7 +1161,7 @@ function IconAction({ icon, title, onClick, tone = 'muted', disabled, keepFocus 
   keepFocus?: boolean;
 }) {
   const [hover, setHover] = useState(false);
-  const color = tone === 'alarm' ? SW_COLORS.alarm : tone === 'brand' ? SW_COLORS.brand : hover ? SW_COLORS.ink : SW_COLORS.muted;
+  const color = tone === 'alarm' ? SW_COLORS.alarmInk : tone === 'brand' ? SW_COLORS.brand : hover ? SW_COLORS.ink : SW_COLORS.muted;
   return (
     <button
       type="button"
@@ -1245,12 +1189,10 @@ const headerField: React.CSSProperties = {
   width: '100%',
   padding: '8px 10px',
   borderRadius: SW_RADIUS.sm,
-  border: `1px solid ${SW_COLORS.line}`,
+  border: `1px solid ${SW_COLORS.lineStrong}`,
   background: SW_COLORS.paper,
-  color: HEADER_FIELD_TEXT,
-  colorScheme: 'dark',
+  color: SW_COLORS.ink,
   fontFamily: SW_FONTS.body,
   fontSize: 13,
-  fontWeight: 700,
   outline: 'none',
 };

@@ -117,7 +117,7 @@ const SPECS: Record<ConvergenceChartProps['metric'], SeriesSpec> = {
     pick: () => 0,
     target: () => 0,
     format: (v) => `${(v * 100).toFixed(1)}%`,
-    color: SW_COLORS.alarm,
+    color: SW_COLORS.alarmInk,
     divergenceNote: () => '',
   },
 };
@@ -137,10 +137,10 @@ function ConvergenceChartBase({ station, history, metric }: ConvergenceChartProp
           border: `1px dashed ${SW_COLORS.line}`,
           borderRadius: SW_RADIUS.sm,
           ...SW_TYPE.micro,
-          color: SW_COLORS.faint,
+          color: SW_COLORS.muted,
         }}
       >
-        PLAY THE SHIFT TO DRAW THIS CURVE
+        Play the shift to draw this curve
       </div>
     );
   }
@@ -155,21 +155,21 @@ function ConvergenceChartBase({ station, history, metric }: ConvergenceChartProp
     <div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 2 }}>
         <span style={{ ...SW_TYPE.micro, color: SW_COLORS.muted }}>{spec.label}</span>
-        <span style={{ ...SW_TYPE.numeric, color: spec.color, fontWeight: 800 }}>
+        <span style={{ ...SW_TYPE.numeric, color: spec.color, fontWeight: 700 }}>
           {spec.format(geom.last)}
         </span>
-        <span style={{ ...SW_TYPE.micro, color: SW_COLORS.faint }}>
+        <span style={{ ...SW_TYPE.micro, color: SW_COLORS.muted }}>
           theory {spec.format(geom.target)}
         </span>
         <span
           style={{
             ...SW_TYPE.micro,
             marginLeft: 'auto',
-            color: converged ? SW_COLORS.ok : SW_COLORS.warn,
-            fontWeight: 800,
+            color: converged ? SW_COLORS.okInk : SW_COLORS.warnInk,
+            fontWeight: 700,
           }}
         >
-          {converged ? 'CONVERGED' : `${(gap * 100).toFixed(0)}% OFF`}
+          {converged ? 'Converged' : `${(gap * 100).toFixed(0)}% off`}
         </span>
       </div>
       <svg
@@ -276,7 +276,7 @@ function BalkRatePanelBase({ station }: { station: StationView }) {
   const finite = Number.isFinite(station.capacity);
   if (!finite) {
     return (
-      <div style={{ ...SW_TYPE.caption, color: SW_COLORS.faint }}>
+      <div style={{ ...SW_TYPE.caption, color: SW_COLORS.muted }}>
         Unbounded buffer — nothing can be turned away. Set a Buffer (N) on this station in the
         Builder to model a cart or rack that fills up.
       </div>
@@ -303,8 +303,8 @@ export const BalkRatePanel = memo(BalkRatePanelBase);
 function Readout({ label, value, accent }: { label: string; value: string; accent: string }) {
   return (
     <div>
-      <div style={{ ...SW_TYPE.overline, color: SW_COLORS.faint }}>{label}</div>
-      <div style={{ ...SW_TYPE.numeric, color: accent, fontWeight: 800 }}>{value}</div>
+      <div style={{ ...SW_TYPE.overline, color: SW_COLORS.muted }}>{label}</div>
+      <div style={{ ...SW_TYPE.numeric, color: accent, fontWeight: 700 }}>{value}</div>
     </div>
   );
 }
@@ -326,7 +326,7 @@ function LittlesLawCheckBase({ station }: { station: StationView }) {
   return (
     <div>
       <div style={{ ...SW_TYPE.micro, color: SW_COLORS.muted, marginBottom: 4 }}>
-        LITTLE&apos;S LAW · L̄q = λ_eff · Ŵq
+        Little&apos;s law · L̄q = λ_eff · Ŵq
       </div>
       <div style={{ display: 'flex', gap: 16, alignItems: 'baseline', flexWrap: 'wrap' }}>
         <Readout label="λ_eff /hr" value={station.lambdaEff.toFixed(1)} accent={SW_COLORS.fabric} />

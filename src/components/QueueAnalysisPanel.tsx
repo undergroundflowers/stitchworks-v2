@@ -93,10 +93,10 @@ export function QueueAnalysisPanel({ station, onChange }: QueueAnalysisPanelProp
         <div>
           <div
             style={{
-              fontFamily: SW_FONTS.mono,
+              fontFamily: SW_FONTS.body,
               fontSize: 11,
               color: SW_COLORS.muted,
-              letterSpacing: '0.6px',
+              letterSpacing: '0.06em',
               textTransform: 'uppercase',
               marginBottom: 4,
             }}
@@ -107,7 +107,7 @@ export function QueueAnalysisPanel({ station, onChange }: QueueAnalysisPanelProp
             style={{
               fontFamily: SW_FONTS.display,
               fontSize: 22,
-              fontWeight: 900,
+              fontWeight: 700,
               letterSpacing: '-0.02em',
               color: SW_COLORS.ink,
             }}
@@ -232,16 +232,15 @@ function StabilityDot({ color, label }: { color: string; label: string }) {
           height: 10,
           borderRadius: '50%',
           background: color,
-          boxShadow: `0 0 0 3px ${color}22`,
+          boxShadow: `0 0 0 3px ${alpha(color, 0.13)}`,
         }}
       />
       <span
         style={{
-          fontFamily: SW_FONTS.mono,
+          fontFamily: SW_FONTS.body,
           fontSize: 11,
           fontWeight: 700,
           color: SW_COLORS.ink,
-          letterSpacing: '0.3px',
         }}
       >
         {label}
@@ -304,9 +303,9 @@ function KpiTable({ station }: { station: StationView }) {
           background: SW_COLORS.paperDeep,
           padding: '8px 12px',
           fontFamily: SW_FONTS.mono,
-          fontSize: 10,
+          fontSize: 10.5,
           textTransform: 'uppercase',
-          letterSpacing: '0.5px',
+          letterSpacing: '0.06em',
           color: SW_COLORS.muted,
           fontWeight: 700,
           borderBottom: `1px solid ${SW_COLORS.line}`,
@@ -317,7 +316,7 @@ function KpiTable({ station }: { station: StationView }) {
         <span style={{ textAlign: 'right' }}>Analytical (Naidu)</span>
       </div>
       {rows.map((r, i) => (
-        <KpiRowView key={r.q} row={r} alt={i % 2 === 1} />
+        <KpiRowView key={r.q} row={r} first={i === 0} />
       ))}
     </div>
   );
@@ -331,14 +330,15 @@ interface KpiRow {
   format: (v: number) => string;
 }
 
-function KpiRowView({ row, alt }: { row: KpiRow; alt: boolean }) {
+function KpiRowView({ row, first }: { row: KpiRow; first: boolean }) {
   return (
     <div
       style={{
         display: 'grid',
         gridTemplateColumns: '1.4fr 1fr 1fr',
         padding: '8px 12px',
-        background: alt ? SW_COLORS.paperDeep : SW_COLORS.paper,
+        background: SW_COLORS.paper,
+        borderTop: first ? undefined : `1px solid ${SW_COLORS.lineSoft}`,
         fontSize: 13,
         alignItems: 'center',
       }}
@@ -418,7 +418,7 @@ export function ProbabilityQuestions({ station }: { station: StationView }) {
         }}
       >
         {rows.map((r, i) => (
-          <ProbRowView key={r.q} row={r} alt={i % 2 === 1} />
+          <ProbRowView key={r.q} row={r} first={i === 0} />
         ))}
       </div>
       <div style={{ fontSize: 11, color: SW_COLORS.muted, lineHeight: 1.45 }}>
@@ -447,7 +447,7 @@ interface ProbRow {
   question: string;
 }
 
-function ProbRowView({ row, alt }: { row: ProbRow; alt: boolean }) {
+function ProbRowView({ row, first }: { row: ProbRow; first: boolean }) {
   const q = QUANTITY[row.q];
   return (
     // Two lines rather than three columns: this panel also renders inside the
@@ -456,7 +456,8 @@ function ProbRowView({ row, alt }: { row: ProbRow; alt: boolean }) {
     <div
       style={{
         padding: '10px 12px',
-        background: alt ? SW_COLORS.paperDeep : SW_COLORS.paper,
+        background: SW_COLORS.paper,
+        borderTop: first ? undefined : `1px solid ${SW_COLORS.lineSoft}`,
       }}
     >
       <div style={{ display: 'flex', gap: 8, alignItems: 'baseline' }}>
@@ -472,7 +473,7 @@ function ProbRowView({ row, alt }: { row: ProbRow; alt: boolean }) {
         }}
       >
         {row.control.mirrored ? (
-          <span style={{ fontSize: 10, color: SW_COLORS.muted, fontFamily: SW_FONTS.mono }}>
+          <span style={{ fontSize: 10.5, color: SW_COLORS.muted, fontFamily: SW_FONTS.mono }}>
             follows the row above
           </span>
         ) : (
@@ -484,14 +485,14 @@ function ProbRowView({ row, alt }: { row: ProbRow; alt: boolean }) {
               onChange={(v) => { if (v !== undefined) row.control.onChange(v); }}
               style={{ ...inputStyle(true), width: 62, padding: '4px 6px', fontSize: 12 }}
             />
-            <span style={{ fontSize: 10, color: SW_COLORS.muted }}>{row.control.suffix}</span>
+            <span style={{ fontSize: 10.5, color: SW_COLORS.muted }}>{row.control.suffix}</span>
           </>
         )}
         {q.formula && (
           <span
             style={{
               fontFamily: SW_FONTS.mono,
-              fontSize: 10,
+              fontSize: 10.5,
               color: SW_COLORS.muted,
               marginLeft: 4,
               overflow: 'hidden',
@@ -548,10 +549,10 @@ function FooterStat({ label, value }: { label: React.ReactNode; value: React.Rea
     <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       <span
         style={{
-          fontFamily: SW_FONTS.mono,
-          fontSize: 9,
+          fontFamily: SW_FONTS.body,
+          fontSize: 10.5,
           textTransform: 'uppercase',
-          letterSpacing: '0.5px',
+          letterSpacing: '0.06em',
           color: SW_COLORS.muted,
           fontWeight: 700,
         }}
@@ -562,7 +563,7 @@ function FooterStat({ label, value }: { label: React.ReactNode; value: React.Rea
         style={{
           fontFamily: SW_FONTS.display,
           fontSize: 16,
-          fontWeight: 900,
+          fontWeight: 700,
           color: SW_COLORS.ink,
         }}
       >
@@ -578,16 +579,16 @@ function FooterStat({ label, value }: { label: React.ReactNode; value: React.Rea
 
 function stabilityIndicator(rho: number, finiteBuffer: boolean) {
   if (!Number.isFinite(rho) || rho < 0) {
-    return { color: SW_COLORS.faint, label: 'WARMING UP' };
+    return { color: SW_COLORS.muted, label: 'Warming up' };
   }
   if (finiteBuffer) {
     // Finite-capacity systems are always stable; flag high traffic anyway.
-    if (rho >= 0.95) return { color: SW_COLORS.warn, label: `ρ=${rho.toFixed(2)} HIGH` };
-    return { color: SW_COLORS.ok, label: `ρ=${rho.toFixed(2)} OK` };
+    if (rho >= 0.95) return { color: SW_COLORS.warnInk, label: `ρ=${rho.toFixed(2)} high` };
+    return { color: SW_COLORS.okInk, label: `ρ=${rho.toFixed(2)} OK` };
   }
-  if (rho >= 1) return { color: SW_COLORS.alarm, label: `ρ=${rho.toFixed(2)} UNSTABLE` };
-  if (rho >= 0.85) return { color: SW_COLORS.warn, label: `ρ=${rho.toFixed(2)} HIGH` };
-  return { color: SW_COLORS.ok, label: `ρ=${rho.toFixed(2)} STABLE` };
+  if (rho >= 1) return { color: SW_COLORS.alarmInk, label: `ρ=${rho.toFixed(2)} unstable` };
+  if (rho >= 0.85) return { color: SW_COLORS.warnInk, label: `ρ=${rho.toFixed(2)} high` };
+  return { color: SW_COLORS.okInk, label: `ρ=${rho.toFixed(2)} stable` };
 }
 
 function hoursToMin(h: number): number {

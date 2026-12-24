@@ -183,9 +183,9 @@ export function QueueIndexPage({ embedded = false }: QueueIndexPageProps = {}) {
         <div>
           <div
             style={{
-              fontFamily: SW_FONTS.mono,
+              fontFamily: SW_FONTS.body,
               fontSize: 11,
-              letterSpacing: '0.6px',
+              letterSpacing: '0.06em',
               color: SW_COLORS.muted,
               textTransform: 'uppercase',
             }}
@@ -199,7 +199,7 @@ export function QueueIndexPage({ embedded = false }: QueueIndexPageProps = {}) {
             style={{
               fontFamily: SW_FONTS.display,
               fontSize: 32,
-              fontWeight: 900,
+              fontWeight: 700,
               letterSpacing: '-0.02em',
               color: SW_COLORS.ink,
               margin: '6px 0 0 0',
@@ -226,7 +226,7 @@ export function QueueIndexPage({ embedded = false }: QueueIndexPageProps = {}) {
           <button
             type="button"
             onClick={() => step(60)}
-            style={{ ...navBtn(), background: SW_COLORS.brand, color: SW_COLORS.paper, border: 'none' }}
+            style={{ ...navBtn(), background: SW_COLORS.brand, color: SW_COLORS.onAccent, border: 'none' }}
             title="Advance sim by 1 hour"
           >
             +1 hr
@@ -320,7 +320,7 @@ const SEVERITY_COLOR = (sev: QueueFinding['severity']): string =>
     : sev === 'warn'
       ? SW_COLORS.warn
       : sev === 'opportunity'
-        ? SW_COLORS.thread
+        ? SW_COLORS.brand
         : SW_COLORS.muted;
 
 /** The table's hidden-column keys, as the Columns menu last saved them. */
@@ -401,7 +401,7 @@ export function StationRecord({
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <Tag color={color}>{f.severity.toUpperCase()}</Tag>
+                    <Tag color={color}>{f.severity[0].toUpperCase() + f.severity.slice(1)}</Tag>
                     <strong style={{ fontSize: 14, color: SW_COLORS.ink }}>{f.title}</strong>
                     {applyHere && (
                       <span style={{ marginLeft: 'auto' }}>
@@ -595,7 +595,7 @@ export function buildStationColumns({
           >
             {s.opName}
           </strong>
-          {i === bottleneckIdx && <Tag color={SW_COLORS.alarm}>BOTTLENECK</Tag>}
+          {i === bottleneckIdx && <Tag color={SW_COLORS.alarm}>Bottleneck</Tag>}
         </span>
       ),
     },
@@ -893,10 +893,7 @@ export function buildStationColumns({
  * average over the run. REMARKS is pinned to the right edge, because the
  * table is wider than its card and the verdict is not something to scroll for.
  *
- * This used to band alternate rows with a hard-coded `#FAF7F0`, a light-theme
- * cream left behind by the move to the Control Room ground. On near-black
- * paper that band was a white slab under near-white text: every second row
- * was unreadable. Rows are separated by a hairline now, and the only row that
+ * Rows are separated by a hairline, not banded, and the only row that
  * carries colour is the one that has earned it — the bottleneck.
  */
 function StationTable({
@@ -954,7 +951,7 @@ function RhoCell({ value, stable }: { value: number; stable: boolean }) {
           minWidth: 0,
           maxWidth: 72,
           height: 6,
-          borderRadius: 3,
+          borderRadius: SW_RADIUS.xs,
           background: SW_COLORS.line,
           overflow: 'hidden',
         }}
@@ -987,7 +984,7 @@ function RhoCell({ value, stable }: { value: number; stable: boolean }) {
 function RhoTheoryCell({ value }: { value: number }) {
   const over = !Number.isFinite(value) || value >= 1;
   return (
-    <span style={over ? { color: SW_COLORS.alarm, fontWeight: 700 } : undefined}>
+    <span style={over ? { color: SW_COLORS.alarmInk, fontWeight: 700 } : undefined}>
       {fmt2(value)}
     </span>
   );
@@ -1027,7 +1024,7 @@ function QueueNowCell({ station }: { station: StationView }) {
           />
         ))}
         {n > MAX_QUEUE_DOTS && (
-          <span style={{ color: SW_COLORS.alarm, fontWeight: 800, lineHeight: 1 }}>+</span>
+          <span style={{ color: SW_COLORS.alarmInk, fontWeight: 700, lineHeight: 1 }}>+</span>
         )}
       </span>
     </span>
@@ -1067,14 +1064,13 @@ function Tag({ color, children }: { color: string; children: React.ReactNode }) 
       style={{
         display: 'inline-block',
         padding: '2px 8px',
-        borderRadius: 4,
-        fontSize: 10,
+        borderRadius: SW_RADIUS.xs,
+        fontSize: 10.5,
         fontWeight: 700,
-        letterSpacing: '0.3px',
         flex: 'none',
         background: alpha(color, 0.13),
         color,
-        fontFamily: SW_FONTS.mono,
+        fontFamily: SW_FONTS.body,
       }}
     >
       {children}
