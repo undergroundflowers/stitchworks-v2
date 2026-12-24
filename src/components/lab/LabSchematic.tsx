@@ -247,7 +247,7 @@ export function LabSchematic({
                   x={(x0 + x1) / 2}
                   y={dip + 12}
                   textAnchor="middle"
-                  fill={SW_COLORS.warn}
+                  fill={SW_COLORS.warnInk}
                   fontFamily={SW_FONTS.mono}
                   fontSize={10}
                 >
@@ -531,7 +531,7 @@ function LegendItems() {
         flexWrap: 'wrap',
         alignItems: 'center',
         fontFamily: SW_FONTS.mono,
-        fontSize: 10,
+        fontSize: 10.5,
         color: SW_COLORS.muted,
         marginTop: 6,
       }}
@@ -596,7 +596,7 @@ function LegendItems() {
             <rect x={1} y={2} width={24} height={10} rx={2} fill="none" stroke={SW_COLORS.line} />
             <text
               x={23} y={10} textAnchor="end"
-              fill={SW_COLORS.ok} fontFamily={SW_FONTS.mono} fontSize={7} fontWeight={700}
+              fill={SW_COLORS.okInk} fontFamily={SW_FONTS.mono} fontSize={7} fontWeight={700}
             >
               0.72
             </text>
@@ -620,7 +620,7 @@ function LegendItems() {
           </>
         }
       >
-        <span style={{ color: SW_COLORS.warn }}>work sent back — rework</span>
+        <span style={{ color: SW_COLORS.warnInk }}>work sent back — rework</span>
       </LegendItem>
 
       {/* The arrowheads above are `<marker>` refs, and a marker only resolves

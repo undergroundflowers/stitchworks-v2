@@ -1,0 +1,59 @@
+/* Design tokens — the OnTrack design language. Light is the only appearance.
+
+   Components never read these directly: `tokens.ts` maps the app's semantic
+   names (SW_COLORS.brand, SW_RADIUS.sm …) onto them.
+
+   Names up to "StitchWorks additions" match OnTrack's one for one, so a value
+   can be compared across the two apps by name. Rename nothing here. */
+
+:root {
+  color-scheme: light;
+  /* surfaces and neutrals */
+  --bg: #f5f5f7; --panel: #fff; --panel2: #fafafc; --fill: #f2f2f5; --panel-hov: #f5f5f7;
+  --ink: #1d1d1f; --ink2: #424245; --muted: #6a6a6f; --faint: #8a8a8e; --faint2: #aeaeb2;
+  --line: #e3e3e8; --line2: #f0f0f3; --line3: #d2d2d7;
+  /* accent */
+  --accent: #0071e3; --accent-hov: #0077ed; --accent-ink: #0066cc;
+  --accent-tint: #ebf3fd; --accent-tint-hov: #dce9fb; --accent-ghost: rgba(60, 120, 240, 0.35);
+  /* status: solid · text · tint · edge */
+  --g: #34c759; --g-ink: #1a7a35; --g-tint: #e6f7ec; --g-bd: #bfe9cb;
+  --a: #ff9f0a; --a-ink: #a85d00; --a-tint: #fff3e0; --a-bd: #ffe0ad;
+  --r: #ff3b30; --r-ink: #cf1322; --r-tint: #ffeceb; --r-bd: #ffd0cc; --r-soft: #fffafa;
+  /* chart chrome */
+  --track: #ececed; --sum-bar: #7d8794; --sum-track: #e9edf2; --conn: #9aa7b5;
+  --grid-month: #aab4c1; --grid-week: #ccd5e0; --grid-day: #e6ebf1;
+  --gate-1: #eef2f7; --gate-2: #e7ebf1;
+  /* type */
+  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: var(--font-ui);
+  --mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-num: var(--font-ui);
+  /* elevation */
+  --sh1: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --sh2: 0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 1.5px rgba(0, 0, 0, 0.03);
+  --sh-float: 0 4px 14px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06);
+  --sh-hud: 0 12px 32px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --sh-hi: 0 12px 40px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.08);
+  --sh-win: 0 18px 50px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+  --overlay: rgba(15, 20, 27, 0.45);
+  /* shape */
+  --r-sm: 5px; --r-md: 8px; --r-lg: 12px; --r-xl: 16px; --r-pill: 999px;
+  /* chrome */
+  --focus-ring: var(--accent);
+  --sel-bg: rgba(0, 113, 227, 0.18);
+  --sb-thumb: rgba(0, 0, 0, 0.16); --sb-thumb-hov: rgba(0, 0, 0, 0.28);
+  --topbar: rgba(255, 255, 255, 0.82); --topbar-track: rgba(0, 0, 0, 0.055);
+  --on-accent: #fff;
+  --seg-on-bg: #fff; --seg-on-ink: var(--ink);
+
+  /* ---- StitchWorks additions: things OnTrack has no equivalent for ---- */
+  /* department hues, taken from the bar colours of OnTrack's light plan */
+  --d-thread: #1f9e8e; --d-fabric: #1d8fb8; --d-bobbin: #3f76d6;
+  --d-press: #7a5bd6; --d-trim: #a44bbf; --d-ship: #c94f8c;
+  /* the factory floor */
+  --stage: #fafafc; --stage-line: #e6ebf1; --stage-line-sub: #f1f4f8;
+  /* machine sprites on the isometric floor */
+  --iso-cream: #dfe4eb; --iso-cream-hi: #eef1f5; --iso-cream-lo: #c6cdd7;
+  --iso-ink: #6b7685; --iso-steel: #9aa7b5; --iso-edge: #aab4c1;
+  --iso-paper: #f4f6f9; --iso-paper-shade: #d8dee6; --iso-metal: #8794a6; --iso-metal-lo: #6f7b8a;
+}

@@ -31,7 +31,7 @@ export function LineScopePicker({ lines }: LineScopePickerProps) {
 
   if (lines.length === 1) {
     return (
-      <div style={{ ...SW_TYPE.micro, color: SW_COLORS.muted }}>
+      <div style={{ ...SW_TYPE.label, color: SW_COLORS.muted }}>
         {lines[0].name}
       </div>
     );
@@ -42,19 +42,17 @@ export function LineScopePicker({ lines }: LineScopePickerProps) {
 
   return (
     <div style={{ display: 'flex', gap: 8, alignItems: 'center', minWidth: 0 }}>
-      <span style={{ ...SW_TYPE.overline, flex: 'none', color: SW_COLORS.faint }}>SCOPE</span>
+      <span style={{ ...SW_TYPE.overline, flex: 'none', color: SW_COLORS.muted }}>Scope</span>
       <HudSelect<string>
         value={value}
-        size="sm"
-        mono
-        minWidth={320}
+                minWidth={320}
         title={
           scope.kind === 'line'
             ? 'Analysing this sewing line on its own'
             : 'Analysing every wired sewing line together'
         }
         options={[
-          { value: 'factory', label: 'ALL LINES', meta: `${lines.length} lines` },
+          { value: 'factory', label: 'All lines', meta: `${lines.length} lines` },
           ...lines.map((l) => ({ value: `line:${l.id}`, label: l.name })),
         ]}
         onChange={(v) =>

@@ -13,7 +13,7 @@
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { SW_COLORS, SW_FONTS } from '../design/tokens';
+import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_SHADOWS } from '../design/tokens';
 import {
   getBlockSpec,
   getBlockParams,
@@ -291,13 +291,13 @@ export function generateTsCode(twin: Twin): string {
 // SYNTAX HIGHLIGHTING — light regex-based tinting, no Prism dependency
 // ============================================================================
 
-const HL_COLORS = {
-  comment: '#6b7480',
-  keyword: '#c792ea',
-  type: '#82d3a3',
-  string: '#ffb86c',
-  number: '#ffd479',
-  text: '#d8dee9',
+const HL_COLORS: Record<string, string> = {
+  comment: '#6e6e73',
+  keyword: '#7a3fb0',
+  type: '#1c7a6d',
+  string: '#a85d00',
+  number: '#0066cc',
+  text: SW_COLORS.ink,
 };
 
 const KEYWORDS = new Set(['import', 'from', 'const', 'new', 'connect', 'sim']);
@@ -379,19 +379,19 @@ export function ProcessCodeView({ twin }: ProcessCodeViewProps) {
           bottom: 56,
           left: 14,
           zIndex: 6,
-          background: '#0e1116',
-          color: '#d8dee9',
-          border: '1px solid #1f2530',
-          borderRadius: 6,
+          background: SW_COLORS.paper,
+          color: SW_COLORS.ink,
+          border: `1px solid ${SW_COLORS.line}`,
+          boxShadow: SW_SHADOWS.float,
+          borderRadius: SW_RADIUS.sm,
           padding: '6px 10px',
-          fontFamily: SW_FONTS.mono,
-          fontSize: 10,
-          fontWeight: 800,
-          letterSpacing: '0.12em',
+          fontFamily: SW_FONTS.body,
+          fontSize: 10.5,
+          fontWeight: 700,
           cursor: 'pointer',
         }}
       >
-        {'{ } CODE'}
+        {'{ } Code'}
       </button>
     );
   }
@@ -407,11 +407,11 @@ export function ProcessCodeView({ twin }: ProcessCodeViewProps) {
         maxHeight: '70vh',
         display: 'flex',
         flexDirection: 'column',
-        background: '#0e1116',
+        background: SW_COLORS.paper,
         color: HL_COLORS.text,
-        border: '1px solid #1f2530',
-        borderRadius: 8,
-        boxShadow: '0 8px 24px rgba(15, 20, 25, 0.18)',
+        border: `1px solid ${SW_COLORS.line}`,
+        borderRadius: SW_RADIUS.tile,
+        boxShadow: SW_SHADOWS.hud,
         overflow: 'hidden',
       }}
     >
@@ -420,8 +420,8 @@ export function ProcessCodeView({ twin }: ProcessCodeViewProps) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: '#161b22',
-          borderBottom: '1px solid #1f2530',
+          background: SW_COLORS.well,
+          borderBottom: `1px solid ${SW_COLORS.lineSoft}`,
           padding: '8px 12px',
         }}
       >
@@ -437,14 +437,13 @@ export function ProcessCodeView({ twin }: ProcessCodeViewProps) {
           />
           <span
             style={{
-              fontFamily: SW_FONTS.mono,
-              fontSize: 10,
-              fontWeight: 900,
-              letterSpacing: '0.14em',
-              color: '#c0c8d4',
+              fontFamily: SW_FONTS.body,
+              fontSize: 12.5,
+              fontWeight: 600,
+              color: SW_COLORS.ink,
             }}
           >
-            GENERATED CODE · TypeScript
+            Generated code · TypeScript
           </span>
         </div>
         <div style={{ display: 'flex', gap: 4 }}>
@@ -453,14 +452,14 @@ export function ProcessCodeView({ twin }: ProcessCodeViewProps) {
             title="Copy to clipboard"
             style={codeBtnStyle(copied)}
           >
-            {copied ? 'COPIED' : 'COPY'}
+            {copied ? 'Copied' : 'Copy'}
           </button>
           <button
             onClick={() => setCollapsed(true)}
             title="Hide panel"
             style={codeBtnStyle(false)}
           >
-            HIDE
+            Hide
           </button>
         </div>
       </header>
@@ -470,7 +469,7 @@ export function ProcessCodeView({ twin }: ProcessCodeViewProps) {
           padding: '4px 0',
           overflow: 'auto',
           flex: 1,
-          fontFamily: SW_FONTS.mono,
+          fontFamily: SW_FONTS.code,
           fontSize: 11,
           lineHeight: 1.55,
         }}
@@ -484,7 +483,7 @@ export function ProcessCodeView({ twin }: ProcessCodeViewProps) {
                   width: 28,
                   textAlign: 'right',
                   marginRight: 12,
-                  color: '#3d4856',
+                  color: SW_COLORS.faint,
                   userSelect: 'none',
                   flex: '0 0 auto',
                 }}
@@ -499,17 +498,16 @@ export function ProcessCodeView({ twin }: ProcessCodeViewProps) {
 
       <footer
         style={{
-          background: '#161b22',
-          borderTop: '1px solid #1f2530',
+          background: SW_COLORS.well,
+          borderTop: `1px solid ${SW_COLORS.lineSoft}`,
           padding: '6px 12px',
-          fontFamily: SW_FONTS.mono,
-          fontSize: 9,
+          fontFamily: SW_FONTS.body,
+          fontSize: 10.5,
           fontWeight: 700,
-          letterSpacing: '0.1em',
-          color: '#6b7480',
+          color: SW_COLORS.muted,
         }}
       >
-        {twin.workstations.length} BLOCKS · {twin.connectors.length} WIRES · LIVE-UPDATES AS YOU EDIT
+        {twin.workstations.length} blocks · {twin.connectors.length} wires · updates as you edit
       </footer>
     </div>
   );
@@ -517,15 +515,14 @@ export function ProcessCodeView({ twin }: ProcessCodeViewProps) {
 
 function codeBtnStyle(active: boolean): React.CSSProperties {
   return {
-    background: active ? SW_COLORS.brand : 'transparent',
-    color: active ? '#fff' : '#c0c8d4',
-    border: '1px solid ' + (active ? SW_COLORS.brand : '#2a3340'),
-    borderRadius: 4,
+    background: active ? SW_COLORS.brand : SW_COLORS.paper,
+    color: active ? SW_COLORS.onAccent : SW_COLORS.ink,
+    border: `1px solid ${active ? SW_COLORS.brand : SW_COLORS.lineStrong}`,
+    borderRadius: SW_RADIUS.xs,
     padding: '3px 8px',
-    fontFamily: SW_FONTS.mono,
-    fontSize: 9,
-    fontWeight: 800,
-    letterSpacing: '0.1em',
+    fontFamily: SW_FONTS.body,
+    fontSize: 10.5,
+    fontWeight: 700,
     cursor: 'pointer',
   };
 }

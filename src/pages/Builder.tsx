@@ -27,13 +27,14 @@ import {
   type ReactNode,
 } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { PML_CATEGORY_TINT, SW_COLORS, SW_CONTROL, SW_FONTS, SW_MOTION, SW_RADIUS, SW_SHADOWS, SW_TYPE } from '../design/tokens';
-import { alpha, contrastInk } from '../design/color-utils';
+import { PML_CATEGORY_TINT, LINE_COLORS, SW_COLORS, SW_CONTROL, SW_FONTS, SW_MOTION, SW_RADIUS, SW_SHADOWS, SW_TYPE } from '../design/tokens';
+import { alpha, contrastInk, inkOf } from '../design/color-utils';
 import {
   Caret,
   Chevron,
   DistPicker,
   HudSelect,
+  BackButton,
   Icon,
   HelpDot,
   StationGlyph,
@@ -83,7 +84,6 @@ import {
 import {
   useTwin,
   selectActiveTwin,
-  type EntityColorKey,
 } from '../store/twin';
 import { useProject, useFactoryLibrary, useGarments, useFileLink, saveSwprojToFile } from '../store';
 import type {
@@ -175,30 +175,19 @@ type DropTool =
       presetId?: import('../domain/apparelPresets').ApparelPresetId;
     };
 
-const DEPT_COLOR_HEX: Record<EntityColorKey, string> = {
-  fabric: SW_COLORS.fabric,
-  thread: SW_COLORS.thread,
-  brand: SW_COLORS.brand,
-  red: SW_COLORS.alarm,
-  blue: SW_COLORS.bobbin,
-  yellow: SW_COLORS.thread,
-  green: SW_COLORS.fabric,
-  cream: SW_COLORS.paperEdge,
-};
-
-/** Connector colours by kind. Flow is the brand red (the dominant arrow on a
- *  factory drawing); operator + material are visually distinct so multiple
+/** Connector colours by kind. Flow is the neutral everything else is read
+ *  against; operator + material are visually distinct so multiple
  *  overlays don't blur together. */
 const CONNECTOR_HEX: Record<ConnectorKind, string> = {
-  flow: SW_COLORS.brand,
+  flow: SW_COLORS.flow,
   operator: SW_COLORS.bobbin,
   material: SW_COLORS.thread,
 };
 
 const CONNECTOR_LABEL: Record<ConnectorKind, string> = {
-  flow: 'FLOW',
-  operator: 'OPERATOR',
-  material: 'MATERIAL',
+  flow: 'Flow',
+  operator: 'Operator',
+  material: 'Material',
 };
 
 /** Per-`MaterialFlow.carrier` visual style. Bundle is the heaviest line —
@@ -211,9 +200,9 @@ const CARRIER_STYLE: Record<
   'bundle' | 'piece' | 'hanger' | 'takt',
   { stroke: string; width: number; dash: string | null; label: string }
 > = {
-  bundle: { stroke: SW_COLORS.brand, width: 2.6, dash: null, label: 'B' },
+  bundle: { stroke: SW_COLORS.flow, width: 2.4, dash: null, label: 'B' },
   piece: { stroke: SW_COLORS.muted, width: 1.6, dash: null, label: 'P' },
-  hanger: { stroke: SW_COLORS.brand, width: 2.0, dash: '1 4', label: 'H' },
+  hanger: { stroke: SW_COLORS.flow, width: 2.0, dash: '1 4', label: 'H' },
   takt: { stroke: SW_COLORS.ink, width: 2.0, dash: '8 4', label: 'T' },
 };
 
@@ -235,7 +224,7 @@ function flowStyleFor(c: Connector): FlowStyle {
   }
   return {
     stroke: CONNECTOR_HEX[c.kind],
-    width: c.kind === 'flow' ? 2.4 : 1.8,
+    width: c.kind === 'flow' ? 2 : 1.8,
     dash: c.kind === 'flow' ? null : '6 4',
     label: null,
   };
@@ -262,59 +251,59 @@ function resolveFixture(catalogId: string): IsoFixture | undefined {
 // would capture the pre-vibe values forever.
 const btnPrim = (): CSSProperties => ({
   background: SW_COLORS.brand,
-  border: 'none',
-  color: SW_COLORS.paper,
-  padding: '6px 12px',
-  fontFamily: SW_FONTS.display,
-  fontSize: 11,
-  fontWeight: 900,
-  letterSpacing: '0.06em',
+  border: `1px solid ${SW_COLORS.brand}`,
+  color: SW_COLORS.onAccent,
+  padding: '7px 13px',
+  fontFamily: SW_FONTS.body,
+  fontSize: 12.5,
+  fontWeight: 600,
+  lineHeight: 1.35,
   cursor: 'pointer',
-  borderRadius: 6,
+  borderRadius: SW_RADIUS.sm,
 });
 
 const btnSec = (): CSSProperties => ({
   background: SW_COLORS.paper,
-  border: `1px solid ${SW_COLORS.line}`,
-  padding: '6px 11px',
-  fontFamily: SW_FONTS.display,
-  fontSize: 10,
-  fontWeight: 900,
-  letterSpacing: '0.06em',
+  border: `1px solid ${SW_COLORS.lineStrong}`,
+  padding: '7px 12px',
+  fontFamily: SW_FONTS.body,
+  fontSize: 12.5,
+  fontWeight: 600,
+  lineHeight: 1.35,
   cursor: 'pointer',
-  borderRadius: 6,
-  color: SW_COLORS.muted,
+  borderRadius: SW_RADIUS.sm,
+  color: SW_COLORS.ink,
 });
 
 /** Square icon-only variant of btnSec — same chrome, glyph-sized box. */
 const btnIcon = (): CSSProperties => ({
   ...btnSec(),
   padding: 0,
-  width: 30,
-  height: 30,
+  width: 32,
+  height: 32,
+  color: SW_COLORS.muted,
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
 });
 
 const sectionLabel: CSSProperties = {
-  fontFamily: SW_FONTS.mono,
-  fontSize: 11,
-  fontWeight: 600,
+  fontFamily: SW_FONTS.body,
+  fontSize: 10.5,
+  fontWeight: 700,
   color: SW_COLORS.muted,
-  letterSpacing: '0.14em',
+  letterSpacing: '0.06em',
   textTransform: 'uppercase',
   lineHeight: 1.1,
   marginBottom: 6,
 };
 
 // Field label + control pair — the inspector's field anatomy: a quiet
-// Plex Sans label over a 32px paper well with a hairline edge.
+// label over a 32px field with a hairline edge.
 const fieldLabel: CSSProperties = {
   fontFamily: SW_FONTS.body,
   fontSize: 12,
   fontWeight: 500,
-  letterSpacing: '0.005em',
   color: SW_COLORS.muted,
   marginBottom: 5,
   display: 'block',
@@ -323,11 +312,11 @@ const fieldLabel: CSSProperties = {
 const inputBase: CSSProperties = {
   width: '100%',
   height: 32,
-  padding: '0 12px',
-  fontSize: 13,
+  padding: '0 9px',
+  fontSize: 12.5,
   fontFamily: SW_FONTS.body,
-  border: `1px solid ${SW_COLORS.line}`,
-  borderRadius: 6,
+  border: `1px solid ${SW_COLORS.lineStrong}`,
+  borderRadius: SW_RADIUS.sm,
   background: SW_COLORS.paper,
   color: SW_COLORS.ink,
 };
@@ -1634,8 +1623,7 @@ export function BuilderPage() {
           flexWrap: 'wrap',
           rowGap: 8,
           gap: 12,
-          padding: '10px 16px',
-          background: SW_COLORS.paper,
+          padding: '12px 20px',
           borderBottom: `1px solid ${SW_COLORS.line}`,
           minWidth: 0,
         }}
@@ -1646,9 +1634,7 @@ export function BuilderPage() {
             The left and right groups both take flex:1 so the centre group
             lands on the true midpoint of the bar. */}
         <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-          <button onClick={() => navigate('/')} style={btnIcon()} title="Back to menu" aria-label="Back to menu">
-            <Icon name="back" />
-          </button>
+          <BackButton onClick={() => navigate('/')} />
           <ViewTitle title="Factory Builder" />
           {/* Pre-flight graph health chip — reads beside the view title,
               where the factory's identity is. It reports the health of the
@@ -1664,26 +1650,29 @@ export function BuilderPage() {
                   : 'Click to expand the pre-flight issue list.'
               }
               style={{
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
                 ...btnSec(),
                 background:
                   errorCount > 0
                     ? SW_COLORS.alarmWell
                     : warnCount > 0
-                      ? alpha(SW_COLORS.warn, 0.10)
-                      : alpha(SW_COLORS.ok, 0.10),
+                      ? SW_COLORS.warnWell
+                      : SW_COLORS.okWell,
                 borderColor:
                   errorCount > 0
-                    ? SW_COLORS.alarm + '55'
+                    ? SW_COLORS.alarmEdge
                     : warnCount > 0
-                      ? SW_COLORS.warn + '55'
-                      : SW_COLORS.okDeep,
+                      ? SW_COLORS.warnEdge
+                      : SW_COLORS.okEdge,
                 color:
-                  errorCount > 0 ? SW_COLORS.alarm : warnCount > 0 ? SW_COLORS.warn : SW_COLORS.ok,
+                  errorCount > 0 ? SW_COLORS.alarmInk : warnCount > 0 ? SW_COLORS.warnInk : SW_COLORS.okInk,
                 fontFamily: SW_FONTS.mono,
-                fontSize: 10,
-                fontWeight: 800,
-                height: 30,
-                padding: '0 9px',
+                fontSize: 12,
+                fontWeight: 700,
+                borderRadius: SW_RADIUS.pill,
+                height: 28,
+                padding: '0 10px',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 5,
@@ -1718,7 +1707,7 @@ export function BuilderPage() {
                   overflowY: 'auto',
                   background: SW_COLORS.steel,
                   border: `1px solid ${SW_COLORS.line}`,
-                  borderRadius: 6,
+                  borderRadius: SW_RADIUS.sm,
                   boxShadow: SW_SHADOWS.hud,
                   padding: 8,
                 }}
@@ -1745,7 +1734,7 @@ export function BuilderPage() {
                         padding: '6px 8px',
                         borderLeft: `3px solid ${tone}`,
                         background: SW_COLORS.paperDeep,
-                        borderRadius: 3,
+                        borderRadius: SW_RADIUS.xs,
                         marginBottom: 4,
                         fontSize: 11,
                         lineHeight: 1.4,
@@ -1754,8 +1743,8 @@ export function BuilderPage() {
                       }}
                       title={iss.wsId ? 'Click to select this block in the inspector' : undefined}
                     >
-                      <strong style={{ color: tone, fontFamily: SW_FONTS.mono, marginRight: 6 }}>
-                        {glyph} {iss.level.toUpperCase()}
+                      <strong style={{ color: inkOf(tone), fontFamily: SW_FONTS.mono, marginRight: 6 }}>
+                        {glyph} {iss.level}
                       </strong>
                       {iss.message}
                     </div>
@@ -1767,7 +1756,7 @@ export function BuilderPage() {
         </div>
         <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ ...sectionLabel, marginBottom: 0 }}>FACTORY</span>
+            <span style={{ ...sectionLabel, marginBottom: 0 }}>Factory</span>
             <HudSelect
               value={activeScenarioId ?? '__canonical__'}
               onChange={(v) => {
@@ -1780,7 +1769,6 @@ export function BuilderPage() {
                 setActiveScenario(v === '__canonical__' ? null : v);
                 setSelected(null);
               }}
-              variant="light"
               size="sm"
               minWidth={280}
               options={[
@@ -1791,13 +1779,13 @@ export function BuilderPage() {
                 ...scenarios.map((scn) => ({
                   value: scn.id,
                   label: `${bestScenario?.id === scn.id ? '★' : '✦'} ${scn.name}`,
-                  tag: bestScenario?.id === scn.id ? 'BEST' : undefined,
+                  tag: bestScenario?.id === scn.id ? 'Best' : undefined,
                 })),
                 ...(savedFactories.length > 0
                   ? [
                       {
                         value: '__divider_saved__',
-                        label: `── SAVED FACTORIES · ${savedFactories.length} ──`,
+                        label: `Saved factories · ${savedFactories.length}`,
                         disabled: true,
                       },
                       ...[...savedFactories]
@@ -1839,14 +1827,14 @@ export function BuilderPage() {
               alignItems: 'center',
               gap: 6,
               maxWidth: 200,
-              height: 30,
-              padding: '0 10px',
-              background: 'none',
-              border: `1px solid ${SW_COLORS.line}`,
-              borderRadius: 6,
+              height: 32,
+              padding: '0 11px',
+              background: SW_COLORS.paper,
+              border: `1px solid ${SW_COLORS.lineStrong}`,
+              borderRadius: SW_RADIUS.sm,
               color: linkedFile ? SW_COLORS.ink : SW_COLORS.muted,
               fontFamily: SW_FONTS.mono,
-              fontSize: 11,
+              fontSize: 12,
               cursor: 'pointer',
             }}
           >
@@ -1873,7 +1861,7 @@ export function BuilderPage() {
               ...btnIcon(),
               background: savedAt ? SW_COLORS.ok : SW_COLORS.brand,
               border: 'none',
-              color: SW_COLORS.void,
+              color: SW_COLORS.onAccent,
               transition: 'background 160ms',
             }}
             aria-label="Save"
@@ -1911,14 +1899,14 @@ export function BuilderPage() {
             disabled={activeScenarioId === null}
             style={{
               ...btnIcon(),
-              color: activeScenarioId === null ? SW_COLORS.muted : SW_COLORS.alarm,
-              borderColor: activeScenarioId === null ? SW_COLORS.line : SW_COLORS.alarm + '60',
+              color: activeScenarioId === null ? SW_COLORS.muted : SW_COLORS.alarmInk,
+              borderColor: activeScenarioId === null ? SW_COLORS.lineStrong : SW_COLORS.alarmEdge,
               cursor: activeScenarioId === null ? 'not-allowed' : 'pointer',
               opacity: activeScenarioId === null ? 0.55 : 1,
             }}
             title={
               activeScenarioId === null
-                ? 'Canonical factory cannot be deleted — switch to a scenario first, or fork via SAVE AS…'
+                ? 'Canonical factory cannot be deleted — switch to a scenario first, or fork it with Save as'
                 : `Delete the active scenario "${twin.name}"`
             }
             aria-label="Delete scenario"
@@ -1951,10 +1939,8 @@ export function BuilderPage() {
                 disabled={!canSimulate}
                 style={{
                   ...btnPrim(),
-                  background: canSimulate ? SW_COLORS.brand : SW_COLORS.steel,
-                  color: canSimulate ? SW_COLORS.void : SW_COLORS.muted,
                   cursor: canSimulate ? 'pointer' : 'not-allowed',
-                  opacity: canSimulate ? 1 : 0.65,
+                  opacity: canSimulate ? 1 : 0.45,
                 }}
                 title={
                   canSimulate
@@ -1962,7 +1948,7 @@ export function BuilderPage() {
                     : 'Assign an operation to at least one workstation before simulating.'
                 }
               >
-                ▶ SIMULATE
+                ▶ Simulate
               </button>
             );
           })()}
@@ -1974,16 +1960,16 @@ export function BuilderPage() {
               }}
               title={`Leader on latest sim · ${Math.round(bestScenario.throughput).toLocaleString()} pcs/hr · ${bestScenario.eff.toFixed(1)}% eff — click to switch`}
               style={{
-                background: activeScenarioId === bestScenario.id ? SW_COLORS.okDeep : alpha(SW_COLORS.ok, 0.10),
-                border: `1px solid ${SW_COLORS.okDeep}`,
-                color: activeScenarioId === bestScenario.id ? SW_COLORS.void : SW_COLORS.ok,
-                padding: '5px 9px',
-                fontFamily: SW_FONTS.display,
-                fontSize: 10,
-                fontWeight: 900,
-                letterSpacing: '0.06em',
+                background: activeScenarioId === bestScenario.id ? SW_COLORS.okInk : SW_COLORS.okWell,
+                border: `1px solid ${SW_COLORS.okEdge}`,
+                color: activeScenarioId === bestScenario.id ? SW_COLORS.onAccent : SW_COLORS.okInk,
+                height: 32,
+                padding: '0 11px',
+                fontFamily: SW_FONTS.body,
+                fontSize: 12,
+                fontWeight: 600,
                 cursor: 'pointer',
-                borderRadius: 6,
+                borderRadius: SW_RADIUS.sm,
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 5,
@@ -1992,8 +1978,8 @@ export function BuilderPage() {
                 overflow: 'hidden',
               }}
             >
-              <span>★ BEST</span>
-              <span style={{ fontFamily: SW_FONTS.mono, fontSize: 9, fontWeight: 700, opacity: 0.85, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <span>★ Best</span>
+              <span style={{ fontFamily: SW_FONTS.mono, fontSize: 10.5, fontWeight: 700, opacity: 0.85, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {bestScenario.name}
               </span>
             </button>
@@ -2014,27 +2000,26 @@ export function BuilderPage() {
             buffer is empty so the toolbar stays clean at rest. */}
         {clipboard && (
           <div
-            title="▭ SELECT marquee · ⇧+Click toggles a station in/out · Drag any selected to move the whole group · ⌘/Ctrl+A select all · ⌘/Ctrl+C copy · ⌘/Ctrl+X cut · ⌘/Ctrl+V paste at cursor · Esc clears"
+            title="▭ Select marquee · ⇧+Click toggles a station in/out · Drag any selected to move the whole group · ⌘/Ctrl+A select all · ⌘/Ctrl+C copy · ⌘/Ctrl+X cut · ⌘/Ctrl+V paste at cursor · Esc clears"
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: 6,
               padding: '4px 9px',
-              borderRadius: 6,
+              borderRadius: SW_RADIUS.sm,
               border: `1px solid ${SW_COLORS.line}`,
               background: SW_COLORS.paperDeep,
               fontFamily: SW_FONTS.mono,
-              fontSize: 10,
+              fontSize: 10.5,
               fontWeight: 700,
-              letterSpacing: '0.04em',
               color: SW_COLORS.muted,
             }}
           >
             <span>
-              <span style={{ color: SW_COLORS.bobbin, fontWeight: 900 }}>
+              <span style={{ color: SW_COLORS.bobbin, fontWeight: 700 }}>
                 {clipboard.workstations.length}
               </span>
-              {' '}ON CLIPBOARD
+              {' '}on clipboard
             </span>
           </div>
         )}
@@ -2079,22 +2064,22 @@ export function BuilderPage() {
               right: 16,
               zIndex: 6,
               padding: '8px 12px',
-              background: SW_COLORS.ink,
-              color: SW_COLORS.paper,
+              background: SW_COLORS.paper,
+              border: `1px solid ${SW_COLORS.line}`,
+              color: SW_COLORS.ink,
               fontFamily: SW_FONTS.mono,
               fontSize: 11,
               fontWeight: 700,
-              borderRadius: 6,
-              boxShadow: '0 6px 16px rgba(0,0,0,0.22)',
+              borderRadius: SW_RADIUS.sm,
+              boxShadow: SW_SHADOWS.hud,
               cursor: 'pointer',
-              borderLeft: `4px solid ${SW_COLORS.ok}`,
               display: 'flex',
               alignItems: 'center',
               gap: 8,
             }}
           >
-            <span style={{ fontFamily: SW_FONTS.display, fontSize: 10, letterSpacing: '0.1em', color: SW_COLORS.ok }}>
-              ✎ EDITING LINE
+            <span style={{ fontFamily: SW_FONTS.display, fontSize: 10.5, color: SW_COLORS.okInk }}>
+              ✎ Editing line
             </span>
             <span>{ln.name}</span>
           </div>
@@ -2126,7 +2111,7 @@ export function BuilderPage() {
       ) : (
         <CollapsedRail
           side="left"
-          label="PALETTE"
+          label="Palette"
           onExpand={() => setPaletteOpen(true)}
           style={{ gridColumn: '1', gridRow: '2' }}
         />
@@ -2165,7 +2150,7 @@ export function BuilderPage() {
           overflow: 'hidden',
           // Void ground with a faint overhead glow — the SVG above it keeps
           // its background transparent so this vignette reads through.
-          background: `radial-gradient(120% 90% at 50% 12%, ${alpha(SW_COLORS.paperDeep, 0.55)} 0%, ${SW_COLORS.void} 70%)`,
+          background: `radial-gradient(120% 90% at 50% 12%, ${alpha(SW_COLORS.paperDeep, 0.55)} 0%, ${SW_COLORS.stage} 70%)`,
           cursor: cam.spacePan
             ? (cam.panning ? 'grabbing' : 'grab')
             : cam.panning
@@ -2183,7 +2168,7 @@ export function BuilderPage() {
         {/* Hint chip when a tool is armed. Sits below the top-left toolbar
             row (Connect · canvas-mode · Controls) so the banner doesn't get
             hidden behind those overlays. Subtle paper-on-ink styling so it
-            reads as guidance, not as the loud orange accent. */}
+            reads as guidance, not as the loud accent. */}
         {drop.kind !== 'none' && (
           <div
             style={{
@@ -2192,7 +2177,7 @@ export function BuilderPage() {
               left: 12,
               zIndex: 5,
               padding: '7px 11px',
-              background: SW_COLORS.paper + 'ee',
+              background: SW_COLORS.paper,
               color: SW_COLORS.muted,
               border: `1px solid ${SW_COLORS.line}`,
               backdropFilter: 'blur(8px)',
@@ -2200,11 +2185,10 @@ export function BuilderPage() {
               fontFamily: SW_FONTS.body,
               fontSize: 11,
               fontWeight: 600,
-              letterSpacing: '0.02em',
-              borderRadius: 6,
+              borderRadius: SW_RADIUS.sm,
             }}
           >
-            <span style={{ color: SW_COLORS.brand, fontWeight: 900, marginRight: 6 }}>✚</span>
+            <span style={{ color: SW_COLORS.brandText, fontWeight: 700, marginRight: 6 }}>✚</span>
             Click anywhere on the canvas to place a workstation
           </div>
         )}
@@ -2217,7 +2201,7 @@ export function BuilderPage() {
               left: 12,
               zIndex: 5,
               padding: '7px 11px',
-              background: SW_COLORS.paper + 'ee',
+              background: SW_COLORS.paper,
               color: SW_COLORS.muted,
               border: `1px solid ${SW_COLORS.line}`,
               backdropFilter: 'blur(8px)',
@@ -2225,11 +2209,10 @@ export function BuilderPage() {
               fontFamily: SW_FONTS.body,
               fontSize: 11,
               fontWeight: 600,
-              letterSpacing: '0.02em',
-              borderRadius: 6,
+              borderRadius: SW_RADIUS.sm,
             }}
           >
-            <span style={{ color: SW_COLORS.brand, fontWeight: 900, marginRight: 6 }}>▭</span>
+            <span style={{ color: SW_COLORS.brandText, fontWeight: 700, marginRight: 6 }}>▭</span>
             Drag to select · ⇧+drag adds to selection · ⇧+click toggles a station · Esc or V to exit
           </div>
         )}
@@ -2243,23 +2226,22 @@ export function BuilderPage() {
               zIndex: 5,
               padding: '8px 12px',
               background: CONNECTOR_HEX[connect.kind],
-              color: SW_COLORS.paper,
-              fontFamily: SW_FONTS.display,
-              fontSize: 11,
-              fontWeight: 900,
-              letterSpacing: '0.06em',
-              borderRadius: 6,
-              boxShadow: '0 4px 14px rgba(0,0,0,0.18)',
+              color: SW_COLORS.onAccent,
+              fontFamily: SW_FONTS.body,
+              fontSize: 12,
+              fontWeight: 700,
+              borderRadius: SW_RADIUS.sm,
+              boxShadow: SW_SHADOWS.float,
             }}
           >
-            ➜ {connect.kind.toUpperCase()} ·{' '}
+            ➜ {connect.kind} ·{' '}
             {connect.fromWsId === null
               ? canvasMode === 'process'
-                ? 'Click an OUTPUT port (●) to start'
-                : 'Click the SOURCE workstation'
+                ? 'Click an output port (●) to start'
+                : 'Click the source workstation'
               : canvasMode === 'process'
-                ? `from ${connect.fromPort ?? 'out'} → click an INPUT port (◯)`
-                : 'Click the TARGET (Esc to stop)'}
+                ? `from ${connect.fromPort ?? 'out'} → click an input port (◯)`
+                : 'Click the target (Esc to stop)'}
           </div>
         )}
 
@@ -2453,11 +2435,11 @@ export function BuilderPage() {
             zIndex: 6,
             display: 'flex',
             gap: 2,
-            background: alpha(SW_COLORS.void, 0.92),
+            background: alpha(SW_COLORS.stage, 0.92),
             backdropFilter: 'blur(8px)',
             WebkitBackdropFilter: 'blur(8px)',
             padding: 2,
-            borderRadius: SW_RADIUS.sm + 2,
+            borderRadius: SW_RADIUS.sm,
             border: `1px solid ${SW_COLORS.line}`,
           }}
           title="Draw a directed flow / operator / material link between two workstations"
@@ -2474,31 +2456,29 @@ export function BuilderPage() {
               if (!connect.on) e.currentTarget.style.color = SW_COLORS.muted;
             }}
             style={{
-              ...SW_TYPE.kicker,
-              letterSpacing: '0.08em',
+              ...SW_TYPE.label,
               background: connect.on ? SW_COLORS.brand : 'transparent',
-              color: connect.on ? SW_COLORS.void : SW_COLORS.muted,
+              color: connect.on ? SW_COLORS.onAccent : SW_COLORS.muted,
               border: 'none',
-              padding: '7px 13px',
+              padding: '5px 12px',
               cursor: 'pointer',
-              borderRadius: SW_RADIUS.sm,
+              borderRadius: SW_RADIUS.xs,
               transition: `background ${SW_MOTION.instant}ms ${SW_MOTION.standard}, color ${SW_MOTION.instant}ms ${SW_MOTION.standard}`,
             }}
           >
-            ➜ CONNECT
+            ➜ Connect
           </button>
           {connect.on && (
             <HudSelect
               value={connect.kind}
               onChange={(v) => setConnect((c) => ({ ...c, kind: v as ConnectorKind }))}
-              variant="light"
               size="sm"
               mono
               minWidth={120}
               options={[
-                { value: 'flow', label: 'FLOW' },
-                { value: 'operator', label: 'OPERATOR' },
-                { value: 'material', label: 'MATERIAL' },
+                { value: 'flow', label: 'Flow' },
+                { value: 'operator', label: 'Operator' },
+                { value: 'material', label: 'Material' },
               ]}
             />
           )}
@@ -2509,11 +2489,11 @@ export function BuilderPage() {
         <ViewSwitch
           value={canvasMode}
           onChange={switchCanvasMode}
-          title="Switch the canvas: 2D top-down plan (default) · ISO isometric · PROCESS PML block diagram with input/output ports"
+          title="Switch the canvas: 2D top-down plan (default) · ISO isometric · Process PML block diagram with input/output ports"
           options={[
             { value: '2d', label: '2D' },
             { value: 'iso', label: 'ISO' },
-            { value: 'process', label: 'PROCESS' },
+            { value: 'process', label: 'Process' },
           ]}
         />
 
@@ -2523,8 +2503,7 @@ export function BuilderPage() {
             Scoped to ISO: that is the view whose station headers carry the
             lens pill the legend explains, and the 2D plan is read as a
             layout drawing, not as a data overlay. Sits directly under the
-            canvas-mode toggle; active = ink so it reads distinctly from the
-            brand-green toggle above. */}
+            canvas-mode toggle. */}
         {canvasMode === 'iso' && (
           <div
             role="tablist"
@@ -2535,21 +2514,20 @@ export function BuilderPage() {
               transform: 'translateX(-50%)',
               zIndex: 6,
               display: 'flex',
-              gap: 2,
-              background: alpha(SW_COLORS.void, 0.92),
-              backdropFilter: 'blur(8px)',
-              WebkitBackdropFilter: 'blur(8px)',
-              padding: 2,
-              borderRadius: SW_RADIUS.sm + 2,
+              gap: 1,
+              background: SW_COLORS.paper,
+              boxShadow: SW_SHADOWS.float,
+              padding: 3,
+              borderRadius: SW_RADIUS.sm,
               border: `1px solid ${SW_COLORS.line}`,
             }}
-            title="Floor overlay — what each station shows · OPERATIONS: operation code · RESOURCES: worker count · KPIS: utilisation heat-map"
+            title="Floor overlay — what each station shows · Operations: operation code · Resources: worker count · KPIs: utilisation heat-map"
           >
             {(
               [
-                ['operations', 'OPERATIONS'],
-                ['resources', 'RESOURCES'],
-                ['kpis', 'KPIS'],
+                ['operations', 'Operations'],
+                ['resources', 'Resources'],
+                ['kpis', 'KPIs'],
               ] as const
             ).map(([l, label]) => (
               <button
@@ -2564,14 +2542,14 @@ export function BuilderPage() {
                   if (lens !== l) e.currentTarget.style.color = SW_COLORS.muted;
                 }}
                 style={{
-                  ...SW_TYPE.kicker,
-                  letterSpacing: '0.08em',
-                  background: lens === l ? SW_COLORS.steelLite : 'transparent',
+                  ...SW_TYPE.label,
+                  fontWeight: lens === l ? 600 : 500,
+                  background: lens === l ? SW_COLORS.paperEdge : 'transparent',
                   color: lens === l ? SW_COLORS.ink : SW_COLORS.muted,
                   border: 'none',
-                  padding: '7px 13px',
+                  padding: '5px 13px',
                   cursor: 'pointer',
-                  borderRadius: SW_RADIUS.sm,
+                  borderRadius: SW_RADIUS.xs,
                   transition: `background ${SW_MOTION.instant}ms ${SW_MOTION.standard}, color ${SW_MOTION.instant}ms ${SW_MOTION.standard}`,
                 }}
               >
@@ -2606,7 +2584,7 @@ export function BuilderPage() {
       {!inspectorOpen ? (
         <CollapsedRail
           side="right"
-          label="INSPECTOR"
+          label="Inspector"
           onExpand={() => setInspectorOpen(true)}
           style={{ gridColumn: '5', gridRow: '2' }}
         />
@@ -2717,13 +2695,13 @@ function TileAction({
         height: 15,
         padding: 0,
         lineHeight: 1,
-        fontSize: 8,
+        fontSize: 10.5,
         fontFamily: SW_FONTS.display,
-        fontWeight: 900,
+        fontWeight: 700,
         color: SW_COLORS.muted,
         background: SW_COLORS.paper,
-        border: `1px solid ${SW_COLORS.line}`,
-        borderRadius: 3,
+        border: `1px solid ${SW_COLORS.lineStrong}`,
+        borderRadius: SW_RADIUS.xs,
         cursor: 'pointer',
         display: 'inline-flex',
         alignItems: 'center',
@@ -2760,7 +2738,6 @@ function Palette(props: PaletteProps) {
         gridColumn: '1',
         gridRow: '2',
         borderRight: `1px solid ${SW_COLORS.line}`,
-        borderTop: `3px solid ${SW_COLORS.brand}`,
         background: SW_COLORS.steel,
         display: 'flex',
         flexDirection: 'column',
@@ -2782,24 +2759,24 @@ function Palette(props: PaletteProps) {
           gap: 8,
         }}
       >
-        <span style={{ ...SW_TYPE.kicker, color: SW_COLORS.ink }}>Palette</span>
+        <span style={{ ...SW_TYPE.heading, color: SW_COLORS.ink }}>Palette</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0 }}>
           <span
-            title="Palette follows the view — STATIONS in 2D/ISO · BLOCKS in PROCESS"
+            title="Palette follows the view — stations in 2D and ISO, blocks in Process"
             style={{
-              ...SW_TYPE.kicker,
-              fontSize: 10,
-              letterSpacing: '0.08em',
-              background: SW_COLORS.steelLite,
-              color: SW_COLORS.ink,
-              borderRadius: SW_RADIUS.sm,
-              height: SW_CONTROL.height,
+              ...SW_TYPE.caption,
+              fontWeight: 600,
+              background: SW_COLORS.well,
+              border: `1px solid ${SW_COLORS.lineSoft}`,
+              color: SW_COLORS.muted,
+              borderRadius: SW_RADIUS.pill,
+              height: 22,
               display: 'inline-flex',
               alignItems: 'center',
               padding: '0 8px',
             }}
           >
-            {props.tab === 'ws' ? 'STN' : 'BLK'}
+            {props.tab === 'ws' ? 'Stations' : 'Blocks'}
           </span>
           <PaneCollapseButton side="left" label="palette" onClick={props.onCollapse} />
         </div>
@@ -2811,8 +2788,8 @@ function Palette(props: PaletteProps) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
               <div style={{ ...sectionLabel, flex: 1 }}>
                 {searching
-                  ? `SEARCH · ${wsHitCount} HIT${wsHitCount === 1 ? '' : 'S'}`
-                  : 'ALL STATIONS'}
+                  ? `Search · ${wsHitCount} hit${wsHitCount === 1 ? '' : 's'}`
+                  : 'All stations'}
               </div>
               {!searching && nonEmpty.length > 0 && (
                 <button
@@ -2847,22 +2824,22 @@ function Palette(props: PaletteProps) {
                 marginBottom: 6,
                 padding: '6px 8px',
                 background: SW_COLORS.paper,
-                border: `1px dashed ${SW_COLORS.line}`,
+                border: `1px solid ${SW_COLORS.lineStrong}`,
                 borderRadius: SW_RADIUS.sm,
                 cursor: 'pointer',
-                ...SW_TYPE.kicker,
-                fontSize: 9,
-                color: SW_COLORS.brandText,
+                ...SW_TYPE.label,
+                fontSize: 12,
+                color: SW_COLORS.ink,
                 textAlign: 'center',
               }}
             >
-              + NEW STATION TYPE
+              + New station type
             </button>
             <input
               value={props.paletteSearch}
               onChange={(e) => props.onPaletteSearch(e.target.value)}
               placeholder="Search assets…"
-              style={{ ...inputBase, fontSize: 11, fontFamily: SW_FONTS.mono }}
+              style={inputBase}
             />
           </div>
           {/* One continuous scroller. Every category is present at all times,
@@ -2890,21 +2867,21 @@ function Palette(props: PaletteProps) {
                       alignItems: 'center',
                       gap: 6,
                       padding: '6px 10px',
-                      background: SW_COLORS.steel,
+                      background: SW_COLORS.well,
                       // Per-axis shorthands, not borderTop/borderLeft/… —
                       // mixing side longhands with the `border` shorthand the
                       // station cards use makes React warn when it reconciles
                       // one button against the other on collapse/expand.
                       borderWidth: '1px 0',
                       borderStyle: 'solid',
-                      borderColor: SW_COLORS.line,
+                      borderColor: SW_COLORS.lineSoft,
                       cursor: 'pointer',
                       textAlign: 'left',
                     }}
                   >
                     <Chevron open={open} />
-                    <span style={{ ...sectionLabel, flex: 1 }}>{section.label.toUpperCase()}</span>
-                    <span style={{ fontFamily: SW_FONTS.mono, fontSize: 9, fontWeight: 700, color: SW_COLORS.muted }}>
+                    <span style={{ ...sectionLabel, flex: 1 }}>{section.label}</span>
+                    <span style={{ fontFamily: SW_FONTS.mono, fontSize: 10.5, fontWeight: 700, color: SW_COLORS.muted }}>
                       {section.items.length}
                     </span>
                   </button>
@@ -2922,7 +2899,7 @@ function Palette(props: PaletteProps) {
                               width: '100%',
                               background: armed ? SW_COLORS.brandLite : SW_COLORS.paper,
                               border: `1px solid ${armed ? SW_COLORS.brand : SW_COLORS.line}`,
-                              borderRadius: 6,
+                              borderRadius: SW_RADIUS.sm,
                               padding: 6,
                               cursor: 'pointer',
                               display: 'flex',
@@ -2946,7 +2923,7 @@ function Palette(props: PaletteProps) {
                                 {a.draw({ w: a.w, d: a.d, h: a.h }) as ReactNode}
                               </svg>
                             )}
-                            <div style={{ fontFamily: SW_FONTS.mono, fontSize: 9, fontWeight: 700, color: SW_COLORS.muted, textAlign: 'center', lineHeight: 1.2 }}>
+                            <div style={{ fontSize: 10.5, fontWeight: 500, color: SW_COLORS.muted, textAlign: 'center', lineHeight: 1.25 }}>
                               {a.label}
                             </div>
                           </button>
@@ -3018,7 +2995,7 @@ function PmlPalettePane({
               title={group.blurb}
             >
               <span>{group.label}</span>
-              <span style={{ fontSize: 9, color: SW_COLORS.muted, fontWeight: 700 }}>
+              <span style={{ fontSize: 10.5, color: SW_COLORS.muted, fontWeight: 700 }}>
                 {presets.length}
               </span>
             </div>
@@ -3051,7 +3028,7 @@ function PmlPalettePane({
                       // the face, so the preview never lies about the colour.
                       background: armed ? SW_COLORS.brandLite : SW_COLORS.paper,
                       border: `1px solid ${armed ? SW_COLORS.brand : SW_COLORS.line}`,
-                      borderRadius: 6,
+                      borderRadius: SW_RADIUS.sm,
                       padding: 0,
                       aspectRatio: '1 / 1',
                       minWidth: 0,
@@ -3372,7 +3349,7 @@ function CanvasSVG(props: CanvasSVGProps) {
           y={Math.min(selectRect.sy0, selectRect.sy1)}
           width={Math.abs(selectRect.sx1 - selectRect.sx0)}
           height={Math.abs(selectRect.sy1 - selectRect.sy0)}
-          fill={SW_COLORS.brand + '18'}
+          fill={alpha(SW_COLORS.brand, 0.09)}
           stroke={SW_COLORS.brand}
           strokeWidth={1 / Math.max(0.001, zoom)}
           strokeDasharray={`${4 / Math.max(0.001, zoom)} ${3 / Math.max(0.001, zoom)}`}
@@ -3483,9 +3460,8 @@ function RotationCellsOverlay({
                 y={points[1].sy - 6}
                 fontFamily={SW_FONTS.mono}
                 fontSize={8}
-                fontWeight={800}
+                fontWeight={700}
                 fill={SW_COLORS.bobbin}
-                style={{ letterSpacing: '0.05em' }}
               >
                 ↻ ROT
               </text>
@@ -3530,17 +3506,17 @@ function SewingLineBand({
   const tr = P(maxX, minY);
   const br = P(maxX, maxY);
   const bl = P(minX, maxY);
-  const accent = DEPT_COLOR_HEX[line.color] ?? SW_COLORS.brand;
+  const accent = LINE_COLORS[line.color] ?? SW_COLORS.brand;
 
   return (
     <g style={{ pointerEvents: 'none' }}>
       <polygon
         points={ptsToStr([tl, tr, br, bl])}
         fill={accent}
-        fillOpacity={0.08}
+        fillOpacity={0.05}
         stroke={accent}
-        strokeOpacity={0.85}
-        strokeWidth={1.6}
+        strokeOpacity={0.45}
+        strokeWidth={1.2}
         strokeDasharray="5 4"
       />
       <LineBandLabel line={line} twin={twin} accent={accent} x={tl.sx + 8} y={tl.sy + 4} />
@@ -3582,7 +3558,7 @@ function ProcessLineBand({
   maxX += PROCESS_BAND_PAD_X;
   minY -= PROCESS_BAND_PAD_TOP;
   maxY += PROCESS_BAND_PAD_BOTTOM;
-  const accent = DEPT_COLOR_HEX[line.color] ?? SW_COLORS.brand;
+  const accent = LINE_COLORS[line.color] ?? SW_COLORS.brand;
   return (
     <g style={{ pointerEvents: 'none' }}>
       <rect
@@ -3592,10 +3568,10 @@ function ProcessLineBand({
         height={maxY - minY}
         rx={6}
         fill={accent}
-        fillOpacity={0.08}
+        fillOpacity={0.05}
         stroke={accent}
-        strokeOpacity={0.85}
-        strokeWidth={1.6}
+        strokeOpacity={0.45}
+        strokeWidth={1.2}
         strokeDasharray="5 4"
       />
       <LineBandLabel line={line} twin={twin} accent={accent} x={minX + 8} y={minY + 4} />
@@ -3653,11 +3629,10 @@ function LineBandLabel({
         y={labelY}
         fontFamily={SW_FONTS.mono}
         fontSize={9}
-        fontWeight={800}
-        fill="#fff"
-        style={{ letterSpacing: '0.06em' }}
+        fontWeight={700}
+        fill={SW_COLORS.onAccent}
       >
-        {line.name.toUpperCase()}
+        {line.name}
       </text>
       {/* Second-line system badge — pale fill, accent border so it reads
           as supplemental metadata rather than competing with the name. */}
@@ -3677,9 +3652,8 @@ function LineBandLabel({
         y={labelY + 12}
         fontFamily={SW_FONTS.mono}
         fontSize={8}
-        fontWeight={800}
+        fontWeight={700}
         fill={accent}
-        style={{ letterSpacing: '0.08em' }}
       >
         {badge}
       </text>
@@ -3705,9 +3679,8 @@ function LineBandLabel({
             y={labelY + 24}
             fontFamily={SW_FONTS.mono}
             fontSize={8}
-            fontWeight={800}
-            fill={SW_COLORS.alarm}
-            style={{ letterSpacing: '0.08em' }}
+            fontWeight={700}
+            fill={SW_COLORS.alarmInk}
           >
             {shareChip}
           </text>
@@ -4010,14 +3983,14 @@ function WorkstationSprite({
       {lens === 'kpis' && (
         ws.kpiObserved ? (
           <StationCallout
-            code="UTIL"
+            code="Util"
             metric={`${Math.round(ws.kpiObserved.utilizationPct)}%`}
-            chip={ws.kpiObserved.utilizationPct >= 95 ? 'BOTTLENECK' : undefined}
+            chip={ws.kpiObserved.utilizationPct >= 95 ? 'Bottleneck' : undefined}
             tone={heatColor(ws.kpiObserved.utilizationPct)}
             title={`${ws.kpiObserved.utilizationPct.toFixed(1)}% utilisation on the last run`}
           />
         ) : (
-          <StationCallout code="NO RUN" tone={SW_COLORS.muted} />
+          <StationCallout code="No run" tone={SW_COLORS.muted} />
         )
       )}
 
@@ -4025,7 +3998,7 @@ function WorkstationSprite({
           primary operator's ID (e.g. "PRO-OP01") so the canvas distinguishes
           the PERSON working at this station from the OPERATION being
           performed on it (the pill above). A small ☻ head-icon sits on the
-          left of the chip so it reads as "a person", brand-orange ring so
+          left of the chip so it reads as "a person", accent-coloured ring so
           it pops against the iso scene. When >1 operator is assigned, a
           "+N" badge appears to the right of the primary ID. Full roster
           surfaces on hover via the <title> tooltip. */}
@@ -4048,13 +4021,11 @@ function WorkstationSprite({
               width={chipW}
               height={14}
               rx={7}
-              fill={SW_COLORS.ink}
-              fillOpacity={0.82}
-              stroke={SW_COLORS.brand}
-              strokeOpacity={0.7}
+              fill={SW_COLORS.paper}
+              stroke={SW_COLORS.lineStrong}
               strokeWidth={0.8}
             />
-            {/* head-icon: small filled circle in brand-orange so the chip
+            {/* head-icon: small filled circle in accent-coloured so the chip
                 reads as "operator" at a glance. */}
             <circle
               cx={-chipW / 2 + 7}
@@ -4070,8 +4041,7 @@ function WorkstationSprite({
               fontFamily={SW_FONTS.mono}
               fontSize={8.5}
               fontWeight={700}
-              fill="#fff"
-              style={{ letterSpacing: '0.04em' }}
+              fill={SW_COLORS.ink}
             >
               {idLabel}
             </text>
@@ -4082,9 +4052,8 @@ function WorkstationSprite({
                 textAnchor="end"
                 fontFamily={SW_FONTS.mono}
                 fontSize={8}
-                fontWeight={800}
-                fill={SW_COLORS.brand}
-                style={{ letterSpacing: '0.04em' }}
+                fontWeight={700}
+                fill={SW_COLORS.brandText}
               >
                 {`+${extra}`}
               </text>
@@ -4096,7 +4065,7 @@ function WorkstationSprite({
       {/* SHARED-WORKER pill — lens-independent, sits above the per-lens
           badge so the user can spot shared stations from across the
           canvas without entering Resources lens or opening the
-          Inspector. Brand-orange so it pops against the iso scene. */}
+          Inspector. Accent-coloured so it pops against the iso scene. */}
       {sharedPct !== null && (
         <g transform="translate(0, -44)" style={{ pointerEvents: 'none' }}>
           <rect
@@ -4114,11 +4083,10 @@ function WorkstationSprite({
             textAnchor="middle"
             fontFamily={SW_FONTS.mono}
             fontSize={9}
-            fontWeight={800}
-            fill="#fff"
-            style={{ letterSpacing: '0.05em' }}
+            fontWeight={700}
+            fill={SW_COLORS.onAccent}
           >
-            {sharedOnDemand ? '⇄ ON DEMAND' : `⇄ ${sharedPct}%`}
+            {sharedOnDemand ? '⇄ On demand' : `⇄ ${sharedPct}%`}
           </text>
         </g>
       )}
@@ -4208,10 +4176,8 @@ function StationCallout({
           width={W}
           height={H}
           rx={H / 2}
-          fill={SW_COLORS.ink}
-          fillOpacity={0.9}
-          stroke={tone}
-          strokeOpacity={0.55}
+          fill={SW_COLORS.paper}
+          stroke={SW_COLORS.lineStrong}
           strokeWidth={1}
         />
         {/* Status ring — an outlined circle with a filled core, so the tone
@@ -4223,9 +4189,8 @@ function StationCallout({
           y={midY + 3}
           fontFamily={SW_FONTS.mono}
           fontSize={8.5}
-          fontWeight={800}
-          fill={SW_COLORS.paper}
-          style={{ letterSpacing: '0.06em' }}
+          fontWeight={700}
+          fill={SW_COLORS.ink}
         >
           {code}
         </text>
@@ -4236,8 +4201,7 @@ function StationCallout({
             fontFamily={SW_FONTS.body}
             fontSize={8}
             fontWeight={500}
-            fill={SW_COLORS.paper}
-            fillOpacity={0.62}
+            fill={SW_COLORS.muted}
           >
             {shown}
           </text>
@@ -4248,8 +4212,8 @@ function StationCallout({
             y={midY + 3}
             fontFamily={SW_FONTS.mono}
             fontSize={8.5}
-            fontWeight={800}
-            fill={tone}
+            fontWeight={700}
+            fill={inkOf(tone)}
           >
             {metric}
           </text>
@@ -4273,9 +4237,8 @@ function StationCallout({
               textAnchor="middle"
               fontFamily={SW_FONTS.mono}
               fontSize={7}
-              fontWeight={800}
-              fill={tone}
-              style={{ letterSpacing: '0.08em' }}
+              fontWeight={700}
+              fill={inkOf(tone)}
             >
               {chip}
             </text>
@@ -4353,8 +4316,8 @@ function SaveAsScenarioModal({
           width: 'min(460px, 92%)',
           background: SW_COLORS.paper,
           border: `1px solid ${SW_COLORS.line}`,
-          borderRadius: 8,
-          boxShadow: '0 24px 64px rgba(0,0,0,0.25)',
+          borderRadius: SW_RADIUS.sm,
+          boxShadow: SW_SHADOWS.overlay,
           overflow: 'hidden',
         }}
       >
@@ -4373,23 +4336,22 @@ function SaveAsScenarioModal({
               style={{
                 fontFamily: SW_FONTS.display,
                 fontSize: 14,
-                fontWeight: 900,
+                fontWeight: 700,
                 letterSpacing: '-0.01em',
                 color: SW_COLORS.ink,
               }}
             >
-              SAVE AS NEW SCENARIO
+              Save as new scenario
             </div>
             <div
               style={{
-                fontFamily: SW_FONTS.mono,
-                fontSize: 10,
+                fontFamily: SW_FONTS.body,
+                fontSize: 10.5,
                 color: SW_COLORS.muted,
                 marginTop: 3,
-                letterSpacing: '0.04em',
               }}
             >
-              FORK FROM · {sourceLabel}
+              Fork from · {sourceLabel}
             </div>
           </div>
           <button
@@ -4410,7 +4372,7 @@ function SaveAsScenarioModal({
         </div>
         <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div>
-            <label style={fieldLabel}>SCENARIO NAME</label>
+            <label style={fieldLabel}>Scenario name</label>
             <input
               autoFocus
               value={name}
@@ -4423,7 +4385,7 @@ function SaveAsScenarioModal({
             />
           </div>
           <div>
-            <label style={fieldLabel}>NOTES · OPTIONAL</label>
+            <label style={fieldLabel}>Notes (optional)</label>
             <textarea
               value={notes}
               onChange={(e) => onNotesChange(e.target.value)}
@@ -4453,13 +4415,13 @@ function SaveAsScenarioModal({
           <div
             style={{
               fontFamily: SW_FONTS.mono,
-              fontSize: 10,
+              fontSize: 10.5,
               color: SW_COLORS.muted,
               lineHeight: 1.5,
               padding: '8px 10px',
               background: SW_COLORS.paperDeep,
               border: `1px dashed ${SW_COLORS.line}`,
-              borderRadius: 6,
+              borderRadius: SW_RADIUS.sm,
             }}
           >
             {isForkOfScenario
@@ -4478,7 +4440,7 @@ function SaveAsScenarioModal({
           }}
         >
           <button onClick={onCancel} style={btnSec()}>
-            CANCEL
+            Cancel
           </button>
           <button
             onClick={onConfirm}
@@ -4489,7 +4451,7 @@ function SaveAsScenarioModal({
               cursor: canConfirm ? 'pointer' : 'not-allowed',
             }}
           >
-            ✦ SAVE SCENARIO
+            ✦ Save scenario
           </button>
         </div>
       </div>
@@ -4630,7 +4592,7 @@ function ConnectorLayer({
                 fontWeight={700}
                 fill={color}
                 opacity={dim}
-                style={{ pointerEvents: 'none', letterSpacing: '0.04em' }}
+                style={{ pointerEvents: 'none' }}
               >
                 {c.label}
               </text>
@@ -4643,7 +4605,7 @@ function ConnectorLayer({
                   textAnchor="middle"
                   fontFamily={SW_FONTS.mono}
                   fontSize={8}
-                  fontWeight={800}
+                  fontWeight={700}
                   fill={color}
                 >
                   {carrierLabel}
@@ -5544,7 +5506,7 @@ function BuilderProcessView({
                       stroke={isFrom ? SW_COLORS.brand : tint.stroke}
                       strokeWidth={2}
                     />
-                    <circle cx={0} cy={0} r={1.8} fill="#fff" />
+                    <circle cx={0} cy={0} r={1.8} fill={SW_COLORS.onAccent} />
                     {n.block.outputs.length > 1 && (
                       // Mirror of the input labels — see there.
                       <text
@@ -5664,18 +5626,17 @@ function BuilderProcessView({
         zIndex: 5,
         padding: '6px 12px',
         background: SW_COLORS.paper,
-        border: `1px solid ${SW_COLORS.line}`,
-        borderRadius: 6,
+        border: `1px solid ${SW_COLORS.lineStrong}`,
+        borderRadius: SW_RADIUS.sm,
         cursor: 'pointer',
         fontFamily: SW_FONTS.mono,
         fontSize: 11,
-        fontWeight: 800,
-        letterSpacing: '0.06em',
+        fontWeight: 700,
         color: arrangeArmed ? SW_COLORS.brandText : SW_COLORS.ink,
         boxShadow: SW_SHADOWS.hud,
       }}
     >
-      {arrangeArmed ? '⤢ OVERWRITE ALL POSITIONS?' : '⤢ AUTO-ARRANGE'}
+      {arrangeArmed ? '⤢ Overwrite all positions?' : '⤢ Auto-arrange'}
     </button>
     <ProcessCodeView twin={twin} />
     </>
@@ -5825,7 +5786,7 @@ function WorkstationAssignmentsView({
             No operator assigned = fully staffed.
           </HelpDot>
         </div>
-        <div style={{ fontFamily: SW_FONTS.mono, fontSize: 10, color: rows.length === 0 ? SW_COLORS.muted : SW_COLORS.brand, whiteSpace: 'nowrap' }}>
+        <div style={{ fontFamily: SW_FONTS.mono, fontSize: 10.5, color: rows.length === 0 ? SW_COLORS.muted : SW_COLORS.brandText, whiteSpace: 'nowrap' }}>
           {summary}
         </div>
       </div>
@@ -5836,20 +5797,19 @@ function WorkstationAssignmentsView({
             marginTop: 6,
             padding: '4px 8px',
             border: `1px dashed ${SW_COLORS.alarm}`,
-            borderRadius: 4,
+            borderRadius: SW_RADIUS.xs,
             background: SW_COLORS.paper,
             fontFamily: SW_FONTS.mono,
-            fontSize: 10,
+            fontSize: 10.5,
             fontWeight: 700,
-            color: SW_COLORS.alarm,
-            letterSpacing: '0.04em',
+            color: SW_COLORS.alarmInk,
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             gap: 8,
           }}
         >
-          <span>⚠ ENGINE CYCLE × {cycleMultiplier.toFixed(2)}</span>
+          <span>⚠ Engine cycle × {cycleMultiplier.toFixed(2)}</span>
           <span style={{ fontWeight: 600, color: SW_COLORS.muted }}>operator @ {Math.round(stationShareFrac * 100)}%</span>
         </div>
       )}
@@ -5887,7 +5847,7 @@ function WorkstationAssignmentsView({
                   padding: '4px 6px',
                   border: `1px solid ${SW_COLORS.line}`,
                   borderLeft: `3px solid ${roleColor}`,
-                  borderRadius: 4,
+                  borderRadius: SW_RADIUS.xs,
                   background: SW_COLORS.paper,
                   fontSize: 11,
                 }}
@@ -5898,10 +5858,10 @@ function WorkstationAssignmentsView({
                 </div>
                 <span
                   style={{
-                    fontFamily: SW_FONTS.mono,
-                    fontSize: 9,
-                    fontWeight: 800,
-                    letterSpacing: 0.6,
+                    fontFamily: SW_FONTS.body,
+                    fontSize: 10.5,
+                    fontWeight: 700,
+                    letterSpacing: '0.06em',
                     color: roleColor,
                     textTransform: 'uppercase',
                   }}
@@ -5911,9 +5871,9 @@ function WorkstationAssignmentsView({
                 <span
                   style={{
                     fontFamily: SW_FONTS.mono,
-                    fontSize: 10,
+                    fontSize: 10.5,
                     fontWeight: 700,
-                    color: sharePct !== null && sharePct < 100 ? SW_COLORS.alarm : SW_COLORS.muted,
+                    color: sharePct !== null && sharePct < 100 ? SW_COLORS.alarmInk : SW_COLORS.muted,
                     minWidth: 36,
                     textAlign: 'right',
                   }}
@@ -5943,7 +5903,6 @@ function WorkstationAssignmentsView({
                 .getState()
                 .setOperatorShareMode(myPrimary.operatorId, v === 'onDemand' ? 'onDemand' : 'timeSplit')
             }
-            variant="light"
             size="sm"
             width="100%"
             options={[
@@ -5976,8 +5935,8 @@ function WorkstationAssignmentsView({
                   fontFamily: SW_FONTS.mono,
                   fontSize: 12,
                   fontWeight: 700,
-                  border: `1px solid ${SW_COLORS.line}`,
-                  borderRadius: 4,
+                  border: `1px solid ${SW_COLORS.lineStrong}`,
+                  borderRadius: SW_RADIUS.xs,
                   background: SW_COLORS.paper,
                   color: SW_COLORS.ink,
                 }}
@@ -6000,7 +5959,6 @@ function WorkstationAssignmentsView({
             onChange={(v) => {
               if (v) useTwin.getState().shareOperatorsBetweenStations(ws.id, v);
             }}
-            variant="light"
             size="sm"
             width="100%"
             options={[
@@ -6023,18 +5981,17 @@ function WorkstationAssignmentsView({
             padding: '5px 10px',
             background: 'transparent',
             border: `1px dashed ${SW_COLORS.brand}`,
-            color: SW_COLORS.brand,
+            color: SW_COLORS.brandText,
             fontFamily: SW_FONTS.display,
-            fontSize: 10,
-            fontWeight: 800,
-            letterSpacing: '0.08em',
-            borderRadius: 4,
+            fontSize: 10.5,
+            fontWeight: 700,
+            borderRadius: SW_RADIUS.xs,
             cursor: 'pointer',
             width: '100%',
             textAlign: 'left',
           }}
         >
-          🔀 SHARE WITH NEXT STATION
+          🔀 Share with next station
         </button>
       )}
       {/* Inverse gesture — visible only when this station's primary is
@@ -6048,19 +6005,18 @@ function WorkstationAssignmentsView({
             marginTop: 6,
             padding: '5px 10px',
             background: 'transparent',
-            border: `1px dashed ${SW_COLORS.line}`,
+            border: `1px dashed ${SW_COLORS.lineStrong}`,
             color: SW_COLORS.muted,
             fontFamily: SW_FONTS.display,
-            fontSize: 10,
-            fontWeight: 800,
-            letterSpacing: '0.08em',
-            borderRadius: 4,
+            fontSize: 10.5,
+            fontWeight: 700,
+            borderRadius: SW_RADIUS.xs,
             cursor: 'pointer',
             width: '100%',
             textAlign: 'left',
           }}
         >
-          ⇆ RESTORE OWN OPERATOR
+          ⇆ Restore own operator
         </button>
       )}
     </div>
@@ -6166,7 +6122,7 @@ function LinePolicyEditor({
             style={{ ...inputBase, padding: '3px 6px', fontSize: 11, minWidth: 0 }}
           />
           {unit && (
-            <span style={{ fontFamily: SW_FONTS.mono, fontSize: 10, color: SW_COLORS.muted }}>
+            <span style={{ fontFamily: SW_FONTS.mono, fontSize: 10.5, color: SW_COLORS.muted }}>
               {unit}
             </span>
           )}
@@ -6185,7 +6141,7 @@ function LinePolicyEditor({
       <div
         style={{
           padding: '3px 0',
-          fontSize: 10,
+          fontSize: 10.5,
           fontWeight: 700,
           color: SW_COLORS.muted,
           display: 'flex',
@@ -6194,7 +6150,7 @@ function LinePolicyEditor({
         }}
         title="Line behaviour knobs"
       >
-        <span>POLICY</span>
+        <span>Policy</span>
       </div>
       <div
         style={{
@@ -6229,7 +6185,6 @@ function LinePolicyEditor({
               // will run with; picking either one stores it explicitly.
               value={effectivePieceFlow ? 'yes' : 'no'}
               onChange={(v) => patch({ pieceFlow: v === 'yes' })}
-              variant="light"
               size="sm"
               width="100%"
               options={[
@@ -6328,7 +6283,6 @@ function Inspector(props: InspectorProps) {
         gridColumn: '5',
         gridRow: '2',
         borderLeft: `1px solid ${SW_COLORS.line}`,
-        borderTop: `3px solid ${SW_COLORS.brand}`,
         background: SW_COLORS.steel,
         display: 'flex',
         flexDirection: 'column',
@@ -6348,7 +6302,7 @@ function Inspector(props: InspectorProps) {
           gap: 8,
         }}
       >
-        <span style={{ ...SW_TYPE.kicker, color: SW_COLORS.ink }}>Inspector</span>
+        <span style={{ ...SW_TYPE.heading, color: SW_COLORS.ink }}>Inspector</span>
         <PaneCollapseButton side="right" label="inspector" onClick={props.onCollapse} />
       </div>
       <InspectorBody {...props} />
@@ -6413,14 +6367,15 @@ function InspectorBody(props: InspectorProps) {
                   key={line.id}
                   style={{
                     border: `1px solid ${SW_COLORS.line}`,
-                    borderLeft: `4px solid ${DEPT_COLOR_HEX[line.color]}`,
                     borderRadius: SW_RADIUS.sm,
                     padding: 8,
                     background: SW_COLORS.paper,
                   }}
                 >
                   <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <span aria-hidden="true" style={{ width: 10, height: 10, flex: 'none', borderRadius: 3, background: LINE_COLORS[line.color] }} />
                     <input
+                      aria-label="Line name"
                       value={line.name}
                       onChange={(e) => props.onUpdateLine(line.id, { name: e.target.value })}
                       style={{ ...inputBase, flex: 1, height: 28, fontSize: 12 }}
@@ -6438,7 +6393,7 @@ function InspectorBody(props: InspectorProps) {
                           props.onRemoveLine(line.id);
                         }
                       }}
-                      style={{ ...btnSec(), color: SW_COLORS.alarm, padding: '3px 8px' }}
+                      style={{ ...btnSec(), color: SW_COLORS.alarmInk, padding: '3px 8px' }}
                       title="Delete this line (its stations remain on the floor)"
                     >
                       ✕
@@ -6470,10 +6425,10 @@ function InspectorBody(props: InspectorProps) {
                 the result lands. */}
             <button
               onClick={() => props.onAddLine()}
-              style={{ ...btnSec(), width: '100%', padding: '6px 9px', fontSize: 10 }}
+              style={{ ...btnSec(), width: '100%', padding: '6px 9px', fontSize: 10.5 }}
               title="Create a new production line"
             >
-              + ADD LINE
+              + Add line
             </button>
           </div>
         </InspectorGroup>
@@ -6522,7 +6477,7 @@ function InspectorBody(props: InspectorProps) {
         </div>
         <button
           onClick={() => props.onRemoveWs(ws.id)}
-          style={{ ...btnSec(), color: SW_COLORS.alarm, padding: '4px 6px', flex: 'none', display: 'inline-flex', alignItems: 'center' }}
+          style={{ ...btnSec(), color: SW_COLORS.alarmInk, padding: '4px 6px', flex: 'none', display: 'inline-flex', alignItems: 'center' }}
           title="Delete this station"
           aria-label="Delete this station"
         >
@@ -6568,7 +6523,6 @@ function InspectorBody(props: InspectorProps) {
           <HudSelect
             value={ws.lineId ?? ''}
             onChange={(v) => props.onAssignLine(ws.id, v === '' ? null : v)}
-            variant="light"
             size="sm"
             width="100%"
             options={[
@@ -6582,7 +6536,7 @@ function InspectorBody(props: InspectorProps) {
                       width: 8,
                       height: 8,
                       borderRadius: 2,
-                      background: DEPT_COLOR_HEX[l.color],
+                      background: LINE_COLORS[l.color],
                       display: 'inline-block',
                     }}
                   />
@@ -6641,7 +6595,7 @@ function InspectorBody(props: InspectorProps) {
         return (
           <>
             <div style={{ ...sectionLabel, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-              <span>{onProcess ? 'Position on PROCESS (cells)' : 'Position on floor (cells)'}</span>
+              <span>{onProcess ? 'Position on Process (cells)' : 'Position on floor (cells)'}</span>
               <HelpDot label="What are these measured from?">
                 Cells from the <strong>0,0</strong> dot. x runs right, y runs
                 down. Each canvas keeps its own position.
@@ -6710,7 +6664,6 @@ function InspectorBody(props: InspectorProps) {
                   // whatever op was bound.
                   props.onSetOperation(ws.id, { garmentId: v, opId: null })
                 }
-                variant="light"
                 size="sm"
                 width="100%"
                 options={[
@@ -6732,7 +6685,6 @@ function InspectorBody(props: InspectorProps) {
                     garmentId,
                   })
                 }
-                variant="light"
                 size="sm"
                 width="100%"
                 options={[
@@ -6864,7 +6816,6 @@ function BlockSection({
         <HudSelect
           value={block.kind}
           onChange={(v) => onPickKind(v as PmlBlockKind)}
-          variant="light"
           width="100%"
           title="What this block is to the simulation — pick another kind to change it"
           triggerStyle={{
@@ -6872,7 +6823,7 @@ function BlockSection({
             background: catTint.fill,
             border: `1px solid ${catTint.stroke}`,
             borderLeft: `4px solid ${catTint.stroke}`,
-            borderRadius: 6,
+            borderRadius: SW_RADIUS.sm,
           }}
           triggerRender={() => (
             <span style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 }}>
@@ -6884,8 +6835,8 @@ function BlockSection({
                   display: 'grid',
                   placeItems: 'center',
                   background: catTint.stroke,
-                  color: SW_COLORS.paper,
-                  borderRadius: 4,
+                  color: SW_COLORS.onAccent,
+                  borderRadius: SW_RADIUS.xs,
                 }}
               >
                 <block.spec.Icon size={16} color={contrastInk(catTint.stroke)} title={block.spec.label} />
@@ -6893,17 +6844,16 @@ function BlockSection({
               <span style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0, textAlign: 'left' }}>
                 <span
                   style={{
-                    fontFamily: SW_FONTS.mono,
+                    fontFamily: SW_FONTS.body,
                     fontSize: 11,
-                    fontWeight: 900,
-                    letterSpacing: '0.08em',
+                    fontWeight: 700,
                     color: SW_COLORS.ink,
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {block.spec.label.toUpperCase()}
+                  {block.spec.label}
                 </span>
                 <span
                   style={{
@@ -7016,15 +6966,14 @@ function BlockParamFields({
       <div style={{ height: 10 }} />
       <div
         style={{
-          fontFamily: SW_FONTS.mono,
-          fontSize: 9,
-          fontWeight: 800,
+          fontFamily: SW_FONTS.body,
+          fontSize: 10.5,
+          fontWeight: 700,
           color: SW_COLORS.muted,
-          letterSpacing: '0.12em',
           marginBottom: 4,
         }}
       >
-        BLOCK PARAMETERS
+        Block parameters
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         {fields.map((f) => (
@@ -7095,7 +7044,7 @@ function ArrivalProcessField({
           and repeating λ on both would read as two controls for one quantity. */}
       <label style={fieldLabel}>Arrival process · Kendall a</label>
       <DistPicker dist={arrival} fallbackMean={meanGapMin} onChange={setArrival} />
-      <div style={{ marginTop: 4, fontSize: 10, color: SW_COLORS.muted, lineHeight: 1.4 }}>
+      <div style={{ marginTop: 4, fontSize: 10.5, color: SW_COLORS.muted, lineHeight: 1.4 }}>
         {code === 'M'
           ? `Bundles arrive randomly at a mean ${ratePerHr.toFixed(0)}/hr — the M the queueing classification assumes.`
           : code === 'D'
@@ -7206,23 +7155,22 @@ function PortList({
     <div>
       <div
         style={{
-          fontFamily: SW_FONTS.mono,
-          fontSize: 9,
-          fontWeight: 800,
+          fontFamily: SW_FONTS.body,
+          fontSize: 10.5,
+          fontWeight: 700,
           color: SW_COLORS.muted,
-          letterSpacing: '0.12em',
           marginBottom: 4,
         }}
       >
-        {label.toUpperCase()} · {ports.length}
+        {label} · {ports.length}
       </div>
       {ports.length === 0 ? (
         <div
           style={{
             padding: '6px 8px',
             border: `1px dashed ${SW_COLORS.line}`,
-            borderRadius: 4,
-            fontSize: 10,
+            borderRadius: SW_RADIUS.xs,
+            fontSize: 10.5,
             color: SW_COLORS.muted,
             fontStyle: 'italic',
           }}
@@ -7241,7 +7189,7 @@ function PortList({
                   padding: '5px 6px',
                   background: SW_COLORS.paper,
                   border: `1px solid ${SW_COLORS.line}`,
-                  borderRadius: 3,
+                  borderRadius: SW_RADIUS.xs,
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11 }}>
@@ -7256,7 +7204,7 @@ function PortList({
                     }}
                   />
                   <strong style={{ color: SW_COLORS.ink, fontFamily: SW_FONTS.mono }}>{p.label}</strong>
-                  <span style={{ marginLeft: 'auto', fontSize: 9, color: SW_COLORS.muted, fontWeight: 700 }}>
+                  <span style={{ marginLeft: 'auto', fontSize: 10.5, color: SW_COLORS.muted, fontWeight: 700 }}>
                     {p.kind === 'resource' ? 'RES' : wires.length || ''}
                   </span>
                 </div>
@@ -7271,11 +7219,11 @@ function PortList({
                         alignItems: 'center',
                         gap: 4,
                         marginTop: 4,
-                        fontSize: 10,
+                        fontSize: 10.5,
                         color: SW_COLORS.muted,
                       }}
                     >
-                      <span style={{ color: CONNECTOR_HEX[c.kind], fontWeight: 800, flex: 'none' }}>
+                      <span style={{ color: CONNECTOR_HEX[c.kind], fontWeight: 700, flex: 'none' }}>
                         {side === 'in' ? '←' : '→'}
                       </span>
                       <span
@@ -7294,7 +7242,7 @@ function PortList({
                       <button
                         onClick={() => onRemoveConnector(c.id)}
                         title="Disconnect"
-                        style={{ ...btnSec(), padding: '0 5px', fontSize: 9, color: SW_COLORS.alarm, flex: 'none' }}
+                        style={{ ...btnSec(), padding: '0 5px', fontSize: 10.5, color: SW_COLORS.alarmInk, flex: 'none' }}
                       >
                         ✕
                       </button>
@@ -7311,7 +7259,6 @@ function PortList({
                       value=""
                       placeholder={side === 'in' ? '+ from…' : '+ to…'}
                       onChange={(id) => connect(p.id, id)}
-                      variant="light"
                       size="sm"
                       width="100%"
                       options={open.map((w) => ({
@@ -7504,8 +7451,8 @@ function LensSection({ id, title, active, children }: { id: string; title: strin
       style={{
         marginTop: 12,
         padding: 10,
-        background: active ? SW_COLORS.brandLite + '60' : SW_COLORS.paperDeep,
-        borderRadius: 6,
+        background: active ? SW_COLORS.brandLite : SW_COLORS.paperDeep,
+        borderRadius: SW_RADIUS.sm,
         border: `1px solid ${active ? SW_COLORS.brand : SW_COLORS.line}`,
       }}
     >
@@ -7527,7 +7474,7 @@ function LensSection({ id, title, active, children }: { id: string; title: strin
         {!active && (
           <Chevron open={isOpen} />
         )}
-        <span style={{ ...sectionLabel, color: active ? SW_COLORS.brandDeep : SW_COLORS.muted, marginBottom: 0 }}>
+        <span style={{ ...sectionLabel, color: active ? SW_COLORS.brandText : SW_COLORS.muted, marginBottom: 0 }}>
           {title}
           {active && ' · active lens'}
         </span>
@@ -7574,7 +7521,7 @@ function StationEfficiencyField({
           onChange={onChange}
           style={inputBase}
         />
-        <span style={{ fontFamily: SW_FONTS.mono, fontSize: 10, color: SW_COLORS.muted, whiteSpace: 'nowrap' }}>
+        <span style={{ fontFamily: SW_FONTS.mono, fontSize: 10.5, color: SW_COLORS.muted, whiteSpace: 'nowrap' }}>
           %{own == null ? ' · from line' : ''}
         </span>
       </div>
@@ -7622,7 +7569,7 @@ function EntityIdRow({ id }: { id: string }) {
   return (
     <button
       type="button"
-      title="Entity id — the same id on the floor, in PROCESS and in exports. Click to copy."
+      title="Entity id — the same id on the floor, in Process and in exports. Click to copy."
       aria-label={copied ? 'ID copied' : 'Copy ID'}
       onClick={() => {
         // Clipboard is permissioned and absent over plain http on a LAN
@@ -7657,7 +7604,7 @@ function EntityIdRow({ id }: { id: string }) {
       >
         {id}
       </span>
-      <span style={{ flex: 'none', display: 'inline-flex', color: copied ? SW_COLORS.ok : SW_COLORS.muted }}>
+      <span style={{ flex: 'none', display: 'inline-flex', color: copied ? SW_COLORS.okInk : SW_COLORS.muted }}>
         <Icon name={copied ? 'check' : 'duplicate'} size={12} />
       </span>
     </button>
@@ -7672,7 +7619,7 @@ function InspectorStat({ label, value, unit, tone }: { label: ReactNode; value: 
     <div
       style={{
         border: `1px solid ${SW_COLORS.line}`,
-        borderRadius: SW_RADIUS.sm + 2,
+        borderRadius: SW_RADIUS.sm,
         background: SW_COLORS.paperDeep,
         padding: 12,
         display: 'flex',
@@ -7681,7 +7628,7 @@ function InspectorStat({ label, value, unit, tone }: { label: ReactNode; value: 
         minWidth: 0,
       }}
     >
-      <span style={{ ...SW_TYPE.micro, fontSize: 10, letterSpacing: '0.14em', color: SW_COLORS.muted }}>
+      <span style={{ ...SW_TYPE.micro, fontSize: 10.5, color: SW_COLORS.muted }}>
         {label}
       </span>
       <span style={{ ...SW_TYPE.displaySm, color: tone ?? SW_COLORS.ink }}>{value}</span>
@@ -7724,18 +7671,18 @@ function IsoLegend({ lens, canvasMode }: { lens: Lens; canvasMode: CanvasMode })
     <CanvasLegend width={224}>
       {/* Connector kinds — what a line between two stations means. */}
       <LegendRow
-        glyph={<FlowGlyph color={SW_COLORS.brand} width={2.4} />}
-        label="flow"
+        glyph={<FlowGlyph color={SW_COLORS.flow} width={2} />}
+        label="Flow"
         hint="Where the garment goes next."
       />
       <LegendRow
         glyph={<FlowGlyph color={SW_COLORS.bobbin} width={1.8} dash="6 4" />}
-        label="operator"
+        label="Operator"
         hint="An operator covering more than one station."
       />
       <LegendRow
         glyph={<FlowGlyph color={SW_COLORS.thread} width={1.8} dash="6 4" />}
-        label="material"
+        label="Material"
         hint="Fabric or trim feeding in from a store."
       />
 
@@ -7743,17 +7690,17 @@ function IsoLegend({ lens, canvasMode }: { lens: Lens; canvasMode: CanvasMode })
           along it, which is the difference between a bundle system and a
           one-piece line. */}
       <LegendRow
-        glyph={<CarrierGlyph letter="B" color={SW_COLORS.brand} width={2.6} />}
+        glyph={<CarrierGlyph letter="B" color={SW_COLORS.flow} width={2.4} />}
         label="B · bundle"
         hint="Pieces move tied together, a bundle at a time."
       />
       <LegendRow
-        glyph={<CarrierGlyph letter="P" color={SW_COLORS.steel} width={1.6} />}
+        glyph={<CarrierGlyph letter="P" color={SW_COLORS.muted} width={1.6} />}
         label="P · piece"
         hint="One piece is passed on as soon as it is done."
       />
       <LegendRow
-        glyph={<CarrierGlyph letter="H" color={SW_COLORS.brand} width={2.0} dash="1 4" />}
+        glyph={<CarrierGlyph letter="H" color={SW_COLORS.flow} width={2.0} dash="1 4" />}
         label="H · hanger"
         hint="Pieces ride an overhead rail between stations."
       />
@@ -7773,20 +7720,19 @@ function IsoLegend({ lens, canvasMode }: { lens: Lens; canvasMode: CanvasMode })
             <span
               style={{
                 background: row.bg,
-                color: SW_COLORS.paper,
-                fontFamily: SW_FONTS.mono,
-                fontSize: 8,
-                fontWeight: 800,
-                padding: '2px 6px',
-                borderRadius: 3,
-                letterSpacing: '0.04em',
+                color: SW_COLORS.onAccent,
+                fontFamily: SW_FONTS.body,
+                fontSize: 9,
+                fontWeight: 700,
+                padding: '2px 3px',
+                borderRadius: SW_RADIUS.xs,
                 whiteSpace: 'nowrap',
               }}
             >
               {row.label}
             </span>
           }
-          label="station header"
+          label="Station header"
           hint={`The pill above each station — ${row.meaning}.`}
         />
       )}
@@ -7843,7 +7789,7 @@ function CarrierGlyph({
         textAnchor="middle"
         fontFamily={SW_FONTS.mono}
         fontSize={8}
-        fontWeight={800}
+        fontWeight={700}
         fill={color}
       >
         {letter}
@@ -7853,20 +7799,20 @@ function CarrierGlyph({
 }
 
 const CONTROL_ROWS: { keys: string; desc: string }[] = [
-  { keys: 'DRAG',     desc: 'Move workstation' },
+  { keys: 'Drag',     desc: 'Move workstation' },
   { keys: 'R',        desc: 'Rotate' },
   { keys: 'Del',      desc: 'Remove' },
   { keys: '⌘D',       desc: 'Duplicate' },
   { keys: 'V',        desc: 'Select tool · marquee' },
-  { keys: '⇧+CLICK',  desc: 'Add / remove from selection' },
+  { keys: '⇧+Click',  desc: 'Add / remove from selection' },
   { keys: '⌘A',       desc: 'Select all stations' },
   { keys: '⌘C',       desc: 'Copy selection' },
   { keys: '⌘X',       desc: 'Cut selection' },
   { keys: '⌘V',       desc: 'Paste at cursor' },
   { keys: '⌘Z',       desc: 'Undo · ⇧⌘Z redo' },
   { keys: 'Esc',      desc: 'Cancel · clear selection' },
-  { keys: 'SCROLL',   desc: 'Zoom' },
-  { keys: 'SPACE',    desc: 'Pan' },
+  { keys: 'Scroll',   desc: 'Zoom' },
+  { keys: 'Space',    desc: 'Pan' },
   { keys: '⌘0',       desc: 'Reset view' },
   { keys: '[  ·  ]',  desc: 'Collapse palette · inspector' },
 ];
@@ -7910,17 +7856,14 @@ function ControlsMenu() {
           display: 'inline-flex',
           alignItems: 'center',
           gap: 8,
-          fontFamily: SW_FONTS.mono,
-          fontSize: 9,
-          fontWeight: 700,
-          color: SW_COLORS.muted,
-          letterSpacing: '0.12em',
-          padding: '6px 10px',
-          background: SW_COLORS.paper + 'cc',
-          border: `1px solid ${open ? SW_COLORS.brand + '99' : SW_COLORS.line}`,
-          borderRadius: 6,
+          ...SW_TYPE.label,
+          color: SW_COLORS.ink,
+          padding: '6px 10px 6px 13px',
+          boxShadow: SW_SHADOWS.float,
+          background: SW_COLORS.paper,
+          border: `1px solid ${open ? SW_COLORS.brand : SW_COLORS.line}`,
+          borderRadius: SW_RADIUS.sm,
           cursor: 'pointer',
-          textTransform: 'uppercase',
           transition: 'border-color 120ms ease',
         }}
       >
@@ -7938,11 +7881,9 @@ function ControlsMenu() {
           // on this so chips of different widths can't shove descriptions
           // around the way the old space-between flex layout did.
           minWidth: 280,
-          background: SW_COLORS.steel,
-          backdropFilter: 'blur(8px)',
-          WebkitBackdropFilter: 'blur(8px)',
-          border: open ? `1px solid ${SW_COLORS.brand}66` : '1px solid transparent',
-          borderRadius: 6,
+          background: SW_COLORS.paper,
+          border: open ? `1px solid ${alpha(SW_COLORS.brand, 0.4)}` : '1px solid transparent',
+          borderRadius: SW_RADIUS.sm,
           boxShadow: open ? SW_SHADOWS.hud : 'none',
           padding: open ? 4 : 0,
           maxHeight: open ? 480 : 0,
@@ -7969,18 +7910,17 @@ function ControlsMenu() {
               fontFamily: SW_FONTS.mono,
               fontSize: 11,
               color: SW_COLORS.ink,
-              borderRadius: 4,
+              borderRadius: SW_RADIUS.xs,
             }}
           >
             <span
               style={{
-                fontWeight: 800,
+                fontWeight: 700,
                 color: SW_COLORS.ink,
-                background: `${SW_COLORS.ink}0F`,
+                background: alpha(SW_COLORS.ink, 0.06),
                 border: `1px solid ${SW_COLORS.line}`,
-                borderRadius: 4,
+                borderRadius: SW_RADIUS.xs,
                 padding: '2px 6px',
-                letterSpacing: '0.04em',
                 textAlign: 'center',
                 whiteSpace: 'nowrap',
                 justifySelf: 'stretch',
@@ -7992,7 +7932,6 @@ function ControlsMenu() {
               style={{
                 color: SW_COLORS.muted,
                 fontWeight: 600,
-                letterSpacing: '0.02em',
                 textAlign: 'left',
                 whiteSpace: 'nowrap',
               }}

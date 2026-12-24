@@ -66,7 +66,7 @@ export function ServiceQueueParams({ ws }: { ws: Workstation }) {
     return (
       <Note>
         Not bound to an operation yet. Pick one under <strong>Operation</strong> above to
-        configure its service time and queue — and to enable <strong>SIMULATE</strong>.
+        configure its service time and queue — and to enable <strong>Simulate</strong>.
       </Note>
     );
   }
@@ -250,7 +250,7 @@ function plainEnglish(servers: number, capacity: number, discipline: QueueDiscip
 const chipValue: CSSProperties = {
   fontFamily: SW_FONTS.display,
   fontSize: 20,
-  fontWeight: 900,
+  fontWeight: 700,
   letterSpacing: '-0.02em',
   color: SW_COLORS.ink,
 };
@@ -281,7 +281,7 @@ function Code({ children }: { children: ReactNode }) {
         fontSize: 11,
         background: SW_COLORS.paper,
         padding: '1px 5px',
-        borderRadius: 3,
+        borderRadius: SW_RADIUS.xs,
         border: `1px solid ${SW_COLORS.line}`,
       }}
     >

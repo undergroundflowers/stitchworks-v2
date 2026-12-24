@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react';
 import { SW_COLORS, SW_MOTION, SW_RADIUS, SW_SHADOWS, SW_TYPE } from '../design/tokens';
-import { alpha } from '../design/color-utils';
 import { StageOverlay } from './StageOverlay';
 import { ZOOM_STEP } from '../domain/camera';
 
@@ -38,13 +37,11 @@ export function ZoomHud({
         display: 'flex',
         alignItems: 'center',
         gap: 2,
-        background: alpha(SW_COLORS.steel, 0.95),
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
+        background: SW_COLORS.paper,
         padding: 2,
-        borderRadius: SW_RADIUS.md,
+        borderRadius: SW_RADIUS.sm,
         border: `1px solid ${SW_COLORS.line}`,
-        boxShadow: SW_SHADOWS.hud,
+        boxShadow: SW_SHADOWS.float,
         zIndex: 5,
       }}
     >
@@ -96,7 +93,7 @@ function ZoomHudBtn({
         ...SW_TYPE.numeric,
         width: 30,
         height: 28,
-        borderRadius: SW_RADIUS.sm,
+        borderRadius: SW_RADIUS.xs,
         border: 'none',
         background: hover ? SW_COLORS.steelLite : 'transparent',
         color: hover ? SW_COLORS.ink : SW_COLORS.muted,

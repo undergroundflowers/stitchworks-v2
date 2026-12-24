@@ -284,7 +284,7 @@ function StationDetail({
           <SectionHeader title="Station not found" />
           <p style={{ fontSize: 13, color: SW_COLORS.muted }}>
             No station <code>{wsId}</code> on the line currently in scope. It may belong to a
-            different line — change the line scope on STATISTICS and pick the station again.
+            different line — change the line scope on Statistics and pick the station again.
           </p>
           <button type="button" onClick={onBack} style={navBtn()}>
             {backLabel}
@@ -308,9 +308,9 @@ function StationDetail({
         <div>
           <div
             style={{
-              fontFamily: SW_FONTS.mono,
+              fontFamily: SW_FONTS.body,
               fontSize: 11,
-              letterSpacing: '0.6px',
+              letterSpacing: '0.06em',
               color: SW_COLORS.muted,
               textTransform: 'uppercase',
             }}
@@ -321,7 +321,7 @@ function StationDetail({
             style={{
               fontFamily: SW_FONTS.display,
               fontSize: 28,
-              fontWeight: 900,
+              fontWeight: 700,
               letterSpacing: '-0.02em',
               color: SW_COLORS.ink,
               margin: '6px 0 0 0',
@@ -344,7 +344,7 @@ function StationDetail({
           type="button"
           onClick={() => navigate(DRILL_PATHS.buildStation(station.wsId))}
           style={navBtn()}
-          title="Open this station in BUILD to change its parameters"
+          title="Open this station in Build to change its parameters"
         >
           Edit in Build →
         </button>
@@ -414,8 +414,8 @@ function StationDetail({
               <LittlesLawCheck station={station} />
             </div>
             <div style={{ borderTop: `1px solid ${SW_COLORS.line}`, paddingTop: 12 }}>
-              <div style={{ fontFamily: SW_FONTS.mono, fontSize: 10, fontWeight: 800, color: SW_COLORS.muted, letterSpacing: '0.12em', marginBottom: 6 }}>
-                BALKING
+              <div style={{ fontFamily: SW_FONTS.body, fontSize: 10.5, fontWeight: 700, color: SW_COLORS.muted, marginBottom: 6 }}>
+                Balking
               </div>
               <BalkRatePanel station={station} />
             </div>
@@ -433,7 +433,7 @@ function StationDetail({
  * `overflow: hidden` at `100vh`, so a page that lays itself out as a bare
  * column just grows past the viewport and everything below the fold becomes
  * unreachable. This page did exactly that — around 4,000px of charts inside a
- * clipped 100vh box, flush against the sidebar with no padding, because it was
+ * clipped 100vh box, flush against the edges with no padding, because it was
  * the one surface that never got the container the others have.
  */
 /**
@@ -443,15 +443,15 @@ function StationDetail({
  * route outlet is `overflow: hidden` at `100vh`, so a page that lays itself
  * out as a bare column just grows past the viewport and everything below the
  * fold becomes unreachable. This page did exactly that — some 4,000px of
- * charts inside a clipped 100vh box, flush against the sidebar with no
+ * charts inside a clipped 100vh box, flush against the edges with no
  * padding, because it was the one surface that never got the container the
  * others have. The scroll box is a plain block and the column lives inside it,
  * so the cards keep their natural heights instead of being flex-shrunk into
  * each other on a short viewport.
  *
  * BACK. The page is only ever arrived at by drilling, and it had no back
- * affordance of any kind — no breadcrumb, no button, and a sidebar that
- * highlighted MENU while you stood on it. The browser back button worked,
+ * affordance of any kind — no breadcrumb, no button, and a menu that
+ * highlighted the wrong page while you stood on it. The browser back button worked,
  * which is not the same as the app admitting there is anywhere to go.
  */
 function PageShell({
@@ -485,10 +485,10 @@ function PageShell({
             border: 'none',
             padding: 0,
             cursor: 'pointer',
-            fontFamily: SW_FONTS.mono,
+            fontFamily: SW_FONTS.body,
             fontSize: 11,
             fontWeight: 700,
-            letterSpacing: '0.6px',
+            letterSpacing: '0.06em',
             textTransform: 'uppercase',
             color: SW_COLORS.muted,
           }}

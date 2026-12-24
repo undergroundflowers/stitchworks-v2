@@ -140,7 +140,7 @@ function ArtSlot({
       }}
     >
       <div style={{ ...label, marginBottom: 2 }}>{title}</div>
-      <div style={{ fontSize: 10, color: SW_COLORS.muted, marginBottom: 6 }}>{hint}</div>
+      <div style={{ fontSize: 10.5, color: SW_COLORS.muted, marginBottom: 6 }}>{hint}</div>
 
       <input
         ref={fileRef}
@@ -162,7 +162,7 @@ function ArtSlot({
               flex: 1,
               minWidth: 0,
               fontFamily: SW_FONTS.mono,
-              fontSize: 10,
+              fontSize: 10.5,
               color: SW_COLORS.ink,
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -197,7 +197,7 @@ function ArtSlot({
       )}
 
       {error && (
-        <div style={{ marginTop: 6, fontSize: 10, color: SW_COLORS.alarm, lineHeight: 1.4 }}>{error}</div>
+        <div style={{ marginTop: 6, fontSize: 10.5, color: SW_COLORS.alarmInk, lineHeight: 1.4 }}>{error}</div>
       )}
     </div>
   );
@@ -218,7 +218,7 @@ const artBtn: React.CSSProperties = {
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div style={{ marginBottom: 14 }}>
-      <div style={{ ...SW_TYPE.kicker, fontSize: 9, color: SW_COLORS.muted, marginBottom: 6 }}>
+      <div style={{ ...SW_TYPE.kicker, fontSize: 10.5, color: SW_COLORS.muted, marginBottom: 6 }}>
         {title}
       </div>
       {children}
@@ -277,7 +277,7 @@ export function StationTypeDialog({
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 200px', gap: 18, alignItems: 'start' }}>
         {/* ── Left: the authoring form ─────────────────────────────────── */}
         <div>
-          <Group title="IDENTITY">
+          <Group title="Identity">
             <label style={label} htmlFor="stype-name">Name</label>
             <input
               id="stype-name"
@@ -289,31 +289,29 @@ export function StationTypeDialog({
             />
           </Group>
 
-          <Group title="PROCESS BLOCK">
+          <Group title="Process block">
             <HudSelect
               value={draft.kind}
               onChange={(v) => patch({ kind: v as PmlBlockKind, params: {} })}
-              variant="light"
               size="sm"
               width="100%"
               options={SELECTABLE_BLOCK_KINDS.map((k) => ({ value: k, label: k }))}
             />
-            <div style={{ marginTop: 4, fontSize: 10, color: SW_COLORS.muted, lineHeight: 1.45 }}>
+            <div style={{ marginTop: 4, fontSize: 10.5, color: SW_COLORS.muted, lineHeight: 1.45 }}>
               {PML_BLOCK_LIBRARY[draft.kind].blurb}
             </div>
           </Group>
 
-          <Group title="APPEARANCE">
+          <Group title="Appearance">
             <label style={label}>Form</label>
             <HudSelect
               value={draft.form}
               onChange={(v) => patch({ form: v as StationType['form'] })}
-              variant="light"
               size="sm"
               width="100%"
               options={STATION_FORMS.map((f) => ({ value: f.id, label: f.label }))}
             />
-            <div style={{ marginTop: 4, fontSize: 10, color: SW_COLORS.muted }}>
+            <div style={{ marginTop: 4, fontSize: 10.5, color: SW_COLORS.muted }}>
               {STATION_FORMS.find((f) => f.id === draft.form)?.blurb}
             </div>
 
@@ -321,7 +319,7 @@ export function StationTypeDialog({
                 the mark controls have nothing to drive — and uploaded plan
                 artwork replaces the mark outright. */}
             {!isBlock && draft.planArt && (
-              <div style={{ marginTop: 10, fontSize: 10, color: SW_COLORS.muted }}>
+              <div style={{ marginTop: 10, fontSize: 10.5, color: SW_COLORS.muted }}>
                 Mark is replaced by the uploaded 2D artwork below. Remove it to
                 go back to a stroke mark.
               </div>
@@ -345,7 +343,7 @@ export function StationTypeDialog({
                           padding: 0,
                           cursor: 'pointer',
                           background: on ? SW_COLORS.brandLite : SW_COLORS.paper,
-                          border: `1px solid ${on ? SW_COLORS.brand : SW_COLORS.line}`,
+                          border: `1px solid ${on ? SW_COLORS.brand : SW_COLORS.lineStrong}`,
                           borderRadius: SW_RADIUS.sm,
                         }}
                       >
@@ -387,13 +385,13 @@ export function StationTypeDialog({
                 </div>
               ))}
             </div>
-            <div style={{ marginTop: 4, fontSize: 10, color: SW_COLORS.muted }}>
+            <div style={{ marginTop: 4, fontSize: 10.5, color: SW_COLORS.muted }}>
               Width and depth are floor cells; height is altitude, where a
               sewing machine is 1.4.
             </div>
           </Group>
 
-          <Group title="ARTWORK">
+          <Group title="Artwork">
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               <ArtSlot
                 title="2D plan"
@@ -408,7 +406,7 @@ export function StationTypeDialog({
                 onSet={(isoArt) => patch({ isoArt })}
               />
             </div>
-            <div style={{ marginTop: 6, fontSize: 10, color: SW_COLORS.muted, lineHeight: 1.45 }}>
+            <div style={{ marginTop: 6, fontSize: 10.5, color: SW_COLORS.muted, lineHeight: 1.45 }}>
               SVG only — it has to scale with the camera and morph between the
               two views. The file needs a viewBox; scripts, external images and
               links are stripped on upload. Draw with{' '}
@@ -417,7 +415,7 @@ export function StationTypeDialog({
             </div>
           </Group>
 
-          <Group title={`PARAMETERS · ${draft.kind}`}>
+          <Group title={`Parameters · ${draft.kind}`}>
             {fields.length === 0 ? (
               <div style={{ fontSize: 11, color: SW_COLORS.muted, fontStyle: 'italic' }}>
                 This block kind takes no authored parameters.
@@ -448,11 +446,11 @@ export function StationTypeDialog({
             padding: 12,
           }}
         >
-          <div style={{ ...SW_TYPE.kicker, fontSize: 9, color: SW_COLORS.muted, marginBottom: 8 }}>
-            PREVIEW
+          <div style={{ ...SW_TYPE.kicker, fontSize: 10.5, color: SW_COLORS.muted, marginBottom: 8 }}>
+            Preview
           </div>
 
-          <div style={{ fontSize: 10, color: SW_COLORS.muted, marginBottom: 4 }}>2D · plan</div>
+          <div style={{ fontSize: 10.5, color: SW_COLORS.muted, marginBottom: 4 }}>2D · plan</div>
           <div
             style={{
               display: 'flex',
@@ -475,7 +473,7 @@ export function StationTypeDialog({
             </svg>
           </div>
 
-          <div style={{ fontSize: 10, color: SW_COLORS.muted, margin: '10px 0 4px' }}>ISO</div>
+          <div style={{ fontSize: 10.5, color: SW_COLORS.muted, margin: '10px 0 4px' }}>ISO</div>
           <div
             style={{
               display: 'flex',
@@ -495,7 +493,7 @@ export function StationTypeDialog({
             style={{
               marginTop: 10,
               fontFamily: SW_FONTS.mono,
-              fontSize: 9,
+              fontSize: 10.5,
               lineHeight: 1.6,
               color: SW_COLORS.muted,
             }}

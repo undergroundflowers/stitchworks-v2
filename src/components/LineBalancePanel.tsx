@@ -158,7 +158,7 @@ export function LineBalancePanel({ lineId }: LineBalancePanelProps) {
         }}
       >
         <Stat
-          label="WORK CONTENT"
+          label="Work content"
           value={min3(bal.workContentMin)}
           unit="min/pc"
           info={
@@ -178,10 +178,10 @@ export function LineBalancePanel({ lineId }: LineBalancePanelProps) {
           }
         />
         <Stat
-          label="PITCH"
+          label="Pitch"
           value={min3(bal.pitchMin)}
           unit="min/pc"
-          color={SW_COLORS.brand}
+          color={SW_COLORS.ink}
           info={
             <>
               The height every bar would have if the work were perfectly spread
@@ -199,7 +199,7 @@ export function LineBalancePanel({ lineId }: LineBalancePanelProps) {
           }
         />
         <Stat
-          label="BOTTLENECK"
+          label="Bottleneck"
           value={min3(bal.bottleneckMin)}
           unit="min/pc"
           color={SW_COLORS.alarm}
@@ -227,10 +227,10 @@ export function LineBalancePanel({ lineId }: LineBalancePanelProps) {
           }
         />
         <Stat
-          label="LINE CAPACITY"
+          label="Line capacity"
           value={bal.capacityPerHr.toFixed(0)}
           unit="pcs/hr"
-          color={SW_COLORS.thread}
+          color={SW_COLORS.ink}
           info={
             <>
               What this layout can deliver in steady state, before losses.
@@ -249,7 +249,7 @@ export function LineBalancePanel({ lineId }: LineBalancePanelProps) {
           }
         />
         <Stat
-          label="BALANCE LOSS"
+          label="Balance loss"
           value={bal.balanceLossPct.toFixed(1)}
           unit="%"
           color={bal.balanceLossPct > 25 ? SW_COLORS.alarm : SW_COLORS.ok}
@@ -271,7 +271,7 @@ export function LineBalancePanel({ lineId }: LineBalancePanelProps) {
           }
         />
         <Stat
-          label="SMOOTHNESS"
+          label="Smoothness"
           value={bal.smoothness.toFixed(3)}
           unit="SI"
           color={bal.smoothness > 0.2 ? SW_COLORS.warn : SW_COLORS.ok}
@@ -314,7 +314,7 @@ export function LineBalancePanel({ lineId }: LineBalancePanelProps) {
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 8 }}>
           <Stat
-            label="CHANNELS TO HOLD PACE"
+            label="Channels to hold pace"
             value={String(bal.channelsToHoldPace)}
             unit={`/ ${bal.servers} now`}
             color={
@@ -337,7 +337,7 @@ export function LineBalancePanel({ lineId }: LineBalancePanelProps) {
             }
           />
           <Stat
-            label="BEST ACHIEVABLE"
+            label="Best achievable"
             value={best != null ? min3(best) : '—'}
             unit="min/pc"
             color={
@@ -370,7 +370,7 @@ export function LineBalancePanel({ lineId }: LineBalancePanelProps) {
             }
           />
           <Stat
-            label="ROSTERED"
+            label="Rostered"
             value={String(bal.staffed)}
             unit={`vs ${bal.servers} channels`}
             color={bal.staffed === bal.servers ? SW_COLORS.ok : SW_COLORS.warn}
@@ -478,7 +478,7 @@ function TaktStrip({
             style={{
               width: 78,
               padding: '4px 8px',
-              border: `1px solid ${SW_COLORS.line}`,
+              border: `1px solid ${SW_COLORS.lineStrong}`,
               borderRadius: SW_RADIUS.sm,
               background: SW_COLORS.paper,
               color: SW_COLORS.ink,
@@ -490,7 +490,7 @@ function TaktStrip({
           pcs per {shiftMin}-min shift
         </label>
         {!takt && (
-          <span style={{ ...SW_TYPE.caption, color: SW_COLORS.faint }}>
+          <span style={{ ...SW_TYPE.caption, color: SW_COLORS.muted }}>
             Takt, line-balance efficiency and required manning need a target.
             Without one they can only restate the bottleneck — which is what the
             old tiles did. This line currently ships{' '}
@@ -502,7 +502,7 @@ function TaktStrip({
       {takt && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8 }}>
           <Stat
-            label="TAKT"
+            label="Takt"
             value={min3(takt.taktMin)}
             unit="min/pc"
             color={takt.feasible ? SW_COLORS.ok : SW_COLORS.alarm}
@@ -517,7 +517,7 @@ function TaktStrip({
             }
           />
           <Stat
-            label="LINE BALANCE EFF"
+            label="Line balance efficiency"
             value={takt.lbePct.toFixed(1)}
             unit="%"
             color={
@@ -540,7 +540,7 @@ function TaktStrip({
             }
           />
           <Stat
-            label="CHANNELS FOR TAKT"
+            label="Channels for takt"
             value={String(takt.requiredChannels)}
             unit={`/ ${servers} now`}
             color={takt.requiredChannels > servers ? SW_COLORS.alarm : SW_COLORS.ok}
@@ -557,7 +557,7 @@ function TaktStrip({
             }
           />
           <Stat
-            label="WILL SHIP"
+            label="Will ship"
             value={String(takt.achievablePieces)}
             unit={`/ ${takt.targetPieces} pcs`}
             color={takt.feasible ? SW_COLORS.ok : SW_COLORS.alarm}
@@ -586,10 +586,10 @@ const SEVERITY_STYLE: Record<
   SuggestionSeverity,
   { bar: string; chip: string; chipText: string; label: string }
 > = {
-  critical:    { bar: SW_COLORS.alarm, chip: SW_COLORS.alarm,     chipText: SW_COLORS.paper, label: 'CRITICAL' },
-  warn:        { bar: SW_COLORS.warn,  chip: SW_COLORS.warn,      chipText: SW_COLORS.paper, label: 'WARN' },
-  opportunity: { bar: SW_COLORS.brand, chip: SW_COLORS.brand,     chipText: SW_COLORS.paper, label: 'OPPORTUNITY' },
-  info:        { bar: SW_COLORS.faint, chip: SW_COLORS.paperEdge, chipText: SW_COLORS.muted, label: 'INFO' },
+  critical:    { bar: SW_COLORS.alarm, chip: SW_COLORS.alarmWell, chipText: SW_COLORS.alarmInk, label: 'Critical' },
+  warn:        { bar: SW_COLORS.warn,  chip: SW_COLORS.warnWell, chipText: SW_COLORS.warnInk, label: 'Warn' },
+  opportunity: { bar: SW_COLORS.brand, chip: SW_COLORS.brandLite, chipText: SW_COLORS.brandText, label: 'Opportunity' },
+  info:        { bar: SW_COLORS.faint, chip: SW_COLORS.paperEdge, chipText: SW_COLORS.muted, label: 'Info' },
 };
 
 function SuggestionList({
@@ -621,7 +621,7 @@ function SuggestionList({
           gap: 12,
         }}
       >
-        <div style={{ ...SW_TYPE.overline, color: SW_COLORS.ink, letterSpacing: '0.12em' }}>
+        <div style={{ ...SW_TYPE.overline, color: SW_COLORS.ink }}>
           What to fix · {suggestions.length} {suggestions.length === 1 ? 'item' : 'items'}
         </div>
         <div style={{ ...SW_TYPE.caption, color: SW_COLORS.muted }}>
@@ -651,10 +651,10 @@ function SuggestionList({
                 style={{
                   padding: '2px 6px',
                   ...SW_TYPE.overline,
-                  fontWeight: 900,
+                  fontWeight: 700,
                   background: c.chip,
                   color: c.chipText,
-                  borderRadius: 3,
+                  borderRadius: SW_RADIUS.xs,
                   whiteSpace: 'nowrap',
                 }}
               >
@@ -666,7 +666,7 @@ function SuggestionList({
                 style={{
                   fontFamily: SW_FONTS.display,
                   fontSize: 13,
-                  fontWeight: 800,
+                  fontWeight: 700,
                   color: SW_COLORS.ink,
                   marginBottom: 2,
                 }}

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card, Button, Chevron, Tag, Logo, Icon, useConfirm } from '../components';
-import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_TYPE } from '../design/tokens';
+import { Card, Button, Chevron, Tag, Icon, PageTitleBar, useConfirm } from '../components';
+import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_SHADOWS, SW_TYPE, SW_Z } from '../design/tokens';
 import { useTwin, selectActiveTwin } from '../store/twin';
 import {
   useProject,
@@ -181,127 +181,83 @@ export function MenuPage() {
     if (ok) deleteFactory(id);
   };
 
+  const listed = recentRows.length + 1;
+
   return (
-    <div style={{
-      width: '100%', height: '100%',
-      background: `
-        radial-gradient(circle at 20% 20%, ${SW_COLORS.brandLite}40 0%, transparent 50%),
-        radial-gradient(circle at 80% 80%, #4F7CFF18 0%, transparent 50%),
-        ${SW_COLORS.paper}
-      `,
-      overflow: 'auto',
-    }}>
-      {/* Two columns: the pitch on the left, your factories on the right.
-          `auto-fit` + a 400px floor collapses this to a single stacked column
-          on narrow viewports without a media query — the library lands under
-          the hero rather than squeezing beside it. */}
-      <div style={{
-        padding: '64px 56px',
-        maxWidth: 1440,
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))',
-        alignItems: 'start',
-        columnGap: 48,
-        rowGap: 28,
-      }}>
-      {/* Hero + the single create action */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-        <Logo size={32}/>
-
-        <div>
-          <div style={{ fontFamily: SW_FONTS.mono, fontSize: 11, fontWeight: 700, color: SW_COLORS.brand, letterSpacing: '2px', textTransform: 'uppercase', marginBottom: 12 }}>
-            APPAREL FACTORY DIGITAL TWIN · v0.4
-          </div>
-          <h1 style={{
-            fontFamily: SW_FONTS.display, fontSize: 56, fontWeight: 900,
-            margin: 0, lineHeight: 0.95, letterSpacing: '-0.02em', color: SW_COLORS.ink,
-            maxWidth: 580,
-          }}>
-            Build it.<br/>Run it.<br/><span style={{ color: SW_COLORS.brand }}>Optimize it.</span>
-          </h1>
-          <p style={{ fontSize: 16, color: SW_COLORS.muted, marginTop: 16, maxWidth: 480, lineHeight: 1.5 }}>
-            A complete, flexible digital twin for your apparel production floor that scales as your enterprise scales.
-          </p>
-        </div>
-
-        {/* NEW — the single "create" action. Your saved factories live in the
-            FACTORY LIBRARY column beside this one, so the menu reads like any
-            file-based app: one NEW button + an Open/Recents list. */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <Button
-              variant="primary"
-              size="lg"
-              onClick={openNewFactoryDialog}
-              icon="+"
-            >
-              CREATE NEW FACTORY
-            </Button>
+    <div style={{ height: '100%', overflow: 'auto', background: SW_COLORS.paperDeep }}>
+      <PageTitleBar
+        title="Factories"
+        right={
+          <>
             {/* The other way into the library: a factory that lives in a file
-                rather than in this browser. Sits beside CREATE because those
-                are the only two ways to get a factory you don't already have
-                — everything else on this screen opens one you do. */}
-            <Button
-              variant="secondary"
-              size="lg"
-              onClick={handleImportFactory}
-              icon={<Icon name="import" size={16} />}
-            >
-              IMPORT FACTORY
+                rather than in this browser. Beside New factory because those
+                are the only two ways to get one you don't already have. */}
+            <Button variant="secondary" onClick={handleImportFactory} icon={<Icon name="import" size={14} />}>
+              Import factory
             </Button>
+            <Button variant="primary" onClick={openNewFactoryDialog} icon="+">
+              New factory
+            </Button>
+          </>
+        }
+      />
+      <div style={{ padding: '0 20px 60px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <p style={{ ...SW_TYPE.body, color: SW_COLORS.muted, margin: '-4px 0 0', maxWidth: 640 }}>
+          Build it, run it, optimise it: a digital twin of your apparel production floor that grows with your business.
+        </p>
+
+        {importMsg && (
+          <div
+            role="status"
+            style={{
+              padding: '10px 14px',
+              borderRadius: SW_RADIUS.sm,
+              background: importMsg.kind === 'ok' ? SW_COLORS.okWell : SW_COLORS.alarmWell,
+              border: `1px solid ${importMsg.kind === 'ok' ? SW_COLORS.okEdge : SW_COLORS.alarmEdge}`,
+              color: importMsg.kind === 'ok' ? SW_COLORS.okInk : SW_COLORS.alarmInk,
+              fontSize: 12.5,
+              fontWeight: 500,
+              lineHeight: 1.45,
+            }}
+          >
+            {importMsg.text}
           </div>
-          {importMsg && (
-            <div
-              role="status"
-              style={{
-                padding: '8px 12px',
-                borderRadius: SW_RADIUS.sm,
-                background: importMsg.kind === 'ok' ? `${SW_COLORS.ok}20` : `${SW_COLORS.alarm}20`,
-                color: importMsg.kind === 'ok' ? SW_COLORS.ok : SW_COLORS.alarm,
-                fontFamily: SW_FONTS.mono,
-                fontSize: 11,
-                fontWeight: 700,
-                lineHeight: 1.45,
-              }}
-            >
-              {importMsg.text}
-            </div>
-          )}
-        </div>
+        )}
 
-      </div>
-
-      {/* RECENT FACTORIES — the one place you open things from. Reads like a
-          file app's Recents panel: the factory open now first, then every
-          factory you have had open (pinned float to the top, the rest most
-          recent first). Where each one is stored is a detail of the row, not
-          of the list. */}
-      <div style={{ minWidth: 0 }}>
+      {/* Recent factories — the one place you open things from: the factory
+          open now first, then every factory you have had open (pinned float to
+          the top, the rest most recent first). Where each one is stored is a
+          detail of the row, not of the list. */}
+      <Card padding={0} style={{ overflow: 'hidden' }}>
         <button
           type="button"
           onClick={toggleLibrary}
           aria-expanded={libraryOpen}
           aria-controls="recent-factories-list"
           style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-            width: '100%', marginBottom: 8, gap: 12, flexWrap: 'wrap',
-            background: 'transparent', border: 'none', padding: '2px 0',
-            cursor: 'pointer', textAlign: 'left',
+            display: 'flex', alignItems: 'center', gap: 8,
+            width: '100%', padding: '13px 16px',
+            background: 'transparent', border: 'none',
+            borderBottom: libraryOpen ? `1px solid ${SW_COLORS.lineSoft}` : 'none',
+            font: 'inherit', color: SW_COLORS.ink, cursor: 'pointer', textAlign: 'left',
           }}
         >
-          <span style={{ ...SW_TYPE.kicker, color: SW_COLORS.muted }}>
-            RECENT FACTORIES
-          </span>
           <Chevron open={libraryOpen} />
+          <span style={SW_TYPE.heading}>Recent factories</span>
+          <span style={{ ...SW_TYPE.caption, color: SW_COLORS.muted }}>
+            Saved in this browser, or opened from a file
+          </span>
+          <span style={{ ...SW_TYPE.caption, color: SW_COLORS.muted, marginLeft: 'auto' }}>
+            {listed} {listed === 1 ? 'factory' : 'factories'}
+          </span>
         </button>
         {libraryOpen && (
-        <div id="recent-factories-list" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          {/* OPEN — the factory you have open right now */}
+        <div id="recent-factories-list">
+          {/* The factory you have open right now */}
           <LibraryCard
-            icon="◆"
             title={factoryName || 'Untitled Factory'}
-            caption={[`${activeStationCount} STATIONS`, activeFileName].filter(Boolean).join(' · ')}
-            tag="OPEN"
+            caption={[`${activeStationCount} stations`, activeFileName].filter(Boolean).join(' · ')}
+            tag="Open"
             tagColor={SW_COLORS.ok}
             scenarioCount={activeScenarioCount}
             onClick={() => navigate('/line')}
@@ -315,11 +271,10 @@ export function MenuPage() {
               return (
                 <LibraryCard
                   key={slot.id}
-                  icon="▤"
                   title={slot.name}
-                  caption={[`${slot.stationCount} STATIONS`, fmtLastOpen(slot.savedAt), fileName].filter(Boolean).join(' · ')}
-                  tag={slot.pinned ? 'PINNED' : undefined}
-                  tagColor={SW_COLORS.thread}
+                  caption={[`${slot.stationCount} stations`, fmtLastOpen(slot.savedAt), fileName].filter(Boolean).join(' · ')}
+                  tag={slot.pinned ? 'Pinned' : undefined}
+                  tagColor={SW_COLORS.warn}
                   pinned={slot.pinned}
                   scenarioCount={slot.project.scenarios?.length ?? 0}
                   onClick={() => handleLoadSaved(slot.id)}
@@ -334,9 +289,8 @@ export function MenuPage() {
             return (
               <LibraryCard
                 key={file.id}
-                icon="▤"
                 title={file.factoryName}
-                caption={`${file.stationCount} STATIONS · ${fmtLastOpen(file.openedAt)} · ${file.fileName}`}
+                caption={`${file.stationCount} stations · ${fmtLastOpen(file.openedAt)} · ${file.fileName}`}
                 tagColor={SW_COLORS.muted}
                 onClick={() => { void handleOpenRecentFile(file.id); }}
                 onDelete={() => forgetRecentFile(file.id)}
@@ -346,21 +300,10 @@ export function MenuPage() {
           })}
         </div>
         )}
-      </div>
+      </Card>
 
+        <span style={{ ...SW_TYPE.caption, color: SW_COLORS.muted }}>Version 0.4.2 · works offline</span>
       </div>
-
-      <span style={{
-        position: 'fixed',
-        bottom: 16,
-        right: 20,
-        fontSize: 11,
-        color: SW_COLORS.muted,
-        fontFamily: SW_FONTS.mono,
-        pointerEvents: 'none',
-      }}>
-        BUILD 0.4.2 · OFFLINE
-      </span>
 
       {newFactoryOpen && (
         <NewFactoryModal
@@ -378,7 +321,7 @@ export function MenuPage() {
 /**
  * One row in the RECENT FACTORIES list:
  *
- *   • OPEN    — the factory you currently have open. Clicking opens the Builder;
+ *   • open    — the factory you currently have open. Clicking opens the Builder;
  *     it carries a scenarios sub-button but no remove/pin controls.
  *   • library — a factory you switched away from, kept as a browser copy.
  *     Clicking loads it; it gets a remove ×, a pin toggle, and the scenarios
@@ -387,16 +330,10 @@ export function MenuPage() {
  *     Clicking reopens it from disk; × only drops it from the list. No
  *     scenarios button: the count is inside a file we haven't read yet.
  *
- * Rows, not tiles. A library is a list you scan down — wrapping cards made
- * every factory look like a separate destination and put the name, the station
- * count and the scenario button on three different lines each. In a row they
- * line up into columns you can read across: tag, then name over its station
- * count, then the scenario button and the row controls pinned to the right.
- * The name/caption stack keeps the row legible in the menu's right-hand
- * column, which is roughly half the width the list used to have.
+ * Rows, not tiles: a library is a list you scan down, so the name, the station
+ * count and the controls line up into columns you can read across.
  */
 interface LibraryCardProps {
-  icon: string;
   title: string;
   caption: string;
   /** Status tag (OPEN / PINNED). Omitted rows keep the column empty so names line up. */
@@ -417,7 +354,6 @@ interface LibraryCardProps {
 }
 
 function LibraryCard({
-  icon,
   title,
   caption,
   tag,
@@ -430,58 +366,59 @@ function LibraryCard({
   onOpenScenarios,
   onTogglePin,
 }: LibraryCardProps) {
+  const [hover, setHover] = useState(false);
   const count = scenarioCount ?? 0;
   return (
-    <Card
-      hover
-      padding={12}
+    <div
       onClick={onClick}
-      accent={pinned ? SW_COLORS.thread : undefined}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
       style={{
-        position: 'relative',
         display: 'flex',
-        flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
+        padding: '11px 16px',
+        marginTop: -1,
+        borderTop: `1px solid ${SW_COLORS.lineSoft}`,
+        background: hover ? SW_COLORS.well : 'transparent',
+        cursor: 'pointer',
       }}
     >
-      <span aria-hidden="true" style={{ fontSize: 15, lineHeight: 1, color: SW_COLORS.muted, flexShrink: 0 }}>{icon}</span>
-
-      <span style={{ flexShrink: 0, width: 62 }}>
-        {tag && <Tag soft color={tagColor}>{tag}</Tag>}
-      </span>
+      <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', flexShrink: 0, background: tag ? tagColor : SW_COLORS.lineStrong }} />
 
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <div style={{ ...SW_TYPE.heading, fontWeight: 800, color: SW_COLORS.ink, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-          {title}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+          {/* The row's own button: the click target above is a convenience for
+              the mouse, this is what the keyboard and a screen reader reach. */}
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onClick(); }}
+            style={{
+              ...SW_TYPE.body, fontWeight: 600, color: SW_COLORS.ink,
+              border: 'none', background: 'none', padding: 0, cursor: 'pointer',
+              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+            }}
+          >
+            {title}
+          </button>
+          {tag && <Tag color={tagColor}>{tag}</Tag>}
         </div>
-        <div style={{ fontFamily: SW_FONTS.mono, fontSize: 10, color: SW_COLORS.muted, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <div style={{ ...SW_TYPE.caption, color: SW_COLORS.muted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {caption}
         </div>
       </div>
 
-      {onOpenScenarios && <button
-        type="button"
-        onClick={(e) => { e.stopPropagation(); onOpenScenarios(); }}
-        title={count > 0 ? `Open ${count} saved scenario${count === 1 ? '' : 's'}` : 'Create a new scenario for this factory'}
-        style={{
-          flexShrink: 0,
-          padding: '5px 9px',
-          background: count > 0 ? SW_COLORS.brandLite : 'transparent',
-          border: `1px solid ${count > 0 ? SW_COLORS.brandEdge : SW_COLORS.line}`,
-          borderRadius: 4,
-          cursor: 'pointer',
-          display: 'flex',
-          alignItems: 'center',
-          gap: 6,
-          ...SW_TYPE.kicker,
-          letterSpacing: '0.5px',
-          color: count > 0 ? SW_COLORS.brandText : SW_COLORS.muted,
-        }}
-      >
-        <span>✦ {count > 0 ? `${count} SCENARIO${count === 1 ? '' : 'S'}` : 'NEW SCENARIO'}</span>
-        <span>→</span>
-      </button>}
+      {onOpenScenarios && (
+        <span onClick={(e) => e.stopPropagation()} style={{ flexShrink: 0 }}>
+          <Button
+            size="sm"
+            onClick={onOpenScenarios}
+            title={count > 0 ? `Open ${count} saved scenario${count === 1 ? '' : 's'}` : 'Create a new scenario for this factory'}
+          >
+            {count > 0 ? `${count} scenario${count === 1 ? '' : 's'}` : 'New scenario'} ›
+          </Button>
+        </span>
+      )}
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 2, flexShrink: 0, width: 42, justifyContent: 'flex-end' }}>
           {onTogglePin && (
@@ -495,7 +432,7 @@ function LibraryCard({
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: pinned ? SW_COLORS.thread : SW_COLORS.muted,
+                color: pinned ? SW_COLORS.warnInk : SW_COLORS.muted,
                 fontSize: 14,
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -528,7 +465,7 @@ function LibraryCard({
             </button>
           ) : null}
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -541,11 +478,11 @@ function fmtLastOpen(iso: string): string {
   if (sameDay) {
     const hh = String(d.getHours()).padStart(2, '0');
     const mm = String(d.getMinutes()).padStart(2, '0');
-    return `LAST OPEN ${hh}:${mm}`;
+    return `Last open ${hh}:${mm}`;
   }
   const mo = String(d.getMonth() + 1).padStart(2, '0');
   const dy = String(d.getDate()).padStart(2, '0');
-  return `LAST OPEN ${mo}/${dy}`;
+  return `Last open ${mo}/${dy}`;
 }
 
 interface NewFactoryModalProps {
@@ -572,13 +509,15 @@ function NewFactoryModal({
   return (
     <div
       role="dialog"
-      aria-label="Create new factory"
+      aria-modal="true"
+      aria-label="New factory"
       onClick={onCancel}
       style={{
         position: 'fixed',
         inset: 0,
         background: SW_COLORS.overlay,
-        zIndex: 100,
+        backdropFilter: 'blur(3px)',
+        zIndex: SW_Z.modal,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -588,30 +527,22 @@ function NewFactoryModal({
         onClick={(e) => e.stopPropagation()}
         style={{
           width: 'min(440px, 92%)',
+          padding: '22px 24px',
           background: SW_COLORS.paper,
-          borderRadius: 8,
+          borderRadius: SW_RADIUS.lg,
           border: `1px solid ${SW_COLORS.line}`,
-          boxShadow: '0 18px 50px rgba(0,0,0,0.25)',
+          boxShadow: SW_SHADOWS.overlay,
           display: 'flex',
           flexDirection: 'column',
-          overflow: 'hidden',
+          gap: 14,
         }}
       >
-        <div
-          style={{
-            padding: '14px 18px',
-            borderBottom: `1px solid ${SW_COLORS.line}`,
-            ...SW_TYPE.heading,
-            letterSpacing: '0.1em',
-          }}
-        >
-          + CREATE NEW FACTORY
-        </div>
+        <div style={{ fontSize: 15.5, fontWeight: 700, letterSpacing: '-0.01em' }}>New factory</div>
 
-        <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <span style={{ ...SW_TYPE.kicker, fontWeight: 800, color: SW_COLORS.muted, letterSpacing: '1px' }}>
-              FACTORY NAME
+            <span style={{ ...SW_TYPE.label, color: SW_COLORS.muted }}>
+              Factory name
             </span>
             <input
               autoFocus
@@ -623,18 +554,14 @@ function NewFactoryModal({
                 if (e.key === 'Escape') onCancel();
               }}
               aria-invalid={duplicate || undefined}
-              // A well, not a sheet of paper: `ink` is the near-white
-              // foreground of the dark theme, so the white ground this used to
-              // carry put it at about 1.1:1 against its own text.
               style={{
                 padding: '8px 10px',
-                border: `1px solid ${duplicate ? SW_COLORS.alarm : SW_COLORS.line}`,
+                border: `1px solid ${duplicate ? SW_COLORS.alarm : SW_COLORS.lineStrong}`,
                 borderRadius: SW_RADIUS.sm,
-                background: SW_COLORS.paperDeep,
+                background: SW_COLORS.paper,
                 fontFamily: SW_FONTS.body,
                 fontSize: 13,
                 color: SW_COLORS.ink,
-                outline: 'none',
               }}
             />
             {duplicate && (
@@ -642,7 +569,7 @@ function NewFactoryModal({
                 fontFamily: SW_FONTS.mono,
                 fontSize: 11,
                 fontWeight: 700,
-                color: SW_COLORS.alarm,
+                color: SW_COLORS.alarmInk,
                 marginTop: 2,
               }}>
                 A factory named "{trimmed}" already exists. Pick a different name.
@@ -651,25 +578,18 @@ function NewFactoryModal({
           </label>
 
           {archiving && (
-            <div style={{ fontFamily: SW_FONTS.mono, fontSize: 11, color: SW_COLORS.muted, lineHeight: 1.4 }}>
+            <div style={{ fontSize: 12, color: SW_COLORS.muted, lineHeight: 1.45 }}>
               Your current factory <b style={{ color: SW_COLORS.ink }}>{archiving}</b> stays in your recent factories — open it again from there.
             </div>
           )}
         </div>
 
         <div
-          style={{
-            padding: '12px 18px',
-            borderTop: `1px solid ${SW_COLORS.line}`,
-            display: 'flex',
-            justifyContent: 'flex-end',
-            gap: 8,
-            background: SW_COLORS.paperEdge,
-          }}
+          style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 4 }}
         >
-          <Button variant="ghost" onClick={onCancel}>Cancel</Button>
-          <Button variant="primary" onClick={onConfirm} disabled={!canCreate} icon="+">
-            CREATE
+          <Button variant="secondary" onClick={onCancel}>Cancel</Button>
+          <Button variant="primary" onClick={onConfirm} disabled={!canCreate}>
+            Create
           </Button>
         </div>
       </div>

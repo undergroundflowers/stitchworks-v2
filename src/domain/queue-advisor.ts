@@ -147,7 +147,7 @@ export function diagnoseQueues(input: QueueAdvisorInput): QueueFinding[] {
       detail:
         'No piece reached the end of the line during the run. Usually the graph is broken '
         + 'rather than the parameters: a missing connector, or no Sink.',
-      action: 'Open BUILD and check the line is connected end to end.',
+      action: 'Open Build and check the line is connected end to end.',
     });
     return out;
   }
@@ -341,7 +341,7 @@ export function diagnoseQueues(input: QueueAdvisorInput): QueueFinding[] {
         + `unstable, and average WIP is ${totalLq.toFixed(1)} bundles. To push further, raise the `
         + `arrival rate until a constraint appears — a line that never queues is a line with `
         + `capacity you are paying for and not using.`,
-      action: 'Raise the Source rate in BUILD and re-run to find the real ceiling.',
+      action: 'Raise the Source rate in Build and re-run to find the real ceiling.',
     });
   }
 

@@ -1,11 +1,11 @@
-export { Card } from './Card';
+export { Card, CardHeader } from './Card';
 export { HideableBox } from './HideableBox';
 export { Button } from './Button';
 export { Stat } from './Stat';
 export { Tag } from './Tag';
 export { SectionHeader } from './SectionHeader';
 export { ViewTitle } from './ViewTitle';
-export { PageTitleBar, type PageTitleBarProps } from './PageTitleBar';
+export { BackButton, PageTitleBar, type PageTitleBarProps } from './PageTitleBar';
 export { EmptyState } from './EmptyState';
 export { Logo } from './Logo';
 export { Progress } from './Progress';

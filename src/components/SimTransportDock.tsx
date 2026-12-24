@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { SW_COLORS, SW_CONTROL, SW_FONTS, SW_MOTION, SW_RADIUS, SW_SHADOWS, SW_TYPE } from '../design/tokens';
-import { alpha } from '../design/color-utils';
+import { inkOf } from '../design/color-utils';
 import { Icon } from './Icon';
 import { StageOverlay } from './StageOverlay';
 
@@ -31,7 +31,7 @@ import { StageOverlay } from './StageOverlay';
  * run has been going, how far through the shift that is, and the date it
  * lands on, each named in the words someone would use out loud.
  *
- * Brand orange is the transport button and nothing else in here. Green/red
+ * The accent is the transport button and nothing else in here. Green/red
  * meant "safe/dangerous" on a control that is neither; play is simply the one
  * thing you act on, which is what brand means everywhere else in the app.
  *
@@ -139,7 +139,7 @@ function RoundButton({
         fontSize: brand ? 17 : 11,
         fontWeight: 700,
         lineHeight: 1,
-        border: brand ? 'none' : `1px solid ${lit ? SW_COLORS.ink : SW_COLORS.line}`,
+        border: brand ? 'none' : `1px solid ${SW_COLORS.lineStrong}`,
         background: brand
           ? hov
             ? SW_COLORS.brandDeep
@@ -147,9 +147,8 @@ function RoundButton({
           : lit
             ? SW_COLORS.steelLite
             : 'transparent',
-        color: brand ? SW_COLORS.void : lit ? SW_COLORS.ink : SW_COLORS.muted,
-        boxShadow: brand ? `0 0 0 4px ${alpha(SW_COLORS.brand, 0.14)}` : 'none',
-        transition: `background ${SW_MOTION.instant}ms linear, color ${SW_MOTION.instant}ms linear, border-color ${SW_MOTION.instant}ms linear`,
+        color: brand ? SW_COLORS.onAccent : lit ? SW_COLORS.ink : SW_COLORS.muted,
+                transition: `background ${SW_MOTION.instant}ms linear, color ${SW_MOTION.instant}ms linear, border-color ${SW_MOTION.instant}ms linear`,
       }}
     >
       {children}
@@ -215,12 +214,8 @@ function SetupPopover({ children }: { children: ReactNode }) {
             width: 420,
             maxWidth: 'calc(100vw - 48px)',
             padding: '12px 14px 14px',
-            borderRadius: SW_RADIUS.md,
-            // Same material as the capsule it grows out of, one step more
-            // opaque: this one has text to read over a moving floor.
-            background: alpha(SW_COLORS.steel, 0.97),
-            backdropFilter: 'blur(10px)',
-            WebkitBackdropFilter: 'blur(10px)',
+            borderRadius: SW_RADIUS.tile,
+            background: SW_COLORS.paper,
             border: `1px solid ${SW_COLORS.line}`,
             boxShadow: SW_SHADOWS.hud,
           }}
@@ -248,12 +243,13 @@ export function SimTransportDock({
 
   const tile = (active: boolean): CSSProperties => ({
     ...SW_TYPE.micro,
-    fontSize: 11,
-    letterSpacing: '0.06em',
-    padding: '6px 9px',
-    borderRadius: SW_RADIUS.sm,
+    fontSize: 12,
+    fontWeight: active ? 600 : 500,
+    padding: '5px 10px',
+    borderRadius: SW_RADIUS.xs,
     border: 'none',
-    background: active ? SW_COLORS.steelLite : 'transparent',
+    background: active ? SW_COLORS.paper : 'transparent',
+    boxShadow: active ? SW_SHADOWS.card : 'none',
     color: active ? SW_COLORS.ink : SW_COLORS.muted,
     cursor: 'pointer',
     transition: `background ${SW_MOTION.instant}ms linear, color ${SW_MOTION.instant}ms linear`,
@@ -286,12 +282,8 @@ export function SimTransportDock({
           gap: 12,
           minWidth: 0,
           padding: '8px 14px',
-          borderRadius: 999,
-          // Translucent + blurred like every other overlay on these canvases,
-          // so the floor reads through it instead of being cut off by it.
-          background: alpha(SW_COLORS.steel, 0.95),
-          backdropFilter: 'blur(8px)',
-          WebkitBackdropFilter: 'blur(8px)',
+          borderRadius: SW_RADIUS.md,
+          background: SW_COLORS.paper,
           border: `1px solid ${SW_COLORS.line}`,
           boxShadow: SW_SHADOWS.hud,
           pointerEvents: 'auto',
@@ -318,12 +310,11 @@ export function SimTransportDock({
               height: 8,
               borderRadius: '50%',
               background: statusTone,
-              boxShadow: playing ? `0 0 10px ${statusTone}` : 'none',
-              animation: playing ? 'sim-pulse 1s infinite' : undefined,
+                            animation: playing ? 'sim-pulse 1s infinite' : undefined,
             }}
           />
-          <span style={{ ...SW_TYPE.micro, letterSpacing: '0.16em', color: statusTone }}>
-            {playing ? 'RUNNING' : 'PAUSED'}
+          <span style={{ ...SW_TYPE.micro, fontSize: 12, color: inkOf(statusTone) }}>
+            {playing ? 'Running' : 'Paused'}
           </span>
         </div>
 
@@ -335,10 +326,9 @@ export function SimTransportDock({
           style={{
             display: 'flex',
             gap: 2,
-            padding: 3,
-            borderRadius: SW_RADIUS.sm + 3,
-            background: SW_COLORS.void,
-            border: `1px solid ${SW_COLORS.lineSoft}`,
+            padding: 2,
+            borderRadius: SW_RADIUS.sm,
+            background: SW_COLORS.paperEdge,
           }}
         >
           {speedOptions.map((o) => (
@@ -371,8 +361,8 @@ export function SimTransportDock({
             that matters. */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 3, flex: '1 1 236px', minWidth: 196 }}>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-            <span style={{ ...SW_TYPE.micro, fontSize: 9, letterSpacing: '0.14em', color: SW_COLORS.muted }}>
-              ELAPSED
+            <span style={{ ...SW_TYPE.kicker, fontSize: 10, color: SW_COLORS.muted }}>
+              Elapsed
             </span>
             <span
               title="How long the run has been going in simulated time"
@@ -384,7 +374,7 @@ export function SimTransportDock({
               style={{
                 marginLeft: 'auto',
                 fontFamily: SW_FONTS.mono,
-                fontSize: 10,
+                fontSize: 10.5,
                 fontWeight: 600,
                 color: SW_COLORS.muted,
                 whiteSpace: 'nowrap',
@@ -393,7 +383,7 @@ export function SimTransportDock({
               {Math.round(progressPct)}% of shift
             </span>
           </div>
-          <div style={{ height: 4, borderRadius: 999, background: SW_COLORS.void, overflow: 'hidden' }}>
+          <div style={{ height: 4, borderRadius: 999, background: SW_COLORS.paperEdge, overflow: 'hidden' }}>
             <div
               style={{
                 height: '100%',
@@ -407,10 +397,9 @@ export function SimTransportDock({
             title="The date and time this moment of the run falls on, counting from the project's start date"
             style={{
               fontFamily: SW_FONTS.mono,
-              fontSize: 10,
+              fontSize: 10.5,
               fontWeight: 600,
               color: SW_COLORS.muted,
-              opacity: 0.85,
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
@@ -444,14 +433,13 @@ function EndButton({ label, onClick }: { label: string; onClick: () => void }) {
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}
       style={{
-        ...SW_TYPE.micro,
-        fontSize: 11,
+        ...SW_TYPE.label,
         height: SW_CONTROL.height + 4,
-        padding: '0 14px',
-        borderRadius: 999,
-        background: hov ? SW_COLORS.steelLite : 'transparent',
-        border: `1px solid ${hov ? SW_COLORS.ink : SW_COLORS.line}`,
-        color: hov ? SW_COLORS.ink : SW_COLORS.muted,
+        padding: '0 13px',
+        borderRadius: SW_RADIUS.sm,
+        background: hov ? SW_COLORS.steelLite : SW_COLORS.paper,
+        border: `1px solid ${SW_COLORS.lineStrong}`,
+        color: SW_COLORS.ink,
         cursor: 'pointer',
         whiteSpace: 'nowrap',
         transition: `background ${SW_MOTION.instant}ms linear, color ${SW_MOTION.instant}ms linear, border-color ${SW_MOTION.instant}ms linear`,

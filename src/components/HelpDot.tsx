@@ -122,7 +122,7 @@ export function HelpDot({
             : hover
               ? SW_COLORS.ink
               : SW_COLORS.muted,
-          border: `1px solid ${open ? SW_COLORS.brand : SW_COLORS.line}`,
+          border: `1px solid ${open ? SW_COLORS.brand : SW_COLORS.lineStrong}`,
         }}
       >
         <Icon name="help" size={11} />

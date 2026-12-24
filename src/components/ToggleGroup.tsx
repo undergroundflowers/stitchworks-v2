@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { SW_COLORS, SW_FONTS, SW_RADIUS } from '../design/tokens';
+import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_SHADOWS } from '../design/tokens';
 
 export interface ToggleOption<T extends string> {
   value: T;
@@ -27,10 +27,9 @@ export function ToggleGroup<T extends string>({
         // inline-flex row clipped them at the pane edge instead of wrapping.
         display: 'flex',
         flexWrap: 'wrap',
-        background: SW_COLORS.paperDeep,
+        background: SW_COLORS.paperEdge,
         borderRadius: SW_RADIUS.sm,
-        padding: 3,
-        border: `1px solid ${SW_COLORS.line}`,
+        padding: 2,
         gap: 2,
       }}
     >
@@ -39,19 +38,20 @@ export function ToggleGroup<T extends string>({
         return (
           <button
             key={opt.value}
+            aria-pressed={active}
             onClick={() => onChange(opt.value)}
             style={{
               background: active ? SW_COLORS.paper : 'transparent',
               border: 'none',
-              padding: '6px 10px',
-              borderRadius: SW_RADIUS.sm - 2,
+              padding: '5px 11px',
+              borderRadius: SW_RADIUS.xs,
               whiteSpace: 'nowrap',
               fontFamily: SW_FONTS.body,
               fontSize: 12,
-              fontWeight: 600,
+              fontWeight: active ? 600 : 500,
               color: active ? SW_COLORS.ink : SW_COLORS.muted,
               cursor: 'pointer',
-              boxShadow: active ? '0 1px 2px rgba(0,0,0,0.06)' : 'none',
+              boxShadow: active ? SW_SHADOWS.card : 'none',
             }}
           >
             {opt.label}

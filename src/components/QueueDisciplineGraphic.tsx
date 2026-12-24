@@ -91,8 +91,8 @@ export function QueueDisciplineGraphic({ discipline }: QueueDisciplineGraphicPro
                   textAnchor="middle"
                   fontFamily={SW_FONTS.mono}
                   fontSize={9}
-                  fontWeight={800}
-                  fill={SW_COLORS.alarm}
+                  fontWeight={700}
+                  fill={SW_COLORS.alarmInk}
                 >
                   ★
                 </text>
@@ -179,7 +179,7 @@ export function QueueDisciplineGraphic({ discipline }: QueueDisciplineGraphicPro
           textAnchor="middle"
           fontFamily={SW_FONTS.mono}
           fontSize={11}
-          fontWeight={800}
+          fontWeight={700}
           fill={SW_COLORS.paper}
         >
           ▰
@@ -199,10 +199,9 @@ export function QueueDisciplineGraphic({ discipline }: QueueDisciplineGraphicPro
       </svg>
       <div
         style={{
-          fontFamily: SW_FONTS.mono,
-          fontSize: 10,
+          fontFamily: SW_FONTS.body,
+          fontSize: 10.5,
           color: SW_COLORS.muted,
-          letterSpacing: '0.3px',
           lineHeight: 1.4,
         }}
       >

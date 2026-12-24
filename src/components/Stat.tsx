@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_SHADOWS, SW_TYPE } from '../design/tokens';
+import { inkOf } from '../design/color-utils';
 
 interface StatProps {
   /**
@@ -49,9 +50,9 @@ export function Stat({
   title,
 }: StatProps) {
   const shell: React.CSSProperties = {
-    background: SW_COLORS.paper,
+    background: SW_COLORS.well,
     border: `1px solid ${expanded ? SW_COLORS.brandEdge : SW_COLORS.line}`,
-    borderRadius: SW_RADIUS.md,
+    borderRadius: SW_RADIUS.tile,
     padding: big ? 18 : 14,
     position: 'relative',
     overflow: 'visible',
@@ -73,7 +74,6 @@ export function Stat({
             alignItems: 'center',
             gap: 4,
             ...SW_TYPE.kicker,
-            letterSpacing: '0.6px',
             color: SW_COLORS.muted,
           }}
         >
@@ -90,13 +90,13 @@ export function Stat({
         <span
           style={{
             ...(big ? SW_TYPE.display : SW_TYPE.displaySm),
-            color,
+            color: inkOf(color),
           }}
         >
           {value}
         </span>
         {unit && (
-          <span style={{ fontSize: 12, color: SW_COLORS.muted, fontWeight: 600 }}>
+          <span style={{ fontSize: 12, color: SW_COLORS.muted, fontWeight: 500 }}>
             {unit}
           </span>
         )}
@@ -107,7 +107,7 @@ export function Stat({
             marginTop: 4,
             fontSize: 11,
             fontWeight: 700,
-            color: delta > 0 ? SW_COLORS.ok : SW_COLORS.alarm,
+            color: delta > 0 ? SW_COLORS.okInk : SW_COLORS.alarmInk,
           }}
         >
           {delta > 0 ? '▲' : '▼'} {Math.abs(delta)}
@@ -183,16 +183,14 @@ function InfoButton({ label, children }: { label: string; children: ReactNode })
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
-          // Open state is a brand fill, not `ink`: an ink chip on this ground
-          // is a near-white dot, and it used to carry near-white `#fff` glyphs
-          // — the "i" vanished exactly when it was active.
           background: open ? SW_COLORS.brand : 'transparent',
-          color: open ? SW_COLORS.paper : SW_COLORS.muted,
-          border: `1px solid ${open ? SW_COLORS.brand : SW_COLORS.line}`,
+          color: open ? SW_COLORS.onAccent : SW_COLORS.muted,
+          border: `1px solid ${open ? SW_COLORS.brand : SW_COLORS.lineStrong}`,
           borderRadius: 999,
-          fontSize: 9,
-          fontWeight: 900,
-          fontFamily: SW_FONTS.mono,
+          fontSize: 10.5,
+          fontWeight: 700,
+          fontStyle: 'italic',
+          fontFamily: SW_FONTS.body,
           lineHeight: 1,
           cursor: 'pointer',
         }}
@@ -215,13 +213,12 @@ function InfoButton({ label, children }: { label: string; children: ReactNode })
             background: SW_COLORS.paper,
             color: SW_COLORS.ink,
             border: `1px solid ${SW_COLORS.line}`,
-            borderRadius: 8,
-            boxShadow: SW_SHADOWS.float,
-            fontFamily: SW_FONTS.mono,
-            fontSize: 11,
-            fontWeight: 500,
+            borderRadius: SW_RADIUS.tile,
+            boxShadow: SW_SHADOWS.overlay,
+            fontFamily: SW_FONTS.body,
+            fontSize: 12.5,
+            fontWeight: 400,
             lineHeight: 1.5,
-            letterSpacing: 0,
             textTransform: 'none',
             whiteSpace: 'normal',
           }}
