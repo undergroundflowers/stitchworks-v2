@@ -105,7 +105,7 @@ export function RemarkNumbers({ station, finding }: { station: StationView; find
     <>
       <Sym quantity="rho" /> = <Sym quantity="lambda" /> / (<Sym quantity="servers" /> ·{' '}
       <Sym quantity="mu" />) = {num(station.lambda)} / ({servers} × {num(mu)}) ={' '}
-      <strong style={{ color: value >= 1 ? SW_COLORS.alarmInk : SW_COLORS.ink }}>{pct(value)}</strong>
+      <strong style={{ color: value >= 1 ? SW_COLORS.alarm : SW_COLORS.ink }}>{pct(value)}</strong>
     </>
   );
   return (
@@ -313,7 +313,7 @@ export function SimTheoryVerdict({ station }: { station: StationView }) {
   const agree = judged.filter((r) => r.verdict === 'agrees').length;
   const unstable = judged.some((r) => r.verdict === 'unstable');
   const tone = (v: Verdict) =>
-    v === 'agrees' ? SW_COLORS.okInk : v === 'off' ? SW_COLORS.warnInk : v === 'unstable' ? SW_COLORS.alarmInk : SW_COLORS.muted;
+    v === 'agrees' ? SW_COLORS.ok : v === 'off' ? SW_COLORS.warn : v === 'unstable' ? SW_COLORS.alarm : SW_COLORS.muted;
 
   return (
     <Card>

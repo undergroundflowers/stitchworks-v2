@@ -19,6 +19,7 @@ export {
   LittlesLawPanel,
   UtilizationBarChart,
   QueueParetoChart,
+  DEPT_LINE_COLORS,
   type KpiTileProps,
   type HistorySeries,
 } from './report-charts';

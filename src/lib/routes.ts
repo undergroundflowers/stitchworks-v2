@@ -14,9 +14,9 @@
  *
  * The array used to hold twelve entries for six tabs, because every
  * redirect-only path was declared here too. Redirects now live only in
- * `App.tsx`'s <Routes>; this list is what the top bar renders, nothing more.
+ * `App.tsx`'s <Routes>; this list is what the sidebar renders, nothing more.
  *
- * RESOURCES leads the bar because it is upstream of the rest: the other
+ * RESOURCES leads the rail because it is upstream of the rest: the other
  * surfaces are verbs on one line, and this is the catalogue every one of them
  * draws from. It used to be declared a drill-down of BUILD, reachable only
  * from an icon in the Builder's top bar (which is still there) — but nothing
@@ -41,7 +41,7 @@ export interface RouteDef {
 }
 
 export const ROUTES: RouteDef[] = [
-  { path: '/',          id: 'menu',      label: 'Factories', icon: '⌂', kind: 'special' },
+  { path: '/',          id: 'menu',      label: 'MENU',     icon: '⌂', kind: 'special' },
   { path: '/resources', id: 'resources', label: 'Resources', icon: '▦', kind: 'main' },
   { path: '/line',      id: 'line',      label: 'Build',    icon: '◆', kind: 'main' },
   { path: '/sim',       id: 'sim',       label: 'Run',      icon: '▷', kind: 'main' },
@@ -70,10 +70,10 @@ export const DRILL_PATHS = {
 } as const;
 
 /**
- * Which tab owns a path that isn't itself in the top bar.
+ * Which rail tab owns a path that isn't itself a rail destination.
  *
- * The top bar highlights by longest-prefix match over ROUTES, and a drill-down
- * matches nothing there — so standing on a station detail lit up the menu, telling
+ * The sidebar highlights by longest-prefix match over ROUTES, and a drill-down
+ * matches nothing there — so standing on a station detail lit up MENU, telling
  * the user they had left the analysis surface when they had only gone deeper
  * into it. Longest prefix first; `startsWith` is checked against the raw path.
  */

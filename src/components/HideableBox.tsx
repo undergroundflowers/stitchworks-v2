@@ -1,5 +1,5 @@
 import { useState, type ReactNode, type CSSProperties } from 'react';
-import { SW_COLORS, SW_CONTROL, SW_RADIUS } from '../design/tokens';
+import { SW_COLORS, SW_CONTROL, SW_RADIUS, SW_SHADOWS } from '../design/tokens';
 import { Icon } from './Icon';
 
 interface HideableBoxProps {
@@ -14,7 +14,11 @@ interface HideableBoxProps {
  *  Clicking the toggle blurs the wrapped content and disables pointer
  *  events on it, while the toggle itself stays sharp and clickable.
  *
- *  The toggle is a standard square icon button, `SW_CONTROL.icon`. */
+ *  The toggle is a standard square icon button: `SW_CONTROL.icon` on a
+ *  raised surface step above the card it floats on. It used to paint a
+ *  near-white `rgba(255,255,255,0.92)` pill carrying `SW_COLORS.muted`
+ *  glyphs — a light-theme leftover that, once `muted` became ink-alpha on a
+ *  dark ground, drew a near-white eye on a near-white chip. */
 export function HideableBox({
   children,
   defaultHidden = false,
@@ -53,11 +57,12 @@ export function HideableBox({
             : hover
               ? SW_COLORS.steelLite
               : SW_COLORS.steel,
-          color: hidden ? SW_COLORS.onAccent : hover ? SW_COLORS.ink : SW_COLORS.muted,
-          border: `1px solid ${hidden ? SW_COLORS.brand : SW_COLORS.lineStrong}`,
+          color: hidden ? SW_COLORS.paper : hover ? SW_COLORS.ink : SW_COLORS.muted,
+          border: `1px solid ${hidden ? SW_COLORS.brand : hover ? SW_COLORS.faint : SW_COLORS.line}`,
           borderRadius: SW_RADIUS.sm,
           padding: 0,
           cursor: 'pointer',
+          boxShadow: SW_SHADOWS.pop,
           transition: 'background 140ms, color 140ms, border-color 140ms',
         }}
       >

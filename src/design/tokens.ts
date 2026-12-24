@@ -1,89 +1,94 @@
 /**
- * Design tokens — the app's semantic names for the OnTrack design language.
+ * Design tokens — single source of truth for colours, fonts, radii, shadows.
+ * Plain objects so they read clearly in inline styles, typed `as const` so
+ * TypeScript catches typos at the call site.
  *
- * The values live in `theme.css` as CSS variables and the objects here only
- * name them, so there is one place to compare with OnTrack.
- *
- * Because the colours are `var(--…)` strings, they cannot be parsed or have
- * hex alpha glued on: use `alpha()` / `darken()` from `color-utils.ts`.
+ * These are now genuinely constant. The old "vibe" system (industrial /
+ * workshop / arcade) mutated SW_COLORS, SW_FONTS and SW_RADIUS in place at
+ * runtime, which is why callers were forbidden from hoisting token reads into
+ * module-level consts. That system is gone, so the values below are the values
+ * the app renders with — no runtime rewriting, no stale-capture hazard.
  */
 import type { CSSProperties } from 'react';
 
 export const SW_COLORS = {
-  // Surfaces. A page is `paperDeep`; the cards, bars and controls on it are
-  // `paper`; insets and hovers inside a card step to `well` / `steelLite`.
-  ink: 'var(--ink)',
-  inkSoft: 'var(--ink2)',
-  paper: 'var(--panel)',
-  paperDeep: 'var(--bg)',
-  well: 'var(--panel2)',
-  paperEdge: 'var(--fill)',
-  steel: 'var(--panel)',
-  steelLite: 'var(--panel-hov)',
-  /** Ground of the factory floor and every other canvas. */
-  stage: 'var(--stage)',
+  // Surface — "Control Room": a dark instrument ground. `paper` is the ground
+  // and `ink` the near-white foreground, so the two anchors swap job versus
+  // the old light system. Five surface values, each a real step apart (the old
+  // paper === paperDeep made every ghost/secondary hover invisible).
+  ink: '#E8EDF5',
+  paper: '#0B0F16',
+  paperDeep: '#131924',
+  paperEdge: '#1E2634',
+  steel: '#161D29',
+  steelLite: '#212B3A',
+  /** Deepest ground — the canvas stage and segmented-control wells sit a full
+   *  step below `paper` so floating panels read as glass above the floor. */
+  void: '#07090E',
 
-  // Brand — the one colour that means "act on this".
-  brand: 'var(--accent)',
-  brandDeep: 'var(--accent-hov)',
-  brandLite: 'var(--accent-tint)',
-  brandEdge: 'var(--accent-ghost)',
-  /** Accent-coloured text. Solid `brand` is a fill, not a text colour. */
-  brandText: 'var(--accent-ink)',
-  /** Text and icons sitting on a solid brand, ok, warn or alarm fill. */
-  onAccent: 'var(--on-accent)',
-
-  /** The bar across the top of the app, over a blur. */
-  topBar: 'var(--topbar)',
-
-  // Segmented controls — the track and the one active segment.
-  segTrack: 'var(--topbar-track)',
-  segOn: 'var(--seg-on-bg)',
-  segOnInk: 'var(--seg-on-ink)',
+  // Brand — the one colour that means "act on this", lifted for legibility on
+  // a dark ground. brandLite inverts from a pale tint to a dark tinted well.
+  brand: '#FF6B35',
+  brandDeep: '#E04E18',
+  brandLite: '#2A1710',
+  /** Hairline for brand-tinted chips/wells — brand at 1/3 alpha, so the edge
+   *  reads orange without competing with a solid brand fill. */
+  brandEdge: '#FF6B3555',
+  /** Brand-tinted *text* on dark wells. Solid `brand` at 12–13px on
+   *  `brandLite` sits below 4.5:1; this lifted tint is the readable form. */
+  brandText: '#FF9E77',
 
   // Data palette — named after garment-factory artefacts so they're memorable.
-  // Cool hues only, so a department can never be mistaken for a status.
-  thread: 'var(--d-thread)', // QC, inspection
-  fabric: 'var(--d-fabric)', // cutting, spreading
-  bobbin: 'var(--d-bobbin)', // sewing floor, overlock
-  press: 'var(--d-press)', // finishing, pressing
-  trim: 'var(--d-trim)', // storage, materials
-  ship: 'var(--d-ship)', // outbound, dispatch
+  // Generated, not picked: oklch(0.74 0.145 H) with H stepping 36° from 170 to
+  // 350. Constant lightness and chroma means no hue shouts louder than another
+  // as adjacent solid fills, and confining the arc to the cool half makes
+  // collision with the green/amber/red status ramp structurally impossible.
+  thread: '#20C3AC', // H170 · QC, inspection
+  fabric: '#12B4DC', // H206 · cutting, spreading
+  bobbin: '#5AA2F0', // H242 · sewing floor, overlock
+  press: '#8E93F2', // H278 · finishing, pressing
+  trim: '#C685E4', // H314 · storage, materials
+  ship: '#F27FA8', // H350 · outbound, dispatch
 
-  // Status — the utilisation ramp. Each comes as a solid (dots, bars, fills),
-  // an ink (text), a well (tinted ground) and an edge (that ground's border).
-  ok: 'var(--g)', // util < 60% · flowing
-  okInk: 'var(--g-ink)',
-  okWell: 'var(--g-tint)',
-  okEdge: 'var(--g-bd)',
-  warn: 'var(--a)', // 60–85% · warming
-  warnInk: 'var(--a-ink)',
-  warnWell: 'var(--a-tint)',
-  warnEdge: 'var(--a-bd)',
-  alarm: 'var(--r)', // >= 85% · choked
-  alarmInk: 'var(--r-ink)',
-  alarmWell: 'var(--r-tint)',
-  alarmEdge: 'var(--r-bd)',
+  // Status — the utilisation ramp. Warm on purpose: the data palette is cool,
+  // so status can never be mistaken for a department.
+  ok: '#2BD07E', // util < 60% · flowing
+  warn: '#FFB223', // 60–85% · warming
+  alarm: '#FF4D55', // >= 85% · choked
+  // Pressed/hover shades of ok/alarm — mirrors brandDeep so Button hover
+  // states retheme with vibes instead of hardcoding.
+  okDeep: '#1FA862',
+  alarmDeep: '#D63B44',
+  /** Dark red-tinted well — the ground for bottleneck callouts, error chips
+   *  and "what to fix" advice cards. A surface, never a text colour. */
+  alarmWell: '#1C1114',
 
-  // Lines and greys.
-  /** Card and panel edges. */
-  line: 'var(--line)',
-  /** Row dividers inside a card. */
-  lineSoft: 'var(--line2)',
-  /** Edges of things you can press or type in. */
-  lineStrong: 'var(--line3)',
-  muted: 'var(--muted)',
-  faint: 'var(--faint)',
-  /** Canvas grid: cell tier, sub-cell tier, and the x = 0 / y = 0 rules that
-   *  the Inspector's "Position (cells)" numbers are measured from. */
-  gridLine: 'var(--stage-line)',
-  gridLineSub: 'var(--stage-line-sub)',
-  gridAxis: 'var(--grid-month)',
-  gridAxisText: 'var(--faint)',
-  /** Lines between stations. */
-  flow: 'var(--sum-bar)',
-  /** Modal backdrop. */
-  overlay: 'var(--overlay)',
+  // UI grays — alpha on `ink`.
+  line: '#E8EDF566',
+  muted: '#E8EDF599',
+  faint: '#E8EDF54F',
+  /** Hairline for gridlines and disabled ticks — never text. */
+  lineSoft: '#E8EDF52E',
+  /** Canvas grid, cell tier — the dominant ruling on every canvas. Far
+   *  fainter than `lineSoft`: a floor grid is a ruler you consult, not a
+   *  structure you read, and at 40px pitch it covers the whole viewport. */
+  gridLine: '#E8EDF512',
+  /** Canvas grid, sub-cell tier. Drawn under the cell tier so cell
+   *  boundaries stay visually dominant as the grid subdivides on zoom. */
+  gridLineSub: '#E8EDF508',
+  /** Canvas grid, axis tier — the `x = 0` and `y = 0` rules. Several steps
+   *  up from `gridLine` because these two lines are the only ones the user
+   *  has to be able to pick out of the lattice: they are what the
+   *  Inspector's "Position (cells)" numbers are measured from. */
+  gridAxis: '#E8EDF54F',
+  /** Cell-coordinate tick labels along the axes, and the origin marker. */
+  gridAxisText: '#E8EDF599',
+  /**
+   * Modal/dialog backdrop. NOT ink-alpha: on a dark ground `ink` is the light
+   * end, so an ink-alpha scrim would paint a white wash over the app instead
+   * of dimming it. Derived from the ground.
+   */
+  overlay: '#04070CB8',
 } as const;
 
 /**
@@ -100,65 +105,51 @@ export const SW_COLORS = {
  * other way would invert that. Callers coalesce a miss to a neutral surface.
  */
 export const PML_CATEGORY_TINT: Record<string, { fill: string; stroke: string }> = {
-  lifecycle: { fill: 'rgba(217,138,0,0.14)', stroke: '#D98A00' },
-  buffer:    { fill: 'rgba(63,118,214,0.14)', stroke: '#3F76D6' },
-  service:   { fill: 'rgba(229,52,43,0.14)',  stroke: '#E5342B' },
-  routing:   { fill: 'rgba(31,158,142,0.14)', stroke: '#1F9E8E' },
-  batch:     { fill: 'rgba(122,91,214,0.14)', stroke: '#7A5BD6' },
-  movement:  { fill: 'rgba(154,107,63,0.14)', stroke: '#9A6B3F' },
+  lifecycle: { fill: 'rgba(242,193,46,0.14)', stroke: '#F2C12E' },
+  buffer:    { fill: 'rgba(61,110,229,0.14)', stroke: '#3D6EE5' },
+  service:   { fill: 'rgba(230,57,70,0.14)',  stroke: '#E63946' },
+  routing:   { fill: 'rgba(31,179,107,0.14)', stroke: '#1FB36B' },
+  batch:     { fill: 'rgba(126,91,239,0.14)', stroke: '#7E5BEF' },
+  movement:  { fill: 'rgba(200,145,94,0.14)', stroke: '#C8915E' },
 };
 
 /**
- * One hue per sewing line, keyed by the colour name stored on the line. The
- * keys are saved in project files, so they stay; the hues are the bar colours
- * of OnTrack's plan.
+ * Saira is a technical grotesk with a real weight axis, so the display slot
+ * finally gets a working 700 instead of asking Archivo Black for a 900 it does
+ * not ship. Plex Sans and Plex Mono were designed as one system, which is what
+ * a load-bearing mono slot needs.
  */
-export const LINE_COLORS: Record<string, string> = {
-  fabric: '#d9822b',
-  thread: '#1f9e8e',
-  brand: '#3f76d6',
-  red: '#c94f8c',
-  blue: '#1d8fb8',
-  yellow: '#b8860b',
-  green: '#4f9d43',
-  cream: '#7a5bd6',
-};
-
 export const SW_FONTS = {
-  /** Headings and headline numerals. */
-  display: 'var(--font-display)',
-  body: 'var(--font-ui)',
-  /** Numbers and ids — the interface face; pair with tabular figures. */
-  mono: 'var(--font-num)',
-  /** Source code and formulas — monospaced. */
-  code: 'var(--mono)',
+  display: '"Saira", "Inter", system-ui, sans-serif',
+  body: '"IBM Plex Sans", "Inter", system-ui, sans-serif',
+  mono: '"IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace',
 } as const;
 
-/** Corner radii, by what they go on. */
-export const SW_RADIUS = {
-  /** Segments, chips and small icon buttons nested inside a control. */
-  xs: 'var(--r-sm)',
-  /** Buttons, fields, menus. */
-  sm: 'var(--r-md)',
-  /** Tiles and floating panels. */
-  tile: 'var(--r-lg)',
-  /** Cards. */
-  md: 'var(--r-xl)',
-  /** Dialogs. */
-  lg: 'var(--r-xl)',
-  pill: 'var(--r-pill)',
-} as const;
+/**
+ * Corner radii. These are the values the app has actually been rendering:
+ * `applyVibe` overwrote SW_RADIUS on every boot with 6/10/14/22, so a later
+ * tightening of this object to 4/8/12/18 never took effect. Now that the vibe
+ * system is gone the declaration is the truth, so it carries the live numbers
+ * — deleting the mutation must not silently restyle every corner in the app.
+ */
+export const SW_RADIUS = { sm: 6, md: 10, lg: 14, xl: 22 } as const;
 
+/**
+ * Shadows barely read on a near-black ground, so separation is carried by a 1px
+ * hairline plus a real surface-value step. Cards lift with a 1px white-3% top
+ * inset rather than a blur; the heavier steps exist only to rank floating
+ * things above each other.
+ */
 export const SW_SHADOWS = {
-  card: 'var(--sh1)',
-  pop: 'var(--sh2)',
-  hi: 'var(--sh-hi)',
+  card: 'inset 0 1px 0 rgba(255,255,255,0.03), 0 1px 2px rgba(0,0,0,0.40)',
+  pop: '0 2px 8px rgba(0,0,0,0.50)',
+  hi: '0 12px 32px rgba(0,0,0,0.65)',
   /** Floating popovers/tooltips anchored to content. */
-  float: 'var(--sh-float)',
+  float: '0 6px 18px rgba(0,0,0,0.55)',
   /** Modal/dialog panels above a backdrop. */
-  overlay: 'var(--sh-win)',
+  overlay: '0 24px 64px rgba(0,0,0,0.70)',
   /** HUD dropdown panels (select menus, pickers) and canvas panels. */
-  hud: 'var(--sh-hud)',
+  hud: '0 8px 24px rgba(0,0,0,0.60)',
 } as const;
 
 /**
@@ -250,33 +241,73 @@ export type SwColor = (typeof SW_COLORS)[keyof typeof SW_COLORS];
 /**
  * Type scale — the app's system text styles. Spread into inline styles
  * (`{...SW_TYPE.caption, color: …}`) and override per-site where needed.
+ *
+ * Still getters, but now only for laziness, not correctness: SW_FONTS no
+ * longer changes at runtime, so hoisting a `SW_TYPE.x` read is no longer a
+ * stale-capture hazard.
  */
 export const SW_TYPE = {
   /** Hero/stat numerals. */
-  display: { fontFamily: SW_FONTS.display, fontSize: 34, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1, fontVariantNumeric: 'tabular-nums' },
+  get display(): CSSProperties {
+    return { fontFamily: SW_FONTS.display, fontSize: 40, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1 };
+  },
   /** Page titles, default stat value. */
-  displaySm: { fontFamily: SW_FONTS.display, fontSize: 26, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.05, fontVariantNumeric: 'tabular-nums' },
-  /** Titles of full-height work screens, dialog titles. */
-  title: { fontFamily: SW_FONTS.display, fontSize: 19, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.2 },
-  /** Panel headers. */
-  subhead: { fontFamily: SW_FONTS.display, fontSize: 16, fontWeight: 700, letterSpacing: '-0.01em', lineHeight: 1.25 },
-  /** Card and section headers. */
-  heading: { fontFamily: SW_FONTS.body, fontSize: 14, fontWeight: 650, lineHeight: 1.3 },
+  get displaySm(): CSSProperties {
+    return { fontFamily: SW_FONTS.display, fontSize: 28, fontWeight: 700, letterSpacing: '-0.015em', lineHeight: 1.05 };
+  },
+  /** Card headings, dialog titles (SectionHeader). */
+  get title(): CSSProperties {
+    return { fontFamily: SW_FONTS.display, fontSize: 22, fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.15 };
+  },
+  /** Panel headers. Fills the 22 → 15 gap the old scale left open. */
+  get subhead(): CSSProperties {
+    return { fontFamily: SW_FONTS.display, fontSize: 17, fontWeight: 600, lineHeight: 1.25 };
+  },
+  /** Group headers inside panels. */
+  get heading(): CSSProperties {
+    return { fontFamily: SW_FONTS.body, fontSize: 15, fontWeight: 600, lineHeight: 1.3 };
+  },
   /** Default prose, table cells. */
-  body: { fontFamily: SW_FONTS.body, fontSize: 13, fontWeight: 400, lineHeight: 1.5 },
+  get body(): CSSProperties {
+    return { fontFamily: SW_FONTS.body, fontSize: 13, fontWeight: 400, lineHeight: 1.45 };
+  },
   /** Buttons, field labels. */
-  label: { fontFamily: SW_FONTS.body, fontSize: 12.5, fontWeight: 600, lineHeight: 1.35 },
-  /** Helper text. */
-  caption: { fontFamily: SW_FONTS.body, fontSize: 11.5, fontWeight: 400, lineHeight: 1.45 },
+  get label(): CSSProperties {
+    return { fontFamily: SW_FONTS.body, fontSize: 12, fontWeight: 500, letterSpacing: '0.005em', lineHeight: 1.35 };
+  },
+  /** Helper text. Floor raised from 11 to 12 — this is prose, so it must read. */
+  get caption(): CSSProperties {
+    return { fontFamily: SW_FONTS.body, fontSize: 12, fontWeight: 400, lineHeight: 1.4 };
+  },
   /**
    * Every in-table number, so columns align. Tabular figures are the whole
    * point — a right-aligned proportional numeral column still looks ragged.
    */
-  numeric: { fontFamily: SW_FONTS.mono, fontSize: 12.5, fontWeight: 500, lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' },
+  get numeric(): CSSProperties {
+    return {
+      fontFamily: SW_FONTS.mono,
+      fontSize: 13,
+      fontWeight: 500,
+      lineHeight: 1.2,
+      fontVariantNumeric: 'tabular-nums',
+    };
+  },
   /** Op codes, HUD readouts. */
-  micro: { fontFamily: SW_FONTS.mono, fontSize: 11, fontWeight: 600, fontVariantNumeric: 'tabular-nums' },
-  /** The small capitals above a figure or a group of fields. */
-  kicker: { fontFamily: SW_FONTS.body, fontSize: 10.5, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', lineHeight: 1.2 },
-  /** Table column headers. */
-  overline: { fontFamily: SW_FONTS.body, fontSize: 10, fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', lineHeight: 1.2 },
-} as const satisfies Record<string, CSSProperties>;
+  get micro(): CSSProperties {
+    return {
+      fontFamily: SW_FONTS.mono,
+      fontSize: 11,
+      fontWeight: 500,
+      letterSpacing: '0.04em',
+      textTransform: 'uppercase',
+    };
+  },
+  /** Uppercase mono kicker above titles, column headers (SectionHeader). */
+  get kicker(): CSSProperties {
+    return { fontFamily: SW_FONTS.mono, fontSize: 11, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', lineHeight: 1.1 };
+  },
+  /** Uppercase mono table/HUD column headers — the only 10px left in the scale. */
+  get overline(): CSSProperties {
+    return { fontFamily: SW_FONTS.mono, fontSize: 10, fontWeight: 500, letterSpacing: '0.18em', textTransform: 'uppercase', lineHeight: 1.1 };
+  },
+} as const;

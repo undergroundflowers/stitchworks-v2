@@ -9,17 +9,15 @@ interface SectionHeaderProps {
   right?: ReactNode;
 }
 
-/** The header of a card or a section inside one. A page's own name is
- *  `PageTitleBar`'s job. */
 export function SectionHeader({ kicker, title, sub, right }: SectionHeaderProps) {
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14, marginBottom: 14 }}>
+    <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14, marginBottom: 16 }}>
       <div style={{ flex: 1 }}>
         {kicker && (
           <div
             style={{
               ...SW_TYPE.kicker,
-              color: SW_COLORS.muted,
+              color: SW_COLORS.brand,
               marginBottom: 4,
             }}
           >
@@ -29,7 +27,7 @@ export function SectionHeader({ kicker, title, sub, right }: SectionHeaderProps)
         {title && (
           <div
             style={{
-              ...SW_TYPE.heading,
+              ...SW_TYPE.title,
               color: SW_COLORS.ink,
             }}
           >
@@ -37,7 +35,7 @@ export function SectionHeader({ kicker, title, sub, right }: SectionHeaderProps)
           </div>
         )}
         {sub && (
-          <div style={{ ...SW_TYPE.caption, color: SW_COLORS.muted, marginTop: title ? 2 : 0 }}>{sub}</div>
+          <div style={{ fontSize: 13, color: SW_COLORS.muted, marginTop: title ? 4 : 0 }}>{sub}</div>
         )}
       </div>
       {right}

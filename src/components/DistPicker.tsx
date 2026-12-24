@@ -182,9 +182,10 @@ function DistPreview({ dist }: { dist: ServiceDist }) {
       <div
         style={{
           marginTop: 4,
-          fontFamily: SW_FONTS.body,
-          fontSize: 10.5,
+          fontFamily: SW_FONTS.mono,
+          fontSize: 9.5,
           color: SW_COLORS.muted,
+          letterSpacing: '0.02em',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
           whiteSpace: 'nowrap',
@@ -217,6 +218,7 @@ export function DistPicker({
       value={dist.kind as DistKind}
       disabled={!editable}
       onChange={onChange}
+      variant="light"
       size="sm"
       width="100%"
       title="Service-time distribution — hover an option to see its shape"

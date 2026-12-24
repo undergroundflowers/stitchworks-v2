@@ -1,6 +1,5 @@
 import { SW_COLORS, SW_FONTS, SW_RADIUS } from '../design/tokens';
-import { alpha } from '../design/color-utils';
-import { Card, CardHeader, Button, PageTitleBar, SectionHeader, ToggleGroup, useConfirm } from '../components';
+import { Card, Button, SectionHeader, ToggleGroup, useConfirm } from '../components';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useProject, pickProjectFile, isFactoryNameTaken, downloadSwproj, applySwproj, parseSwproj } from '../store';
@@ -83,33 +82,36 @@ export function SettingsPage() {
   };
 
   return (
-    <div style={{ width: '100%', height: '100%', overflow: 'auto', background: SW_COLORS.paperDeep }}>
-      <PageTitleBar title="Settings" />
-      <div style={{ maxWidth: 860, padding: '0 20px 60px' }}>
+    <div style={{ width: '100%', height: '100%', overflow: 'auto', padding: 32, background: SW_COLORS.paperDeep }}>
+      <div style={{ maxWidth: 760, margin: '0 auto' }}>
         <SectionHeader
+          kicker="Settings"
+          title="Factory & project configuration"
           sub={`Last modified ${formatDate(project.meta.modifiedAt, project.units.dateFormat)} · Schema v${project.schemaVersion}`}
         />
 
-        <Card padding={0} style={{ marginBottom: 14 }}>
-          <CardHeader title="Project" sub="Name, scenarios and files" />
-          <div style={{ padding: '12px 16px 16px' }}>
+        <Card padding={22} style={{ marginBottom: 14 }}>
+          <div style={{ fontFamily: SW_FONTS.display, fontSize: 14, fontWeight: 900, marginBottom: 14 }}>PROJECT</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '6px 0' }}>
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 13, fontWeight: 600 }}>Project name</div>
+              <div style={{ fontSize: 13, fontWeight: 700 }}>Project name</div>
               <input
-                aria-label="Project name"
                 value={pendingName}
                 onChange={(e) => setPendingName(e.target.value)}
                 onBlur={commitName}
                 onKeyDown={(e) => { if (e.key === 'Enter') (e.currentTarget as HTMLInputElement).blur(); }}
                 aria-invalid={nameInvalid || undefined}
+                // Same well the other name fields use. Left unstyled, a text
+                // input falls back to the browser's white ground and black
+                // text, which is legible but reads as a hole in a dark panel.
                 style={{
                   marginTop: 4, width: '100%', padding: '8px 10px',
                   borderRadius: SW_RADIUS.sm,
-                  border: `1px solid ${nameInvalid ? SW_COLORS.alarm : SW_COLORS.lineStrong}`,
-                  background: SW_COLORS.paper,
+                  border: `1px solid ${nameInvalid ? SW_COLORS.alarm : SW_COLORS.line}`,
+                  background: SW_COLORS.paperDeep,
                   color: SW_COLORS.ink,
-                  fontFamily: SW_FONTS.body, fontSize: 13,
+                  fontFamily: SW_FONTS.body, fontSize: 13, fontWeight: 700,
+                  outline: 'none',
                 }}
               />
               {nameInvalid && (
@@ -118,7 +120,7 @@ export function SettingsPage() {
                   fontFamily: SW_FONTS.mono,
                   fontSize: 11,
                   fontWeight: 700,
-                  color: SW_COLORS.alarmInk,
+                  color: SW_COLORS.alarm,
                 }}>
                   {trimmedPending.length === 0
                     ? 'Factory name cannot be empty.'
@@ -137,21 +139,22 @@ export function SettingsPage() {
               style={{
                 marginTop: 12,
                 padding: 12,
-                background: SW_COLORS.well,
-                border: `1px solid ${SW_COLORS.lineSoft}`,
+                background: SW_COLORS.paperDeep,
+                border: `1px solid ${SW_COLORS.line}`,
                 borderRadius: SW_RADIUS.sm,
               }}
             >
               <div
                 style={{
-                  fontFamily: SW_FONTS.body,
-                  fontSize: 10.5,
-                  fontWeight: 700,
+                  fontFamily: SW_FONTS.mono,
+                  fontSize: 10,
+                  fontWeight: 800,
+                  letterSpacing: '0.14em',
                   color: SW_COLORS.muted,
                   marginBottom: 8,
                 }}
               >
-                Saved scenarios · {scenarios.length}
+                SAVED SCENARIOS · {scenarios.length}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 {scenarios.map((scn) => {
@@ -190,22 +193,23 @@ export function SettingsPage() {
                             <span
                               style={{
                                 fontFamily: SW_FONTS.mono,
-                                fontSize: 10.5,
-                                fontWeight: 700,
-                                color: SW_COLORS.brandText,
+                                fontSize: 9,
+                                fontWeight: 800,
+                                color: SW_COLORS.brand,
+                                letterSpacing: '0.12em',
                                 padding: '1px 6px',
-                                border: `1px solid ${alpha(SW_COLORS.brand, 0.33)}`,
+                                border: `1px solid ${SW_COLORS.brand}55`,
                                 borderRadius: SW_RADIUS.sm,
                               }}
                             >
-                              Active
+                              ACTIVE
                             </span>
                           )}
                         </div>
                         <div
                           style={{
                             fontFamily: SW_FONTS.mono,
-                            fontSize: 10.5,
+                            fontSize: 10,
                             color: SW_COLORS.muted,
                             marginTop: 2,
                           }}
@@ -213,10 +217,10 @@ export function SettingsPage() {
                           Modified {formatDate(scn.modifiedAt, project.units.dateFormat)}
                         </div>
                       </div>
-                      <ScenarioCount label="Lines" value={(scn.twin.lines ?? []).length} />
-                      <ScenarioCount label="Stations" value={scn.twin.workstations.length} />
+                      <ScenarioCount label="LINES" value={(scn.twin.lines ?? []).length} />
+                      <ScenarioCount label="STATIONS" value={scn.twin.workstations.length} />
                       <ScenarioCount label="OPR" value={(scn.twin.operators ?? []).length} />
-                      <ScenarioCount label="Runs" value={scn.runs.length} />
+                      <ScenarioCount label="RUNS" value={scn.runs.length} />
                     </div>
                   );
                 })}
@@ -277,8 +281,8 @@ export function SettingsPage() {
                   alignSelf: 'center',
                   padding: '6px 10px',
                   borderRadius: SW_RADIUS.sm,
-                  background: importMsg.kind === 'ok' ? alpha(SW_COLORS.ok, 0.13) : alpha(SW_COLORS.alarm, 0.13),
-                  color: importMsg.kind === 'ok' ? SW_COLORS.okInk : SW_COLORS.alarmInk,
+                  background: importMsg.kind === 'ok' ? `${SW_COLORS.ok}20` : `${SW_COLORS.alarm}20`,
+                  color: importMsg.kind === 'ok' ? SW_COLORS.ok : SW_COLORS.alarm,
                   fontSize: 12, fontWeight: 700,
                 }}
               >
@@ -286,21 +290,20 @@ export function SettingsPage() {
               </div>
             )}
           </div>
-          <div style={{ marginTop: 12, padding: 10, background: SW_COLORS.well, borderRadius: SW_RADIUS.sm, fontSize: 11.5, color: SW_COLORS.muted, lineHeight: 1.5 }}>
+          <div style={{ marginTop: 12, padding: 10, background: SW_COLORS.paperDeep, borderRadius: SW_RADIUS.sm, fontSize: 11, color: SW_COLORS.muted, lineHeight: 1.5 }}>
             Project + factory state auto-saves to your browser's local database (<code style={{ fontFamily: SW_FONTS.mono }}>{storageInfo?.backend ?? 'IndexedDB'}</code>{storageInfo ? ` · ~${storageInfo.kb < 1 ? '<1' : Math.round(storageInfo.kb).toLocaleString()} KB used` : ''}) on every change. Use Export to share or back up; Import restores from a <code style={{ fontFamily: SW_FONTS.mono }}>.swproj</code> JSON file.
-          </div>
           </div>
         </Card>
 
-        <Card padding={0} style={{ marginBottom: 14 }}>
-          <CardHeader title="Units and format" sub="How lengths, times and dates are shown" />
+        <Card padding={22} style={{ marginBottom: 14 }}>
+          <div style={{ fontFamily: SW_FONTS.display, fontSize: 14, fontWeight: 900, marginBottom: 14 }}>UNITS & FORMAT</div>
           {([
             { k: 'Length',      field: 'length',      opts: ['Meters', 'Yards'] },
             { k: 'SAM display', field: 'samDisplay',  opts: ['Minutes', 'Seconds'] },
             { k: 'Date format', field: 'dateFormat',  opts: ['DD/MM', 'MM/DD', 'YYYY-MM-DD'] },
           ] as const).map((r) => (
-            <div key={r.k} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '11px 16px', borderTop: r.k !== 'Length' ? `1px solid ${SW_COLORS.lineSoft}` : 'none' }}>
-              <div style={{ flex: 1, fontSize: 13, fontWeight: 600 }}>{r.k}</div>
+            <div key={r.k} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '10px 0', borderTop: r.k !== 'Length' ? `1px solid ${SW_COLORS.line}` : 'none' }}>
+              <div style={{ flex: 1, fontSize: 13, fontWeight: 700 }}>{r.k}</div>
               <ToggleGroup
                 value={project.units[r.field]}
                 onChange={(v) => project.setUnit(r.field, v as UnitsPrefs[typeof r.field])}
@@ -311,7 +314,7 @@ export function SettingsPage() {
         </Card>
 
         <div style={{ marginTop: 18, display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-          <Button variant="secondary" onClick={() => navigate('/')}>Back to factories</Button>
+          <Button variant="secondary" onClick={() => navigate('/')}>Back to menu</Button>
           <Button variant="primary" onClick={() => navigate('/line')}>Save</Button>
         </div>
       </div>
@@ -327,10 +330,11 @@ function ScenarioCount({ label, value }: { label: string; value: number }) {
     <div style={{ textAlign: 'right' }}>
       <div
         style={{
-          fontFamily: SW_FONTS.body,
-          fontSize: 10.5,
+          fontFamily: SW_FONTS.mono,
+          fontSize: 9,
           fontWeight: 700,
           color: SW_COLORS.muted,
+          letterSpacing: '1px',
         }}
       >
         {label}
@@ -339,7 +343,7 @@ function ScenarioCount({ label, value }: { label: string; value: number }) {
         style={{
           fontFamily: SW_FONTS.mono,
           fontSize: 13,
-          fontWeight: 700,
+          fontWeight: 800,
           color: value > 0 ? SW_COLORS.ink : SW_COLORS.faint,
         }}
       >

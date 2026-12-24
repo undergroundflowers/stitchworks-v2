@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react';
-import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_TYPE, SW_SHADOWS } from '../design/tokens';
+import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_TYPE } from '../design/tokens';
 import { Button } from './Button';
 import type { GarmentTemplate } from '../domain/garments';
 import type { Operation } from '../domain/operations';
@@ -117,10 +117,11 @@ export function NewGarmentTemplateDialog({ onCancel, onCreate }: NewGarmentTempl
     color: SW_COLORS.ink,
   };
   const labelStyle: CSSProperties = {
-    fontFamily: SW_FONTS.body,
-    fontSize: 10.5,
-    fontWeight: 700,
+    fontFamily: SW_FONTS.mono,
+    fontSize: 10,
+    fontWeight: 800,
     color: SW_COLORS.muted,
+    letterSpacing: '1px',
     marginBottom: 4,
   };
 
@@ -146,9 +147,9 @@ export function NewGarmentTemplateDialog({ onCancel, onCreate }: NewGarmentTempl
           width: 'min(720px, 100%)',
           maxHeight: '92vh',
           background: SW_COLORS.paper,
-          borderRadius: SW_RADIUS.sm,
+          borderRadius: 8,
           border: `1px solid ${SW_COLORS.line}`,
-          boxShadow: SW_SHADOWS.overlay,
+          boxShadow: '0 18px 50px rgba(0,0,0,0.25)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -163,8 +164,8 @@ export function NewGarmentTemplateDialog({ onCancel, onCreate }: NewGarmentTempl
             gap: 10,
           }}
         >
-          <div style={{ ...SW_TYPE.heading }}>
-            ✦ New garment template
+          <div style={{ ...SW_TYPE.heading, letterSpacing: '0.1em' }}>
+            ✦ NEW GARMENT TEMPLATE
           </div>
           <div style={{ fontFamily: SW_FONTS.mono, fontSize: 11, color: SW_COLORS.muted }}>
             Custom bulletin · saved to this project
@@ -173,18 +174,18 @@ export function NewGarmentTemplateDialog({ onCancel, onCreate }: NewGarmentTempl
 
         <div style={{ padding: '16px 18px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, overflowY: 'auto' }}>
           <label style={{ gridColumn: '1 / 3' }}>
-            <div style={labelStyle}>Name</div>
+            <div style={labelStyle}>NAME</div>
             <input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Henley L/S" style={inputStyle} />
           </label>
 
           <label style={{ gridColumn: '1 / 3' }}>
-            <div style={labelStyle}>Description</div>
+            <div style={labelStyle}>DESCRIPTION</div>
             <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Short description — what's this garment?" style={inputStyle} />
           </label>
 
           <label style={{ gridColumn: '1 / 3' }}>
             <div style={labelStyle}>
-              Operations · one per line · <span style={{ fontWeight: 400 }}>Name | SMV | Machine</span>
+              OPERATIONS · one per line · <span style={{ fontWeight: 600, opacity: 0.7 }}>Name | SMV | Machine</span>
             </div>
             <textarea
               value={opsText}
@@ -216,7 +217,7 @@ export function NewGarmentTemplateDialog({ onCancel, onCreate }: NewGarmentTempl
             <span>total SAM <b style={{ color: SW_COLORS.ink }}>{totalSmv.toFixed(2)}</b> min</span>
             <span>≈ <b style={{ color: SW_COLORS.ink }}>{parsedOps.length > 0 ? Math.round(60 / (totalSmv / parsedOps.length)) : 0}</b> pcs/hr @ 100%</span>
             {!canSave && (
-              <span style={{ color: SW_COLORS.brandText, fontWeight: 700 }}>
+              <span style={{ color: SW_COLORS.brand, fontWeight: 800 }}>
                 {trimmedName.length === 0 ? 'Name required · ' : ''}
                 {parsedOps.length === 0 ? 'At least 1 op required' : ''}
               </span>

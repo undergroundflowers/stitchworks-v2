@@ -18,6 +18,7 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Button,
   Card,
@@ -51,6 +52,7 @@ import { FieldLabel } from '../components/Sym';
 import { LabSchematic, LabSchematicLegend } from '../components/lab/LabSchematic';
 import { LabSweep } from '../components/lab/LabSweep';
 import { SW_COLORS, SW_CONTROL, SW_FONTS, SW_RADIUS, SW_SHADOWS, SW_TYPE } from '../design/tokens';
+import { alpha } from '../design/color-utils';
 import { QUANTITY, glossOf, type QuantityId } from '../simulation/notation';
 import { solveNetwork, type NetworkSolution, type QueueEdge, type QueueNode } from '../simulation/network';
 import { classify, meanOf, type QueueDiscipline } from '../simulation';
@@ -61,6 +63,7 @@ import { isSeedSystem } from '../domain/lab-systems';
 type ResultScope = 'stage' | 'network';
 
 export function QueueLabPage() {
+  const navigate = useNavigate();
   const systems = useLab((s) => s.systems);
   const activeId = useLab((s) => s.activeId);
   const selectedNodeId = useLab((s) => s.selectedNodeId);
@@ -116,7 +119,7 @@ export function QueueLabPage() {
       }}
     >
     {/* The same title bar every other surface opens with. */}
-    <PageTitleBar title="Queue Lab" />
+    <PageTitleBar title="Queue Lab" onBack={() => navigate('/')} />
     {/* The route shell clips its child, so the horizontal scroll has to be
         owned here rather than by loosening an overflow every page shares. */}
     <div style={{ flex: 1, minHeight: 0, overflowX: 'auto', background: SW_COLORS.paperDeep }}>
@@ -140,7 +143,7 @@ export function QueueLabPage() {
       {systemsOpen ? (
         <SystemsRail onCollapse={() => setSystemsOpen(false)} />
       ) : (
-        <CollapsedRail side="left" label="Systems" onExpand={() => setSystemsOpen(true)} />
+        <CollapsedRail side="left" label="SYSTEMS" onExpand={() => setSystemsOpen(true)} />
       )}
 
       <main style={{ minWidth: 0, overflowY: 'auto', padding: '18px 22px 40px' }}>
@@ -173,7 +176,7 @@ export function QueueLabPage() {
           onCollapse={() => setParamsOpen(false)}
         />
       ) : (
-        <CollapsedRail side="right" label="Parameters" onExpand={() => setParamsOpen(true)} />
+        <CollapsedRail side="right" label="PARAMETERS" onExpand={() => setParamsOpen(true)} />
       )}
     </div>
     </div>
@@ -218,12 +221,12 @@ function SystemsRail({ onCollapse }: { onCollapse: () => void }) {
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: 8,
-          padding: '10px 12px',
+          padding: '14px 12px 8px',
           background: SW_COLORS.paper,
           borderBottom: `1px solid ${SW_COLORS.line}`,
         }}
       >
-        <div style={{ ...SW_TYPE.heading, color: SW_COLORS.ink }}>Systems</div>
+        <div style={{ ...SW_TYPE.overline, color: SW_COLORS.muted }}>Systems</div>
         <div style={{ display: 'flex', gap: 2 }}>
           <RailAction icon="plus" label="New system" onClick={() => lab.createSystem()} />
           <RailAction
@@ -285,8 +288,9 @@ function SystemsRail({ onCollapse }: { onCollapse: () => void }) {
               onClick={() => lab.selectSystem(s.id)}
               style={{
                 textAlign: 'left',
-                background: active ? SW_COLORS.brandLite : SW_COLORS.paper,
+                background: active ? alpha(SW_COLORS.brand, 0.12) : SW_COLORS.paperDeep,
                 border: `1px solid ${active ? SW_COLORS.brandEdge : SW_COLORS.line}`,
+                borderLeft: `3px solid ${active ? SW_COLORS.brand : 'transparent'}`,
                 borderRadius: SW_RADIUS.sm,
                 padding: '9px 10px',
                 cursor: 'pointer',
@@ -296,7 +300,7 @@ function SystemsRail({ onCollapse }: { onCollapse: () => void }) {
                 gap: 3,
               }}
             >
-              <span style={{ fontSize: 12.5, fontWeight: 600 }}>{s.name}</span>
+              <span style={{ fontSize: 12, fontWeight: 700 }}>{s.name}</span>
               {kendallLines(s.nodes).map((line) => (
                 <span
                   key={line}
@@ -375,7 +379,7 @@ function RailAction({
           ? SW_COLORS.faint
           : active
             ? danger
-              ? SW_COLORS.alarmInk
+              ? SW_COLORS.alarm
               : SW_COLORS.ink
             : SW_COLORS.muted,
         cursor: disabled ? 'default' : 'pointer',
@@ -430,7 +434,7 @@ function Bench({
             style={{
               fontFamily: SW_FONTS.display,
               fontSize: 20,
-              fontWeight: 700,
+              fontWeight: 900,
               color: SW_COLORS.ink,
               letterSpacing: '-0.01em',
             }}
@@ -748,7 +752,7 @@ function WorkingStrip({
           {QUANTITY[id].name} <Sym quantity={id} color={SW_COLORS.brandText} />
         </div>
         {pinned && (
-          <div style={{ ...SW_TYPE.overline, color: SW_COLORS.muted }}>Pinned · esc</div>
+          <div style={{ ...SW_TYPE.overline, color: SW_COLORS.faint }}>Pinned · esc</div>
         )}
       </div>
       {/* Capped so a prose sentence wraps instead of setting the box's
@@ -889,7 +893,7 @@ function Rankings({ solution }: { solution: NetworkSolution }) {
           }}
         >
           <div style={{ ...SW_TYPE.overline, color: SW_COLORS.muted }}>{c.title}</div>
-          <div style={{ fontFamily: SW_FONTS.mono, fontSize: 10.5, color: SW_COLORS.muted, marginBottom: 6 }}>
+          <div style={{ fontFamily: SW_FONTS.mono, fontSize: 9, color: SW_COLORS.faint, marginBottom: 6 }}>
             {c.sub}
           </div>
           {c.ids.slice(0, 4).map((id, i) => (
@@ -1000,7 +1004,7 @@ function ParametersRail({
         onChange={(e) => patch({ name: e.target.value })}
         style={{
           width: '100%',
-          border: `1px solid ${SW_COLORS.lineStrong}`,
+          border: `1px solid ${SW_COLORS.line}`,
           background: SW_COLORS.paper,
           borderRadius: SW_RADIUS.sm,
           padding: '7px 9px',
@@ -1158,6 +1162,7 @@ function ReworkControl({
       <HudSelect
         value={target || targets[0].id}
         onChange={setTarget}
+        variant="light"
         size="sm"
         width="100%"
         options={targets.map((t) => ({ value: t.id, label: t.name }))}

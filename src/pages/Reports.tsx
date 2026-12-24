@@ -1,12 +1,12 @@
-import { LINE_COLORS, SW_COLORS, SW_FONTS, SW_RADIUS, SW_TYPE, SW_SHADOWS } from '../design/tokens';
-import { alpha } from '../design/color-utils';
+import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_TYPE } from '../design/tokens';
 import { Card, Button, SectionHeader, HideableBox, HudSelect, LineBalancePanel, LineSimEmpty, Tag } from '../components';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ChartHeader,
   ChartInference,
   CumulativeOutputChart,
+  DEPT_LINE_COLORS,
   KpiFormula,
   KpiTile,
   LittlesLawPanel,
@@ -274,7 +274,7 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
   // and other tally-style numbers multiply by working-day count. Sri Lankan
   // apparel convention: 1 shift/day, 6 working days/week, ~26 working days/month.
   const periodMultiplier = period === 'WEEK' ? 6 : period === 'MONTH' ? 26 : 1;
-  const periodLabel = period.toLowerCase();
+  const periodLabel = period === 'SHIFT' ? 'SHIFT' : period === 'DAY' ? 'DAY' : period === 'WEEK' ? 'WEEK' : 'MONTH';
   const scaledProducedMean = producedPieces * periodMultiplier;
   // True when there is a wired factory to report on at all. Everything on the
   // Performance tab sits behind it; without it the tab shows an empty state.
@@ -283,15 +283,12 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
 
   return (
     <div style={embedded
-      ? { width:'100%', background: SW_COLORS.paperDeep }
+      ? { width:'100%', background: SW_COLORS.paperDeep, padding: 24 }
       : { width:'100%', height:'100%', overflow:'auto', background: SW_COLORS.paperDeep, padding: 24 }}>
-      {/* Reports is the umbrella. Performance gives the headline KPIs, Line
-          balance the per-line Yamazumi read off the twin, Scenarios the saved
-          runs to compare them against. The page title sits above, so the tab
-          row also carries the controls. */}
-      <ReportTabBar
-        value={tab}
-        onChange={setTab}
+      {/* No kicker or title: the Insights tab strip already says REPORTS and
+          the Performance / Line Balance / Scenarios switch below names the
+          view, so the header keeps only the controls. */}
+      <SectionHeader
         right={
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             {/* No line picker here: Reports is only ever shown inside INSIGHTS,
@@ -332,6 +329,12 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
         }
       />
 
+      {/* ── In-page tabs ─────────────────────────────────────────────────
+          Reports is the umbrella. Performance gives the headline KPIs,
+          Line Balance the per-line Yamazumi read off the twin, Scenarios the
+          saved runs to compare them against. */}
+      <ReportTabBar value={tab} onChange={setTab} />
+
 
       {tab === 'performance' && (
       <>
@@ -344,10 +347,10 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
           <Card padding={20} style={{ marginBottom: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 4 }}>
               <div style={{ ...SW_TYPE.heading }}>
-                OB declared vs sim observed
+                OB DECLARED vs SIM OBSERVED
               </div>
-              <div style={{ ...SW_TYPE.caption, color: SW_COLORS.muted, paddingRight: 28 }}>
-                Live run · minute {Math.round(elapsedMin)} of {runDurationMin}
+              <div style={{ ...SW_TYPE.kicker, color: SW_COLORS.muted, letterSpacing: '0.06em' }}>
+                LIVE RUN · MINUTE {Math.round(elapsedMin)} OF {runDurationMin}
               </div>
             </div>
             <div style={{ fontSize: 12, color: SW_COLORS.muted, marginBottom: 12, lineHeight: 1.45 }}>
@@ -356,13 +359,13 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                 <thead>
-                  <tr style={{ textAlign: 'left', borderBottom: `1px solid ${SW_COLORS.lineSoft}`, ...SW_TYPE.kicker, fontWeight: 700, color: SW_COLORS.muted }}>
-                    <th style={{ padding: '6px 8px' }}>Line</th>
+                  <tr style={{ textAlign: 'left', borderBottom: `1px solid ${SW_COLORS.line}`, ...SW_TYPE.kicker, fontWeight: 800, color: SW_COLORS.muted, letterSpacing: '0.06em' }}>
+                    <th style={{ padding: '6px 8px' }}>LINE</th>
                     <th style={{ padding: '6px 8px', textAlign: 'right' }}>OB @100%</th>
-                    <th style={{ padding: '6px 8px', textAlign: 'right' }}>OB @ plan 60%</th>
-                    <th style={{ padding: '6px 8px', textAlign: 'right' }}>Sim so far</th>
-                    <th style={{ padding: '6px 8px', textAlign: 'right' }}>Sim / OB @100%</th>
-                    <th style={{ padding: '6px 8px', textAlign: 'center' }}>Match</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right' }}>OB @PLAN 60%</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right' }}>SIM SO FAR</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'right' }}>SIM / OB@100%</th>
+                    <th style={{ padding: '6px 8px', textAlign: 'center' }}>MATCH</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -392,15 +395,15 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
                     const expectGap = inZone ? 0 : Math.abs(simMean - nearestZoneEdge) / Math.max(1, nearestZoneEdge);
                     const verdict = inZone || expectGap < 0.15 ? '✓' : expectGap < 0.30 ? '△' : '✗';
                     const verdictColor =
-                      verdict === '✓' ? SW_COLORS.okInk : verdict === '△' ? SW_COLORS.warnInk : SW_COLORS.alarmInk;
+                      verdict === '✓' ? SW_COLORS.ok : verdict === '△' ? SW_COLORS.warn : SW_COLORS.alarm;
                     return (
-                      <tr key={r.line.id} style={{ borderBottom: `1px solid ${SW_COLORS.lineSoft}` }}>
+                      <tr key={r.line.id} style={{ borderBottom: `1px solid ${SW_COLORS.line}` }}>
                         <td style={{ padding: '8px', fontWeight: 700 }}>{r.line.name}</td>
                         <td style={{ padding: '8px', textAlign: 'right', fontFamily: SW_FONTS.mono }}>{Math.round(ob100).toLocaleString()}</td>
                         <td style={{ padding: '8px', textAlign: 'right', fontFamily: SW_FONTS.mono, color: SW_COLORS.muted }}>{obPlan.toLocaleString()}</td>
-                        <td style={{ padding: '8px', textAlign: 'right', fontFamily: SW_FONTS.mono, fontWeight: 700, color: SW_COLORS.brandText }}>{Math.round(simMean).toLocaleString()}</td>
+                        <td style={{ padding: '8px', textAlign: 'right', fontFamily: SW_FONTS.mono, fontWeight: 800, color: SW_COLORS.brand }}>{Math.round(simMean).toLocaleString()}</td>
                         <td style={{ padding: '8px', textAlign: 'right', fontFamily: SW_FONTS.mono }}>{(ratio * 100).toFixed(0)}%</td>
-                        <td style={{ padding: '8px', textAlign: 'center', fontWeight: 700, color: verdictColor }}>{verdict}</td>
+                        <td style={{ padding: '8px', textAlign: 'center', fontWeight: 900, color: verdictColor }}>{verdict}</td>
                       </tr>
                     );
                   })}
@@ -416,18 +419,18 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
       <div style={{ display:'grid', gridTemplateColumns:'repeat(6, 1fr)', gap: 10, marginBottom: 20 }}>
         <HideableBox toggleSize={22} toggleOffset={6}>
           <KpiTile
-            label={`Output / ${periodLabel}`}
+            label={`OUTPUT / ${periodLabel}`}
             mean={scaledProducedMean}
             std={0}
             unit="pcs"
             formatter={(v) => Math.round(v).toLocaleString()}
-            color={SW_COLORS.ink}
+            color={SW_COLORS.brand}
             info={
               <KpiFormula
                 formula="output = pieces produced so far × period multiplier"
                 where={[
                   ['pieces produced', 'finished pieces that exited the last station of the line so far in the live run'],
-                  ['period multiplier', `${periodLabel} → ×${periodMultiplier} (shift ×1 · day ×1 · week ×6 · month ×26)`],
+                  ['period multiplier', `${periodLabel} → ×${periodMultiplier} (SHIFT ×1 · DAY ×1 · WEEK ×6 · MONTH ×26)`],
                 ]}
               />
             }
@@ -435,12 +438,12 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
         </HideableBox>
         <HideableBox toggleSize={22} toggleOffset={6}>
           <KpiTile
-            label="Throughput"
+            label="THROUGHPUT"
             mean={throughputPerHr}
             std={0}
             unit="pcs/hr"
             formatter={(v) => Math.round(v).toLocaleString()}
-            color={SW_COLORS.ink}
+            color={SW_COLORS.ok}
             info={
               <KpiFormula
                 formula="throughput = pieces produced ÷ hours elapsed"
@@ -454,12 +457,12 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
         </HideableBox>
         <HideableBox toggleSize={22} toggleOffset={6}>
           <KpiTile
-            label="Efficiency"
+            label="EFFICIENCY"
             mean={efficiency}
             std={0}
             unit="%"
             formatter={(v) => v.toFixed(1)}
-            color={SW_COLORS.ink}
+            color={efficiency >= 75 ? SW_COLORS.fabric : SW_COLORS.thread}
             info={
               <KpiFormula
                 formula="efficiency = (Σ SAM earned ÷ Σ paid operator-minutes) × 100"
@@ -473,12 +476,12 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
         </HideableBox>
         <HideableBox toggleSize={22} toggleOffset={6}>
           <KpiTile
-            label="Mean lead"
+            label="MEAN LEAD"
             mean={meanLeadTime}
             std={0}
             unit="min"
             formatter={(v) => v.toFixed(1)}
-            color={SW_COLORS.ink}
+            color={SW_COLORS.bobbin}
             info={
               <KpiFormula
                 formula="mean lead = average (exit-time − release-time) across finished bundles"
@@ -498,7 +501,7 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
             std={0}
             unit="bundles"
             formatter={(v) => Math.round(v).toLocaleString()}
-            color={SW_COLORS.ink}
+            color={SW_COLORS.warn}
             info={
               <KpiFormula
                 formula="WIP = time-averaged number of bundles on the line"
@@ -512,12 +515,12 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
         </HideableBox>
         <HideableBox toggleSize={22} toggleOffset={6}>
           <KpiTile
-            label="Util"
+            label="UTIL"
             mean={utilization * 100}
             std={0}
             unit="%"
             formatter={(v) => v.toFixed(0)}
-            color={SW_COLORS.ink}
+            color={SW_COLORS.thread}
             info={
               <KpiFormula
                 formula="util = (Σ busy operator-minutes ÷ Σ paid operator-minutes) × 100"
@@ -539,7 +542,7 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
             <Card padding={20}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 14, paddingRight: 36, flexWrap: 'wrap', gap: 8 }}>
                 <div>
-                  <div style={{ ...SW_TYPE.heading }}>Per-line output over time</div>
+                  <div style={{ ...SW_TYPE.heading }}>PER-LINE OUTPUT OVER TIME</div>
                   <div style={{ fontSize: 12, color: SW_COLORS.muted }}>
                     Cumulative pieces produced per line, sampled every 5 sim-minutes of the live run.
                   </div>
@@ -547,7 +550,7 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
                 <div style={{ display: 'flex', gap: 14, fontSize: 11, fontFamily: SW_FONTS.mono, fontWeight: 700, flexWrap: 'wrap' }}>
                   {perLineAggs.map((r) => (
                     <span key={r.line.id}>
-                      <span style={{ color: LINE_COLORS[r.line.color] ?? SW_COLORS.brandText }}>■</span> {r.line.name}
+                      <span style={{ color: DEPT_LINE_COLORS[r.line.color] ?? SW_COLORS.brand }}>■</span> {r.line.name}
                     </span>
                   ))}
                 </div>
@@ -651,16 +654,16 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
               <HideableBox>
                 <Card padding={20}>
                   <ChartHeader
-                    title="Cumulative output"
+                    title="CUMULATIVE OUTPUT"
                     sub={
                       factoryScope
                         ? `Factory cumulative — sum across all ${factoryLineCount} wired ${factoryLineCount === 1 ? 'line' : 'lines'}, sampled every 5 sim-minutes.`
                         : 'Bundles → pieces produced so far in the live run.'
                     }
                     legend={[
-                      { color: SW_COLORS.brandText, label: 'Cumulative produced' },
+                      { color: SW_COLORS.brand, label: 'Cumulative produced' },
                       { color: SW_COLORS.faint, label: 'Theoretical ceiling', dashed: true },
-                      { color: alpha(SW_COLORS.ink, 0.06), label: 'Warm-up region' },
+                      { color: `${SW_COLORS.ink}0F`, label: 'Warm-up region' },
                     ]}
                   />
                   <CumulativeOutputChart
@@ -674,7 +677,7 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
                     const gap = ceiling > 0 ? Math.max(0, 100 - (finalProduced / ceiling) * 100) : 0;
                     return (
                       <ChartInference
-                        observation={`The blue curve reaches ${Math.round(finalProduced).toLocaleString()} pieces so far, sitting ${gap.toFixed(0)}% below the dashed theoretical ceiling of ${Math.round(ceiling).toLocaleString()} pieces.`}
+                        observation={`The orange curve reaches ${Math.round(finalProduced).toLocaleString()} pieces so far, sitting ${gap.toFixed(0)}% below the dashed theoretical ceiling of ${Math.round(ceiling).toLocaleString()} pieces.`}
                         inference={
                           gap < 8
                             ? `The line is well-balanced — bundles traverse the floor almost as fast as the bottleneck SMV allows. Warm-up loss accounts for most of the residual gap.`
@@ -696,10 +699,10 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
               <HideableBox>
                 <Card padding={20}>
                   <ChartHeader
-                    title="Throughput vs time"
+                    title="THROUGHPUT vs TIME"
                     sub={`Instantaneous pcs/hr from the engine. Dashed reference = ${Math.round(targetThroughputPerHr).toLocaleString()} pcs/hr — the bottleneck-SMV ceiling.`}
                     legend={[
-                      { color: SW_COLORS.okInk, label: 'Observed pcs/hr' },
+                      { color: SW_COLORS.ok, label: 'Observed pcs/hr' },
                       { color: SW_COLORS.faint, label: 'Theoretical max', dashed: true },
                     ]}
                   />
@@ -734,11 +737,11 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
               <HideableBox>
                 <Card padding={20}>
                   <ChartHeader
-                    title="WIP vs time"
+                    title="WIP vs TIME"
                     sub="Bundles in flight at each sample. Rising = buffers filling; flat plateau = steady-state; drop = drain-down. Spikes flag transient blocking."
                     legend={[
                       { color: SW_COLORS.bobbin, label: 'WIP (bundles)' },
-                      { color: SW_COLORS.warnInk, label: 'Mean WIP', dashed: true },
+                      { color: SW_COLORS.warn, label: 'Mean WIP', dashed: true },
                     ]}
                   />
                   <WipChart history={history} meanWip={wipBundles} />
@@ -790,7 +793,7 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
               <HideableBox>
                 <Card padding={20}>
                   <ChartHeader
-                    title="Station utilization"
+                    title="STATION UTILIZATION"
                     sub={
                       stations.length === 0
                         ? 'Run a shift to populate.'
@@ -828,7 +831,7 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
               <HideableBox>
                 <Card padding={20}>
                   <ChartHeader
-                    title="Queue depth, ranked"
+                    title="QUEUE DEPTH · PARETO"
                     sub="Where bundles pile up. Bars = mean queue length per station; line = cumulative share of total queueing — the Pareto 80/20 of WIP."
                   />
                   <QueueParetoChart stations={stations} />
@@ -891,7 +894,7 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
           feature and did nothing, so it is gone. */}
       {!embedded && (
         <div style={{ display:'flex', gap:10, justifyContent:'flex-end', marginTop: 18 }}>
-          <Button variant="secondary" icon="✓" onClick={() => navigate('/line')}>Back to builder</Button>
+          <Button variant="dark" icon="✓" onClick={() => navigate('/line')}>Back to builder</Button>
         </div>
       )}
 
@@ -967,25 +970,21 @@ function readReportTab(search: string): ReportTab | null {
 interface ReportTabBarProps {
   value: ReportTab;
   onChange: (next: ReportTab) => void;
-  /** Controls at the far end of the row. */
-  right?: ReactNode;
 }
 
 /** Underline-style segmented tabs sitting under the Reports SectionHeader. */
-function ReportTabBar({ value, onChange, right }: ReportTabBarProps) {
+function ReportTabBar({ value, onChange }: ReportTabBarProps) {
   const tabs: { id: ReportTab; label: string; hint: string; badge?: string }[] = [
     { id: 'performance', label: 'Performance', hint: 'KPIs · output · efficiency' },
-    { id: 'balance',     label: 'Line balance', hint: 'Per line · pitch · bottleneck' },
+    { id: 'balance',     label: 'Line Balance', hint: 'Per line · pitch · bottleneck' },
     { id: 'scenarios',   label: 'Scenarios',   hint: 'Saved runs · compare KPIs' },
   ];
   return (
     <div
       style={{
         display: 'flex',
-        alignItems: 'center',
-        flexWrap: 'wrap',
         gap: 4,
-        marginBottom: 14,
+        marginBottom: 18,
         borderBottom: `1px solid ${SW_COLORS.line}`,
       }}
     >
@@ -1005,10 +1004,10 @@ function ReportTabBar({ value, onChange, right }: ReportTabBarProps) {
               background: 'transparent',
               border: 'none',
               cursor: 'pointer',
-              padding: '11px 14px',
+              padding: '10px 18px 12px',
               color: active ? SW_COLORS.ink : SW_COLORS.muted,
               ...SW_TYPE.body,
-              fontWeight: active ? 650 : 500,
+              fontWeight: active ? 800 : 600,
               display: 'flex',
               alignItems: 'baseline',
               gap: 10,
@@ -1019,10 +1018,11 @@ function ReportTabBar({ value, onChange, right }: ReportTabBarProps) {
             <span>{t.label}</span>
             <span
               style={{
-                fontFamily: SW_FONTS.body,
-                fontSize: 11,
-                fontWeight: 400,
-                color: SW_COLORS.muted,
+                fontFamily: SW_FONTS.mono,
+                fontSize: 10,
+                fontWeight: 600,
+                color: active ? SW_COLORS.muted : SW_COLORS.faint,
+                letterSpacing: '0.04em',
               }}
             >
               {t.hint}
@@ -1031,11 +1031,11 @@ function ReportTabBar({ value, onChange, right }: ReportTabBarProps) {
               <span
                 style={{
                   ...SW_TYPE.overline,
-                  fontWeight: 700,
+                  fontWeight: 800,
                   background: SW_COLORS.brandLite,
-                  color: SW_COLORS.brandText,
+                  color: SW_COLORS.brandDeep,
                   padding: '2px 5px',
-                  borderRadius: SW_RADIUS.xs,
+                  borderRadius: 3,
                 }}
               >
                 {t.badge}
@@ -1056,7 +1056,6 @@ function ReportTabBar({ value, onChange, right }: ReportTabBarProps) {
           </button>
         );
       })}
-      {right && <div style={{ marginLeft: 'auto', padding: '4px 0 6px' }}>{right}</div>}
     </div>
   );
 }
@@ -1111,9 +1110,9 @@ function SaveScenarioModal({
         style={{
           width: 'min(460px, 92%)',
           background: SW_COLORS.paper,
-          borderRadius: SW_RADIUS.md,
+          borderRadius: 8,
           border: `1px solid ${SW_COLORS.line}`,
-          boxShadow: SW_SHADOWS.overlay,
+          boxShadow: '0 18px 50px rgba(0,0,0,0.25)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -1128,8 +1127,8 @@ function SaveScenarioModal({
             gap: 10,
           }}
         >
-          <div style={{ ...SW_TYPE.heading }}>
-            Save scenario
+          <div style={{ ...SW_TYPE.heading, letterSpacing: '0.1em' }}>
+            ✦ SAVE SCENARIO
           </div>
           <div style={{ fontFamily: SW_FONTS.mono, fontSize: 11, color: SW_COLORS.muted }}>
             {summary.template} · {summary.operators} ops · {summary.runs > 1 ? `${summary.runs}× replications` : 'single seed'}
@@ -1138,8 +1137,8 @@ function SaveScenarioModal({
 
         <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <span style={{ ...SW_TYPE.kicker, fontWeight: 700, color: SW_COLORS.muted }}>
-              Name
+            <span style={{ ...SW_TYPE.kicker, fontWeight: 800, color: SW_COLORS.muted, letterSpacing: '1px' }}>
+              NAME
             </span>
             <input
               autoFocus
@@ -1151,9 +1150,10 @@ function SaveScenarioModal({
               }}
               style={{
                 padding: '8px 10px',
-                border: `1px solid ${SW_COLORS.lineStrong}`,
+                border: `1px solid ${SW_COLORS.line}`,
                 borderRadius: SW_RADIUS.sm,
-                background: SW_COLORS.paper,
+                background: SW_COLORS.paperDeep,
+                colorScheme: 'dark',
                 fontFamily: SW_FONTS.body,
                 fontSize: 13,
                 color: SW_COLORS.ink,
@@ -1162,8 +1162,8 @@ function SaveScenarioModal({
           </label>
 
           <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <span style={{ fontFamily: SW_FONTS.body, fontSize: 10.5, fontWeight: 700, color: SW_COLORS.muted }}>
-              Notes <span style={{ fontWeight: 400 }}>(optional)</span>
+            <span style={{ fontFamily: SW_FONTS.mono, fontSize: 10, fontWeight: 800, color: SW_COLORS.muted, letterSpacing: '1px' }}>
+              NOTES <span style={{ fontWeight: 500, opacity: 0.6 }}>(optional)</span>
             </span>
             <textarea
               value={notes}
@@ -1172,9 +1172,10 @@ function SaveScenarioModal({
               placeholder="What did you change vs. baseline? Any caveats worth remembering."
               style={{
                 padding: '8px 10px',
-                border: `1px solid ${SW_COLORS.lineStrong}`,
+                border: `1px solid ${SW_COLORS.line}`,
                 borderRadius: SW_RADIUS.sm,
-                background: SW_COLORS.paper,
+                background: SW_COLORS.paperDeep,
+                colorScheme: 'dark',
                 fontFamily: SW_FONTS.body,
                 fontSize: 13,
                 color: SW_COLORS.ink,
@@ -1261,14 +1262,15 @@ function PerLineKpiTable({
   return (
     <Card padding={16} style={{ marginBottom: 20 }}>
       <SectionHeader
-        title="Per line"
-        sub="Live-run KPIs so far for each wired sewing line. Factory row sums extensive KPIs (output, throughput, WIP) and weights intensives (efficiency by operator-minutes, util by operator count, lead time by pieces)."
+        title="PER LINE"
+        sub="Live-run KPIs so far for each wired sewing line. FACTORY row sums extensive KPIs (output, throughput, WIP) and weights intensives (efficiency by operator-minutes, util by operator count, lead time by pieces)."
         right={
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ ...SW_TYPE.kicker, color: SW_COLORS.muted }}>Sort</span>
+            <span style={{ ...SW_TYPE.kicker, letterSpacing: '1px', color: SW_COLORS.muted }}>SORT</span>
             <HudSelect
               value={sortBy}
               onChange={(v) => setSortBy(v as typeof sortBy)}
+              variant="light"
               size="sm"
               options={[
                 { value: 'line', label: 'Line order' },
@@ -1283,68 +1285,68 @@ function PerLineKpiTable({
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: SW_FONTS.mono, fontSize: 12 }}>
           <thead>
-            <tr style={{ color: SW_COLORS.muted, fontSize: 10.5, textAlign: 'right' }}>
-              <th style={{ textAlign: 'left', padding: '6px 8px', fontWeight: 700 }}>Line</th>
-              <th style={{ padding: '6px 8px', fontWeight: 700 }}>{`Output / ${periodLabel}`}</th>
-              <th style={{ padding: '6px 8px', fontWeight: 700 }}>Throughput</th>
-              <th style={{ padding: '6px 8px', fontWeight: 700 }}>Efficiency</th>
-              <th style={{ padding: '6px 8px', fontWeight: 700 }}>Mean lead</th>
+            <tr style={{ color: SW_COLORS.muted, fontSize: 10, letterSpacing: '0.1em', textAlign: 'right' }}>
+              <th style={{ textAlign: 'left', padding: '6px 8px', fontWeight: 700 }}>LINE</th>
+              <th style={{ padding: '6px 8px', fontWeight: 700 }}>{`OUTPUT / ${periodLabel}`}</th>
+              <th style={{ padding: '6px 8px', fontWeight: 700 }}>THROUGHPUT</th>
+              <th style={{ padding: '6px 8px', fontWeight: 700 }}>EFFICIENCY</th>
+              <th style={{ padding: '6px 8px', fontWeight: 700 }}>MEAN LEAD</th>
               <th style={{ padding: '6px 8px', fontWeight: 700 }}>WIP</th>
-              <th style={{ padding: '6px 8px', fontWeight: 700 }}>Util</th>
+              <th style={{ padding: '6px 8px', fontWeight: 700 }}>UTIL</th>
             </tr>
           </thead>
           <tbody>
             {sortedRows.map((r) => {
-              const accent = LINE_COLORS[r.line.color] ?? SW_COLORS.brand;
+              const accent = DEPT_LINE_COLORS[r.line.color] ?? SW_COLORS.brand;
               const isBottleneck = r.line.id === bottleneckLineId;
               return (
                 <tr
                   key={r.line.id}
                   style={{
-                    borderTop: `1px solid ${SW_COLORS.lineSoft}`,
+                    borderTop: `1px solid ${SW_COLORS.line}`,
                     borderLeft: isBottleneck ? `3px solid ${SW_COLORS.alarm}` : '3px solid transparent',
                   }}
                 >
                   <td style={{ padding: '8px', textAlign: 'left' }}>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                       <span aria-hidden style={{ width: 6, height: 6, borderRadius: 1, background: accent }} />
-                      <span style={{ fontWeight: 700 }}>{r.line.name}</span>
+                      <span style={{ fontWeight: 800 }}>{r.line.name}</span>
                       {isBottleneck && (
                         <span
                           title={`Constraint line — lowest efficiency (${r.agg.efficiencyPct.mean.toFixed(1)}%). Slowest OP inside line: ${r.agg.bottleneckOpName} (Q=${Math.round(r.agg.bottleneckQueue)}).`}
                         >
-                          <Tag color={SW_COLORS.alarm} soft>◆ Bottleneck</Tag>
+                          <Tag color={SW_COLORS.alarm} soft>◆ BOTTLENECK</Tag>
                         </span>
                       )}
                     </span>
                   </td>
-                  <td style={{ padding: '8px', textAlign: 'right', color: SW_COLORS.brandText, fontWeight: 700 }}>
+                  <td style={{ padding: '8px', textAlign: 'right', color: SW_COLORS.brand, fontWeight: 800 }}>
                     {Math.round(r.agg.producedPieces.mean * periodMultiplier).toLocaleString()}
                   </td>
-                  <td style={{ padding: '8px', textAlign: 'right', color: SW_COLORS.okInk, fontWeight: 700 }}>
+                  <td style={{ padding: '8px', textAlign: 'right', color: SW_COLORS.ok, fontWeight: 800 }}>
                     {Math.round(r.agg.throughputPerHr.mean).toLocaleString()}
                   </td>
                   <td style={{ padding: '8px', textAlign: 'right' }}>{r.agg.efficiencyPct.mean.toFixed(1)}%</td>
                   <td style={{ padding: '8px', textAlign: 'right' }}>{r.agg.meanLeadTime.mean.toFixed(1)} min</td>
                   <td style={{ padding: '8px', textAlign: 'right' }}>{Math.round(r.agg.wipBundles.mean).toLocaleString()}</td>
-                  <td style={{ padding: '8px', textAlign: 'right', color: SW_COLORS.ink, fontWeight: 700 }}>
+                  <td style={{ padding: '8px', textAlign: 'right', color: SW_COLORS.thread, fontWeight: 800 }}>
                     {Math.round(r.agg.utilization.mean * 100)}%
                   </td>
                 </tr>
               );
             })}
-            <tr style={{ borderTop: `1px solid ${SW_COLORS.line}`, background: SW_COLORS.well }}>
-              <td style={{ padding: '8px', textAlign: 'left', fontWeight: 700 }}>Factory</td>
-              <td style={{ padding: '8px', textAlign: 'right', color: SW_COLORS.brandText, fontWeight: 700 }}>
+            <tr style={{ borderTop: `2px solid ${SW_COLORS.line}`, background: '#ffffff04' }}>
+              <td style={{ padding: '8px', textAlign: 'left', fontWeight: 900, letterSpacing: '0.08em' }}>FACTORY</td>
+              <td style={{ padding: '8px', textAlign: 'right', color: SW_COLORS.brand, fontWeight: 900 }}>
                 {Math.round(factoryAgg.producedPieces.mean * periodMultiplier).toLocaleString()}
               </td>
-              <td style={{ padding: '8px', textAlign: 'right', color: SW_COLORS.okInk, fontWeight: 700 }}>
+              <td style={{ padding: '8px', textAlign: 'right', color: SW_COLORS.ok, fontWeight: 900 }}>
                 {Math.round(factoryAgg.throughputPerHr.mean).toLocaleString()}
               </td>
               <td style={{ padding: '8px', textAlign: 'right' }}>{factoryAgg.efficiencyPct.mean.toFixed(1)}%</td>
               <td style={{ padding: '8px', textAlign: 'right' }}>{factoryAgg.meanLeadTime.mean > 0 ? `${factoryAgg.meanLeadTime.mean.toFixed(1)} min` : '—'}</td>
               <td style={{ padding: '8px', textAlign: 'right' }}>{Math.round(factoryAgg.wipBundles.mean).toLocaleString()}</td>
-              <td style={{ padding: '8px', textAlign: 'right', color: SW_COLORS.ink, fontWeight: 700 }}>
+              <td style={{ padding: '8px', textAlign: 'right', color: SW_COLORS.thread, fontWeight: 900 }}>
                 {Math.round(factoryAgg.utilization.mean * 100)}%
               </td>
             </tr>

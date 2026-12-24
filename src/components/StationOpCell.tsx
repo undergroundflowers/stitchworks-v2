@@ -36,7 +36,7 @@ export function StationOpCell({ operations, assigned, picked, suggestion, onPick
   const nearSet = new Set(near);
   const free = (id: string) => !assigned.includes(id);
   const options = [
-    ...near.filter(free).map((id) => ({ value: id, label: nameOf(id), tag: 'Close', meta: byId.get(id)?.smv.toFixed(3) })),
+    ...near.filter(free).map((id) => ({ value: id, label: nameOf(id), tag: 'CLOSE', meta: byId.get(id)?.smv.toFixed(3) })),
     { value: NO_OPERATION, label: 'No operation at this station' },
     ...operations
       .filter((o) => !nearSet.has(o.id) && free(o.id))
@@ -79,14 +79,14 @@ export function StationOpCell({ operations, assigned, picked, suggestion, onPick
             borderRadius: SW_RADIUS.sm, fontFamily: SW_FONTS.body, fontSize: 11, color: SW_COLORS.ink,
           }}
         >
-          <strong style={{ color: suggested.strong ? SW_COLORS.brandText : SW_COLORS.muted }}>
+          <strong style={{ color: suggested.strong ? SW_COLORS.brand : SW_COLORS.muted }}>
             {suggested.strong ? 'Confirm' : 'Maybe'}
           </strong>{' '}
           {suggested.opIds.map(nameOf).join(' + ')}
         </button>
       )}
       {assigned.length === 0 && !suggested && (
-        <span style={{ fontSize: 11, color: picked ? SW_COLORS.muted : SW_COLORS.warnInk }}>
+        <span style={{ fontSize: 11, color: picked ? SW_COLORS.muted : SW_COLORS.warn }}>
           {picked ? 'No operation' : 'No match'}
         </span>
       )}
@@ -96,6 +96,7 @@ export function StationOpCell({ operations, assigned, picked, suggestion, onPick
         onChange={(v) => onPick(v === NO_OPERATION ? [] : [...assigned, v])}
         placeholder={assigned.length > 0 ? 'Add…' : 'Choose…'}
         title="Pick from the bulletin"
+        variant="light"
         size="sm"
         width={104}
         minPanelWidth={340}

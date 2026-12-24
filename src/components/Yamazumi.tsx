@@ -129,7 +129,7 @@ export function Yamazumi({
                 right: 8,
                 bottom: `calc(${pct(v)} - 6px)`,
                 fontFamily: SW_FONTS.mono,
-                fontSize: 10.5,
+                fontSize: 9,
                 fontWeight: 700,
                 color: SW_COLORS.muted,
                 fontVariantNumeric: 'tabular-nums',
@@ -145,13 +145,13 @@ export function Yamazumi({
               top: '50%',
               transform: 'translate(-50%, -50%) rotate(-90deg)',
               fontFamily: SW_FONTS.mono,
-              fontSize: 10.5,
+              fontSize: 10,
               fontWeight: 700,
               color: SW_COLORS.muted,
               whiteSpace: 'nowrap',
             }}
           >
-            min / piece
+            MIN / PIECE
           </div>
         </div>
 
@@ -178,7 +178,7 @@ export function Yamazumi({
               value={pitchMin}
               yMax={yMax}
               color={SW_COLORS.brand}
-              label="Pitch"
+              label="PITCH"
               title="Σ work content ÷ Σ channels — the height every bar would have if the work were perfectly spread. Not takt: this is what the line contains, not what demand asks for."
             />
             {taktOnChart && (
@@ -186,7 +186,7 @@ export function Yamazumi({
                 value={taktMin!}
                 yMax={yMax}
                 color={taktMin! >= bottleneckMin ? SW_COLORS.ok : SW_COLORS.alarm}
-                label="Takt"
+                label="TAKT"
                 align="left"
                 title="Shift minutes ÷ target pieces — the pace demand requires. Any bar above this line cannot keep up."
               />
@@ -204,13 +204,13 @@ export function Yamazumi({
                   border: `1px solid ${SW_COLORS.ok}`,
                   background: alpha(SW_COLORS.paper, 0.75),
                   fontFamily: SW_FONTS.mono,
-                  fontSize: 10.5,
-                  fontWeight: 700,
-                  color: SW_COLORS.okInk,
+                  fontSize: 10,
+                  fontWeight: 800,
+                  color: SW_COLORS.ok,
                   cursor: 'help',
                 }}
               >
-                Takt {taktMin!.toFixed(3)} ↑ off chart — every station beats it
+                TAKT {taktMin!.toFixed(3)} ↑ off chart — every station beats it
               </div>
             )}
 
@@ -236,9 +236,9 @@ export function Yamazumi({
                 style={{
                   textAlign: 'center',
                   fontFamily: SW_FONTS.mono,
-                  fontSize: 10.5,
+                  fontSize: 8,
                   fontWeight: 700,
-                  color: st.cycleMin >= bottleneckMin - 1e-9 ? SW_COLORS.alarmInk : SW_COLORS.muted,
+                  color: st.cycleMin >= bottleneckMin - 1e-9 ? SW_COLORS.alarm : SW_COLORS.muted,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -323,8 +323,8 @@ function ReferenceLine({
           [align]: 6,
           bottom: `calc(${bottom} + 4px)`,
           fontFamily: SW_FONTS.mono,
-          fontSize: 10.5,
-          fontWeight: 700,
+          fontSize: 10,
+          fontWeight: 800,
           color,
           zIndex: 3,
           background: alpha(SW_COLORS.paper, 0.75),
@@ -396,9 +396,9 @@ function Bar({
           right: 0,
           textAlign: 'center',
           fontFamily: SW_FONTS.mono,
-          fontSize: 10.5,
+          fontSize: 9,
           fontWeight: 700,
-          color: isBottleneck || overTakt ? SW_COLORS.alarmInk : SW_COLORS.ink,
+          color: isBottleneck || overTakt ? SW_COLORS.alarm : SW_COLORS.ink,
           pointerEvents: 'none',
           fontVariantNumeric: 'tabular-nums',
         }}
@@ -428,15 +428,15 @@ function Bar({
           height: `${Math.min(100, (st.cycleMin / yMax) * 100)}%`,
           width: '100%',
           background: barColor,
-          borderRadius: `${SW_RADIUS.sm} ${SW_RADIUS.sm} 0 0`,
+          borderRadius: `${SW_RADIUS.sm}px ${SW_RADIUS.sm}px 0 0`,
           borderTop: `1px solid ${alpha(SW_COLORS.ink, 0.45)}`,
           display: 'flex',
           alignItems: 'flex-end',
           justifyContent: 'center',
-          color: SW_COLORS.onAccent,
+          color: SW_COLORS.paper,
           fontFamily: SW_FONTS.mono,
-          fontSize: 10.5,
-          fontWeight: 700,
+          fontSize: 8,
+          fontWeight: 800,
           overflow: 'hidden',
           userSelect: 'none',
           cursor: 'help',
@@ -464,12 +464,12 @@ function ServersStepper({
     lineHeight: '14px',
     padding: 0,
     border: `1px solid ${SW_COLORS.line}`,
-    borderRadius: SW_RADIUS.xs,
+    borderRadius: 3,
     background: 'transparent',
     color: enabled ? SW_COLORS.ink : SW_COLORS.faint,
     fontFamily: SW_FONTS.mono,
     fontSize: 11,
-    fontWeight: 700,
+    fontWeight: 800,
     cursor: enabled ? 'pointer' : 'default',
   });
   const canDown = st.servers > 1;
@@ -498,9 +498,9 @@ function ServersStepper({
         title={`${st.servers} parallel channel${st.servers === 1 ? '' : 's'} — Kendall's c. This is what the engine runs.`}
         style={{
           fontFamily: SW_FONTS.mono,
-          fontSize: 10.5,
-          fontWeight: 700,
-          color: st.staffed !== st.servers ? SW_COLORS.warnInk : SW_COLORS.muted,
+          fontSize: 10,
+          fontWeight: 800,
+          color: st.staffed !== st.servers ? SW_COLORS.warn : SW_COLORS.muted,
           minWidth: 10,
           textAlign: 'center',
           cursor: 'help',
@@ -543,13 +543,13 @@ function Legend({ hasTakt }: { hasTakt: boolean }) {
       ))}
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
         <span style={{ width: 10, height: 10, background: SW_COLORS.alarm, borderRadius: 2 }} />
-        {hasTakt ? 'Pacer / over takt' : 'Pacer'}
+        {hasTakt ? 'PACER / OVER TAKT' : 'PACER'}
       </span>
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }} title="Where the bar would sit on bulletin SMV alone. A bar above its tick is inflated by a shared operator or a slow skill rating; below it, by a fast one.">
         <span style={{ width: 12, borderTop: `1px dashed ${SW_COLORS.ink}` }} />
         SMV ÷ C
       </span>
-      <span style={{ marginLeft: 'auto', color: SW_COLORS.muted, textTransform: 'none' }}>
+      <span style={{ marginLeft: 'auto', color: SW_COLORS.faint, textTransform: 'none', letterSpacing: 0 }}>
         Bars are minutes per piece, after skill, operator sharing and channels.
       </span>
     </div>
@@ -559,9 +559,9 @@ function Legend({ hasTakt }: { hasTakt: boolean }) {
 const LEGEND: { cat: MachineCategory; label: string }[] = [
   { cat: 'sewing', label: 'SEW' },
   { cat: 'manual', label: 'MNL' },
-  { cat: 'pressing', label: 'Press' },
-  { cat: 'inspection', label: 'Inspect' },
-  { cat: 'fusing', label: 'Fuse' },
+  { cat: 'pressing', label: 'PRESS' },
+  { cat: 'inspection', label: 'INSP' },
+  { cat: 'fusing', label: 'FUSE' },
 ];
 
 function colorForCategory(cat: MachineCategory | undefined): string {
@@ -574,6 +574,6 @@ function colorForCategory(cat: MachineCategory | undefined): string {
     case 'cutting':    return SW_COLORS.fabric;
     case 'spreading':  return SW_COLORS.fabric;
     case 'embroidery': return SW_COLORS.trim;
-    default:           return SW_COLORS.faint;
+    default:           return SW_COLORS.steel;
   }
 }

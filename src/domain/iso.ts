@@ -20,8 +20,7 @@ import type { MachineCode } from './machines';
 import type { StationType } from './stationTypes';
 import { glyphMark, type GlyphFamily } from './machine-glyphs';
 import type { StationArt } from './station-art';
-import { PML_CATEGORY_TINT, SW_COLORS } from '../design/tokens';
-import { darken, lighten } from '../design/color-utils';
+import { PML_CATEGORY_TINT } from '../design/tokens';
 
 // ============================================================================
 // ISO PROJECTION
@@ -170,36 +169,39 @@ export function isoProjR(
 // ============================================================================
 
 /**
- * Palette for the isometric sprites. Kept apart from SW_COLORS because these
+ * Palette for the isometric sprites. Kept separate from SW_COLORS because these
  * are pigments for drawing objects (a machine body, a table top, a thread cone)
- * rather than UI roles.
+ * rather than UI roles, and they must not retheme when the vibe changes — a
+ * sewing machine is the same colour in every theme.
  *
- * The machinery is desaturated on purpose: saturation on the floor always means
- * *state*, so a choked station is the loudest thing on the stage. The `cream*`
- * names are the machine-body ramp, lightest to deepest.
+ * "Control Room" reads the floor as desaturated slate so that saturation always
+ * means *state*: a choked station is the brightest thing on the stage precisely
+ * because the machinery around it is not competing. The `cream*` names are kept
+ * (the sprite modules reference them at ~200 call sites) but now carry slate
+ * values — the machine-body ramp, light to dark.
  */
 export const SW_PAL = {
-  cream: 'var(--iso-cream)',
-  creamHi: 'var(--iso-cream-hi)',
-  creamLo: 'var(--iso-cream-lo)',
-  ink: 'var(--iso-ink)',
-  steel: 'var(--iso-steel)',
-  edge: 'var(--iso-edge)',
+  cream: '#2A3444',
+  creamHi: '#3A4658',
+  creamLo: '#1E2634',
+  ink: '#080B11',
+  steel: '#4A5768',
+  edge: '#131924',
   // Accent details — thread cones, spool caps, control panels. These are the one
   // place colour is allowed on a sprite, so they come from the app palette:
   // alarm, bobbin, warn and ok respectively.
-  red: SW_COLORS.alarm,
-  redLo: darken(SW_COLORS.alarm, 0.2),
-  blue: SW_COLORS.bobbin,
-  blueLo: darken(SW_COLORS.bobbin, 0.2),
-  yellow: SW_COLORS.warn,
-  yellowLo: darken(SW_COLORS.warn, 0.2),
-  green: SW_COLORS.ok,
+  red: '#FF4D55',
+  redLo: '#D63B44',
+  blue: '#5AA2F0',
+  blueLo: '#3A7DC9',
+  yellow: '#FFB223',
+  yellowLo: '#C9861A',
+  green: '#2BD07E',
   // Work surfaces — table tops, cutting beds.
-  paper: 'var(--iso-paper)',
-  paperShade: 'var(--iso-paper-shade)',
-  metal: 'var(--iso-metal)',
-  metalLo: 'var(--iso-metal-lo)',
+  paper: '#232D3D',
+  paperShade: '#1A222E',
+  metal: '#8794A6',
+  metalLo: '#5C6875',
   wood: '#8A6A4A',
   woodLo: '#5E452C',
 } as const;
@@ -302,9 +304,14 @@ export function CuboidFaces({ w, d, h, top, left, right, stroke, r = 0 }: Cuboid
 }
 
 // Convenience: lighten/darken
-/** Tint toward black (amt < 0) or white (amt > 0), amt in -1..1. */
 export function shade(color: string, amt: number): string {
-  return amt < 0 ? darken(color, -amt) : lighten(color, amt);
+  // tiny shader — return a hex tinted toward black or white by amt (-1..1)
+  const c = color.replace('#', '');
+  const r = parseInt(c.slice(0, 2), 16),
+    g = parseInt(c.slice(2, 4), 16),
+    b = parseInt(c.slice(4, 6), 16);
+  const t = (v: number) => Math.max(0, Math.min(255, Math.round(v + (amt > 0 ? (255 - v) * amt : v * amt))));
+  return '#' + [t(r), t(g), t(b)].map((v) => v.toString(16).padStart(2, '0')).join('');
 }
 
 // ============================================================================
@@ -364,7 +371,7 @@ function topFaceMark(
           {
             x: c.sx,
             y: c.sy + s * 0.5,
-            fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
+            fontFamily: '"IBM Plex Mono", "JetBrains Mono", monospace',
             fontSize: 8,
             fontWeight: 800,
             fill: SW_PAL.metal,
@@ -495,7 +502,7 @@ function zoneFloor(label: string): IsoDrawFn {
         {
           x: cx,
           y: cy + 4,
-          fontFamily: 'ui-monospace, "SF Mono", Menlo, monospace',
+          fontFamily: '"IBM Plex Mono", "JetBrains Mono", monospace',
           fontSize: 10,
           fontWeight: 800,
           fill: SW_PAL.metal,

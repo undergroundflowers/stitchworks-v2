@@ -146,7 +146,7 @@ export function QueueingReference() {
       <div style={tableWrap}>
         <ModelHeader />
         {MODELS.map((m, i) => (
-          <ModelRowView key={m.kendall} row={m} first={i === 0} />
+          <ModelRowView key={m.kendall} row={m} alt={i % 2 === 1} />
         ))}
       </div>
 
@@ -173,8 +173,7 @@ function QuantityTable({ ids }: { ids: QuantityId[] }) {
               gap: 10,
               padding: '8px 12px',
               alignItems: 'baseline',
-              background: SW_COLORS.paper,
-              borderTop: i === 0 ? undefined : `1px solid ${SW_COLORS.lineSoft}`,
+              background: i % 2 === 1 ? SW_COLORS.paperDeep : SW_COLORS.paper,
             }}
           >
             <Sym quantity={id} size={14} color={SW_COLORS.brandText} />
@@ -218,8 +217,8 @@ function ModelHeader() {
         background: SW_COLORS.paperDeep,
         borderBottom: `1px solid ${SW_COLORS.line}`,
         fontFamily: SW_FONTS.mono,
-        fontSize: 10.5,
-        letterSpacing: '0.06em',
+        fontSize: 10,
+        letterSpacing: '0.5px',
         textTransform: 'uppercase',
         color: SW_COLORS.muted,
         fontWeight: 700,
@@ -233,7 +232,7 @@ function ModelHeader() {
   );
 }
 
-function ModelRowView({ row, first }: { row: ModelRow; first: boolean }) {
+function ModelRowView({ row, alt }: { row: ModelRow; alt: boolean }) {
   const exact = row.support === 'exact';
   return (
     <div
@@ -243,8 +242,7 @@ function ModelRowView({ row, first }: { row: ModelRow; first: boolean }) {
         gap: 10,
         padding: '8px 12px',
         alignItems: 'baseline',
-        background: SW_COLORS.paper,
-        borderTop: first ? undefined : `1px solid ${SW_COLORS.lineSoft}`,
+        background: alt ? SW_COLORS.paperDeep : SW_COLORS.paper,
       }}
     >
       <span style={{ fontFamily: SW_FONTS.mono, fontSize: 11, color: SW_COLORS.muted }}>
@@ -264,14 +262,15 @@ function ModelRowView({ row, first }: { row: ModelRow; first: boolean }) {
       <span style={{ fontSize: 12, color: SW_COLORS.muted, lineHeight: 1.45 }}>
         <span
           style={{
-            fontFamily: SW_FONTS.body,
-            fontSize: 10.5,
-            fontWeight: 700,
-            color: exact ? SW_COLORS.okInk : SW_COLORS.warnInk,
+            fontFamily: SW_FONTS.mono,
+            fontSize: 9,
+            fontWeight: 800,
+            letterSpacing: '0.08em',
+            color: exact ? SW_COLORS.ok : SW_COLORS.warn,
             marginRight: 6,
           }}
         >
-          {exact ? 'Exact' : 'Approx'}
+          {exact ? 'EXACT' : 'APPROX'}
         </span>
         {row.how}
       </span>
@@ -283,9 +282,9 @@ function SubTitle({ children, style }: { children: React.ReactNode; style?: Reac
   return (
     <div
       style={{
-        fontFamily: SW_FONTS.body,
-        fontSize: 10.5,
-        letterSpacing: '0.06em',
+        fontFamily: SW_FONTS.mono,
+        fontSize: 10,
+        letterSpacing: '0.6px',
         textTransform: 'uppercase',
         color: SW_COLORS.muted,
         fontWeight: 700,

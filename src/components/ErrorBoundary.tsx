@@ -69,7 +69,7 @@ export class ErrorBoundary extends Component<Props, State> {
             background: SW_COLORS.brandLite,
             color: SW_COLORS.brandDeep,
             fontSize: 24,
-            fontWeight: 700,
+            fontWeight: 800,
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
