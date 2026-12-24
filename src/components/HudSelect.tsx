@@ -1,8 +1,8 @@
 /**
- * HudSelect — the app's dropdown.
+ * HudSelect — dropdown styled for the dark simulation HUD.
  *
- * Replaces the OS-native <select>, whose option list cannot be styled or carry
- * tags, metadata and previews, with an accordion-style disclosure: a header
+ * Replaces the OS-native <select> (which renders a bright white panel that
+ * clashes with the dark theme) with an accordion-style disclosure: a header
  * button that expands a panel of options below it. The panel uses a height
  * transition so it eases open like an accordion fold, and each row is
  * keyboard- and click-navigable.
@@ -22,6 +22,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 import { createPortal } from 'react-dom';
 import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_SHADOWS, SW_Z } from '../design/tokens';
 import { Caret } from './Chevron';
+import { alpha } from '../design/color-utils';
 
 export interface HudSelectOption<T extends string> {
   value: T;
@@ -68,6 +69,11 @@ export interface HudSelectProps<T extends string> {
   mono?: boolean;
   /** Optional title shown on hover of the trigger. */
   title?: string;
+  /**
+   * Surface palette — 'dark' for the HUD (dark glass over the iso scene),
+   * 'light' for paper-card contexts like Settings, Builder, Resources.
+   */
+  variant?: 'dark' | 'light';
   /** Compact density for inline cells (tables, toolbars). */
   size?: 'sm' | 'md';
   /**
@@ -109,6 +115,7 @@ export function HudSelect<T extends string>({
   disabled = false,
   mono = false,
   title,
+  variant = 'dark',
   size = 'md',
   triggerRender,
   triggerStyle,
@@ -254,33 +261,70 @@ export function HudSelect<T extends string>({
     }
   };
 
-  const palette = {
-    trigBg: SW_COLORS.paper,
-    trigBorder: SW_COLORS.lineStrong,
-    trigText: SW_COLORS.ink,
-    trigPlaceholder: SW_COLORS.muted,
-    chevron: SW_COLORS.muted,
-    panelBg: SW_COLORS.paper,
-    panelBorder: SW_COLORS.line,
-    panelShadow: SW_SHADOWS.overlay,
-    rowText: SW_COLORS.inkSoft,
-    rowTextSelected: SW_COLORS.brandText,
-    rowBgActive: SW_COLORS.steelLite,
-    rowBgSelected: SW_COLORS.brandLite,
-    tagBg: SW_COLORS.well,
-    tagBgSelected: SW_COLORS.paper,
-    tagBorder: SW_COLORS.lineStrong,
-    tagText: SW_COLORS.muted,
-    tagTextSelected: SW_COLORS.brandText,
-    metaText: SW_COLORS.muted,
-    emptyText: SW_COLORS.muted,
-  };
+  // Variant palettes — same accordion structure, two surfaces. The dark
+  // palette floats translucently on a near-black ground (the sim HUD, the
+  // iso scene); the light palette sits on a solid panel card.
+  //
+  // The dark palette's overlays are alphas of `ink`, not `paper`: on this
+  // ground a paper-alpha is dark-on-dark and disappears. It read `paper`
+  // until the Control Room flip swapped which token was the near-white.
+  const palette = variant === 'dark'
+    ? {
+        trigBg: alpha(SW_COLORS.ink, 0.06),
+        trigBgOpen: alpha(SW_COLORS.ink, 0.09),
+        trigBgHover: alpha(SW_COLORS.ink, 0.08),
+        trigBorder: alpha(SW_COLORS.ink, 0.15),
+        trigBorderOpen: `${SW_COLORS.brand}99`,
+        trigText: SW_COLORS.ink,
+        trigPlaceholder: alpha(SW_COLORS.ink, 0.44),
+        chevron: alpha(SW_COLORS.ink, 0.56),
+        panelBg: alpha(SW_COLORS.steel, 0.95),
+        panelBlur: true,
+        panelBorder: `${SW_COLORS.brand}55`,
+        panelShadow: SW_SHADOWS.hud,
+        rowText: alpha(SW_COLORS.ink, 0.82),
+        rowTextSelected: SW_COLORS.ink,
+        rowBgActive: alpha(SW_COLORS.ink, 0.06),
+        rowBgSelected: `${SW_COLORS.brand}26`,
+        tagBg: alpha(SW_COLORS.ink, 0.08),
+        tagBgSelected: `${SW_COLORS.brand}40`,
+        tagBorder: `${SW_COLORS.brand}55`,
+        tagText: SW_COLORS.brand,
+        tagTextSelected: SW_COLORS.ink,
+        metaText: alpha(SW_COLORS.ink, 0.44),
+        emptyText: alpha(SW_COLORS.ink, 0.38),
+      }
+    : {
+        trigBg: SW_COLORS.paper,
+        trigBgOpen: SW_COLORS.paper,
+        trigBgHover: `${SW_COLORS.ink}0F`,
+        trigBorder: SW_COLORS.line,
+        trigBorderOpen: `${SW_COLORS.brand}99`,
+        trigText: SW_COLORS.ink,
+        trigPlaceholder: SW_COLORS.muted,
+        chevron: SW_COLORS.muted,
+        panelBg: SW_COLORS.steel,
+        panelBlur: true,
+        panelBorder: `${SW_COLORS.brand}66`,
+        panelShadow: SW_SHADOWS.hud,
+        rowText: SW_COLORS.ink,
+        rowTextSelected: SW_COLORS.brand,
+        rowBgActive: `${SW_COLORS.ink}0F`,
+        rowBgSelected: `${SW_COLORS.brand}1A`,
+        tagBg: `${SW_COLORS.ink}0F`,
+        tagBgSelected: `${SW_COLORS.brand}26`,
+        tagBorder: `${SW_COLORS.brand}55`,
+        tagText: SW_COLORS.brand,
+        tagTextSelected: SW_COLORS.brand,
+        metaText: SW_COLORS.muted,
+        emptyText: SW_COLORS.muted,
+      };
 
   // Density tuning — `sm` shrinks padding/font so the trigger fits inline
   // in a table cell or a tight toolbar row.
   const dims = size === 'sm'
-    ? { trigPad: '4px 8px', trigFs: 11.5, rowPad: '6px 9px', rowFs: 11.5, tagFs: 10 }
-    : { trigPad: '6px 10px', trigFs: 12.5, rowPad: '7px 12px', rowFs: 12, tagFs: 10 };
+    ? { trigPad: '4px 8px', trigFs: 11, rowPad: '6px 8px', rowFs: 11, tagFs: 9 }
+    : { trigPad: '6px 10px', trigFs: 12, rowPad: '7px 10px', rowFs: 12, tagFs: 9 };
 
   // We size the root explicitly (default = minWidth) and cap it at 100% of
   // its parent. Without this, `display: inline-block` lets the root grow to
@@ -325,18 +369,21 @@ export function HudSelect<T extends string>({
           justifyContent: 'space-between',
           gap: 10,
           padding: dims.trigPad,
-          border: `1px solid ${open ? SW_COLORS.brand : palette.trigBorder}`,
-          background: palette.trigBg,
+          border: `1px solid ${open ? palette.trigBorderOpen : palette.trigBorder}`,
+          background: open ? palette.trigBgOpen : palette.trigBg,
           color: palette.trigText,
           borderRadius: SW_RADIUS.sm,
           fontFamily: mono ? SW_FONTS.mono : SW_FONTS.body,
-          fontWeight: 600,
+          fontWeight: 700,
           fontSize: dims.trigFs,
           cursor: disabled ? 'not-allowed' : 'pointer',
           opacity: disabled ? 0.5 : 1,
-          fontVariantNumeric: mono ? 'tabular-nums' : 'normal',
+          letterSpacing: mono ? '0.04em' : 'normal',
           transition: 'background 120ms ease, border-color 120ms ease',
           textAlign: 'left',
+          boxShadow: variant === 'light' && open
+            ? `0 0 0 3px ${SW_COLORS.brand}22`
+            : 'none',
           ...triggerStyle,
         }}
       >
@@ -368,9 +415,11 @@ export function HudSelect<T extends string>({
                 background: palette.tagBg,
                 color: palette.tagText,
                 border: `1px solid ${palette.tagBorder}`,
-                borderRadius: SW_RADIUS.xs,
+                borderRadius: 3,
+                fontFamily: SW_FONTS.mono,
                 fontSize: dims.tagFs,
-                fontWeight: 700,
+                fontWeight: 800,
+                letterSpacing: '0.08em',
               }}
             >
               {current.tag}
@@ -404,6 +453,8 @@ export function HudSelect<T extends string>({
           maxHeight: open ? panelHeight : 0,
           overflowY: open ? 'auto' : 'hidden',
           background: palette.panelBg,
+          backdropFilter: palette.panelBlur ? 'blur(8px)' : undefined,
+          WebkitBackdropFilter: palette.panelBlur ? 'blur(8px)' : undefined,
           border: open ? `1px solid ${palette.panelBorder}` : '1px solid transparent',
           borderRadius: SW_RADIUS.sm,
           boxShadow: open ? palette.panelShadow : 'none',
@@ -414,7 +465,7 @@ export function HudSelect<T extends string>({
           visibility: open ? 'visible' : 'hidden',
         }}
       >
-        <div ref={innerRef} style={{ padding: 5 }}>
+        <div ref={innerRef} style={{ padding: 4 }}>
           {options.map((opt, i) => {
             const selected = opt.value === value;
             const active = i === highlight;
@@ -432,7 +483,7 @@ export function HudSelect<T extends string>({
                   justifyContent: 'space-between',
                   gap: 10,
                   padding: dims.rowPad,
-                  borderRadius: SW_RADIUS.sm,
+                  borderRadius: SW_RADIUS.sm - 2,
                   cursor: opt.disabled ? 'not-allowed' : 'pointer',
                   opacity: opt.disabled ? 0.4 : 1,
                   background: selected
@@ -440,11 +491,14 @@ export function HudSelect<T extends string>({
                     : active
                     ? palette.rowBgActive
                     : 'transparent',
+                  borderLeft: selected
+                    ? `2px solid ${SW_COLORS.brand}`
+                    : '2px solid transparent',
                   color: selected ? palette.rowTextSelected : palette.rowText,
                   fontFamily: mono ? SW_FONTS.mono : SW_FONTS.body,
                   fontSize: dims.rowFs,
-                  fontWeight: 600,
-                  fontVariantNumeric: mono ? 'tabular-nums' : 'normal',
+                  fontWeight: selected ? 800 : 600,
+                  letterSpacing: mono ? '0.04em' : 'normal',
                   transition: 'background 90ms ease, color 90ms ease',
                 }}
               >
@@ -470,9 +524,11 @@ export function HudSelect<T extends string>({
                         background: selected ? palette.tagBgSelected : palette.tagBg,
                         color: selected ? palette.tagTextSelected : palette.tagText,
                         border: `1px solid ${selected ? SW_COLORS.brand : palette.tagBorder}`,
-                        borderRadius: SW_RADIUS.xs,
+                        borderRadius: 3,
+                        fontFamily: SW_FONTS.mono,
                         fontSize: dims.tagFs,
-                        fontWeight: 700,
+                        fontWeight: 800,
+                        letterSpacing: '0.08em',
                       }}
                     >
                       {opt.tag}
@@ -486,10 +542,11 @@ export function HudSelect<T extends string>({
                   <span
                     style={{
                       flex: '0 0 auto',
-                      fontFamily: SW_FONTS.body,
-                      fontSize: 11,
-                      fontWeight: 500,
-                      color: selected ? SW_COLORS.brandText : palette.metaText,
+                      fontFamily: SW_FONTS.mono,
+                      fontSize: 10,
+                      fontWeight: 700,
+                      color: selected ? SW_COLORS.brand : palette.metaText,
+                      letterSpacing: '0.04em',
                     }}
                   >
                     {opt.meta}
@@ -500,9 +557,9 @@ export function HudSelect<T extends string>({
                     aria-hidden
                     style={{
                       flex: '0 0 auto',
-                      color: SW_COLORS.brandText,
+                      color: SW_COLORS.brand,
                       fontSize: 11,
-                      fontWeight: 700,
+                      fontWeight: 900,
                     }}
                   >
                     ✓
@@ -517,7 +574,8 @@ export function HudSelect<T extends string>({
                 padding: '10px 12px',
                 color: palette.emptyText,
                 fontFamily: SW_FONTS.mono,
-                fontSize: 12,
+                fontSize: 11,
+                fontStyle: 'italic',
               }}
             >
               No options.

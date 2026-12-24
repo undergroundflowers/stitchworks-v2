@@ -1,5 +1,4 @@
 import { SW_COLORS, SW_FONTS, SW_RADIUS } from '../design/tokens';
-import { alpha } from '../design/color-utils';
 import { Card, Button, SectionHeader, ToggleGroup, Stat, EmptyState, useConfirm } from '../components';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -97,7 +96,7 @@ export function ScenariosPanel({ embedded = false }: { embedded?: boolean } = {}
         {embedded ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 14, paddingBottom: 12, borderBottom: `1px solid ${SW_COLORS.line}` }}>
             <div style={{ flex: 1, minWidth: 220 }}>
-              <div style={{ fontFamily: SW_FONTS.display, fontSize: 14, fontWeight: 700, color: SW_COLORS.ink }}>
+              <div style={{ fontFamily: SW_FONTS.display, fontSize: 14, fontWeight: 900, color: SW_COLORS.ink }}>
                 {scenarios.length === 0 ? 'No saved scenarios yet' : `${scenarios.length} saved scenario${scenarios.length === 1 ? '' : 's'}`}
               </div>
               <div style={{ fontSize: 12, color: SW_COLORS.muted, marginTop: 2 }}>
@@ -180,7 +179,7 @@ export function ScenariosPanel({ embedded = false }: { embedded?: boolean } = {}
                             autoFocus
                             style={{
                               width: '100%', padding: '4px 8px',
-                              fontFamily: SW_FONTS.display, fontSize: 16, fontWeight: 700,
+                              fontFamily: SW_FONTS.display, fontSize: 16, fontWeight: 900,
                               border: `1px solid ${SW_COLORS.brand}`, borderRadius: SW_RADIUS.sm,
                               background: SW_COLORS.brandLite, color: SW_COLORS.ink,
                             }}
@@ -188,7 +187,7 @@ export function ScenariosPanel({ embedded = false }: { embedded?: boolean } = {}
                         ) : (
                           <div
                             onClick={() => startRename(s)}
-                            style={{ fontFamily: SW_FONTS.display, fontSize: 16, fontWeight: 700, color: SW_COLORS.ink, cursor: 'text', lineHeight: 1.2 }}
+                            style={{ fontFamily: SW_FONTS.display, fontSize: 16, fontWeight: 900, color: SW_COLORS.ink, cursor: 'text', lineHeight: 1.2 }}
                             title="Click to rename"
                           >
                             {s.name}
@@ -207,13 +206,13 @@ export function ScenariosPanel({ embedded = false }: { embedded?: boolean } = {}
                     </div>
 
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6, marginBottom: 12 }}>
-                      <Stat label="Output"  value={s.kpis.producedPieces.toLocaleString()} unit="pcs" color={SW_COLORS.brand}/>
-                      <Stat label="Throughput/hr" value={Math.round(s.kpis.throughputPerHr).toLocaleString()} unit="pcs" color={SW_COLORS.ok}/>
+                      <Stat label="OUTPUT"  value={s.kpis.producedPieces.toLocaleString()} unit="pcs" color={SW_COLORS.brand}/>
+                      <Stat label="THRU/HR" value={Math.round(s.kpis.throughputPerHr).toLocaleString()} unit="pcs" color={SW_COLORS.ok}/>
                       <Stat label="EFF"     value={s.kpis.efficiencyPct.toFixed(1)} unit="%" color={s.kpis.efficiencyPct >= 75 ? SW_COLORS.fabric : SW_COLORS.thread}/>
                     </div>
 
                     <div style={{ fontSize: 11, color: SW_COLORS.muted, marginBottom: 12 }}>
-                      Bottleneck · <strong style={{ color: SW_COLORS.alarmInk }}>{s.kpis.bottleneckOpName}</strong> (Q={s.kpis.bottleneckQueue}) · Util {(s.kpis.utilization * 100).toFixed(0)}%
+                      Bottleneck · <strong style={{ color: SW_COLORS.alarm }}>{s.kpis.bottleneckOpName}</strong> (Q={s.kpis.bottleneckQueue}) · Util {(s.kpis.utilization * 100).toFixed(0)}%
                     </div>
 
                     <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -274,19 +273,19 @@ interface KpiRow {
 }
 
 const KPI_ROWS: KpiRow[] = [
-  { key: 'producedPieces',  stdKey: 'producedPieces',  label: 'Output',       unit: 'pcs',     higherIsBetter: true,  format: (v) => Math.round(v).toLocaleString(), read: (k) => k.producedPieces,  color: SW_COLORS.brandText },
-  { key: 'throughputPerHr', stdKey: 'throughputPerHr', label: 'Throughput',   unit: 'pcs/hr',  higherIsBetter: true,  format: (v) => Math.round(v).toLocaleString(), read: (k) => k.throughputPerHr, color: SW_COLORS.okInk },
-  { key: 'efficiencyPct',   stdKey: 'efficiencyPct',   label: 'Efficiency',   unit: '%',       higherIsBetter: true,  format: (v) => v.toFixed(1),                    read: (k) => k.efficiencyPct,   color: SW_COLORS.fabric },
-  { key: 'utilization',     stdKey: 'utilization',     label: 'Utilisation',  unit: '%',       higherIsBetter: true,  format: (v) => (v * 100).toFixed(0),            read: (k) => k.utilization, fraction: true, color: SW_COLORS.thread },
-  { key: 'lead',            stdKey: 'meanLeadTime',    label: 'Mean lead',    unit: 'min',     higherIsBetter: false, format: (v) => v.toFixed(1),                    read: (k) => k.meanLeadTime,    color: SW_COLORS.bobbin },
-  { key: 'wip',             stdKey: 'wipBundles',      label: 'WIP',          unit: 'bundles', higherIsBetter: false, format: (v) => Math.round(v).toLocaleString(),  read: (k) => k.wipBundles,      color: SW_COLORS.warnInk },
+  { key: 'producedPieces',  stdKey: 'producedPieces',  label: 'OUTPUT',       unit: 'pcs',     higherIsBetter: true,  format: (v) => Math.round(v).toLocaleString(), read: (k) => k.producedPieces,  color: SW_COLORS.brand },
+  { key: 'throughputPerHr', stdKey: 'throughputPerHr', label: 'THROUGHPUT',   unit: 'pcs/hr',  higherIsBetter: true,  format: (v) => Math.round(v).toLocaleString(), read: (k) => k.throughputPerHr, color: SW_COLORS.ok },
+  { key: 'efficiencyPct',   stdKey: 'efficiencyPct',   label: 'EFFICIENCY',   unit: '%',       higherIsBetter: true,  format: (v) => v.toFixed(1),                    read: (k) => k.efficiencyPct,   color: SW_COLORS.fabric },
+  { key: 'utilization',     stdKey: 'utilization',     label: 'UTILISATION',  unit: '%',       higherIsBetter: true,  format: (v) => (v * 100).toFixed(0),            read: (k) => k.utilization, fraction: true, color: SW_COLORS.thread },
+  { key: 'lead',            stdKey: 'meanLeadTime',    label: 'MEAN LEAD',    unit: 'min',     higherIsBetter: false, format: (v) => v.toFixed(1),                    read: (k) => k.meanLeadTime,    color: SW_COLORS.bobbin },
+  { key: 'wip',             stdKey: 'wipBundles',      label: 'WIP',          unit: 'bundles', higherIsBetter: false, format: (v) => Math.round(v).toLocaleString(),  read: (k) => k.wipBundles,      color: SW_COLORS.warn },
 ];
 
 function CompareView({ scenarios, garments, onClearSelection, onPickMore }: CompareViewProps) {
   if (scenarios.length < 2) {
     return (
       <Card padding={28} style={{ textAlign: 'center', marginTop: 16 }}>
-        <div style={{ fontFamily: SW_FONTS.display, fontSize: 18, fontWeight: 700, marginBottom: 6 }}>
+        <div style={{ fontFamily: SW_FONTS.display, fontSize: 18, fontWeight: 900, marginBottom: 6 }}>
           Pick at least 2 scenarios to compare
         </div>
         <div style={{ fontSize: 13, color: SW_COLORS.muted, maxWidth: 480, margin: '0 auto 14px' }}>
@@ -301,7 +300,7 @@ function CompareView({ scenarios, garments, onClearSelection, onPickMore }: Comp
     <Card padding={20} style={{ marginTop: 16 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18, flexWrap: 'wrap' }}>
         <div style={{ flex: 1 }}>
-          <div style={{ fontFamily: SW_FONTS.display, fontSize: 16, fontWeight: 700 }}>Side-by-side comparison</div>
+          <div style={{ fontFamily: SW_FONTS.display, fontSize: 16, fontWeight: 900 }}>Side-by-side comparison</div>
           <div style={{ fontSize: 12, color: SW_COLORS.muted }}>
             Best value on each row is highlighted. Higher-is-better rows: Output · Throughput · Efficiency · Utilisation. Lower-is-better: Lead time · WIP. <strong>±</strong> values are 1σ across the run replications.
           </div>
@@ -316,8 +315,8 @@ function CompareView({ scenarios, garments, onClearSelection, onPickMore }: Comp
           const garment = garments.byId[s.config.garmentTemplateId];
           return (
             <div key={s.id} style={{ background: SW_COLORS.paperDeep, padding: '10px 12px', borderRadius: SW_RADIUS.sm }}>
-              <div style={{ fontFamily: SW_FONTS.display, fontSize: 14, fontWeight: 700, color: SW_COLORS.ink }}>{s.name}</div>
-              <div style={{ fontSize: 10.5, color: SW_COLORS.muted, fontFamily: SW_FONTS.mono, marginTop: 2 }}>
+              <div style={{ fontFamily: SW_FONTS.display, fontSize: 14, fontWeight: 900, color: SW_COLORS.ink }}>{s.name}</div>
+              <div style={{ fontSize: 10, color: SW_COLORS.muted, fontFamily: SW_FONTS.mono, marginTop: 2 }}>
                 {garment?.name ?? s.config.garmentTemplateId} · {s.config.operators} ops
               </div>
             </div>
@@ -330,9 +329,9 @@ function CompareView({ scenarios, garments, onClearSelection, onPickMore }: Comp
           const peak = Math.max(...values, 0.0001);
           return (
             <FragmentRow key={row.key as string}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '6px 8px', fontFamily: SW_FONTS.body, fontSize: 10.5, fontWeight: 700, color: SW_COLORS.muted }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '6px 8px', fontFamily: SW_FONTS.mono, fontSize: 10, fontWeight: 700, color: SW_COLORS.muted, letterSpacing: '0.5px' }}>
                 {row.label}
-                <span style={{ marginLeft: 6, color: row.higherIsBetter ? SW_COLORS.okInk : SW_COLORS.bobbin, fontSize: 11 }}>{row.higherIsBetter ? '↑' : '↓'}</span>
+                <span style={{ marginLeft: 6, color: row.higherIsBetter ? SW_COLORS.ok : SW_COLORS.bobbin, fontSize: 11 }}>{row.higherIsBetter ? '↑' : '↓'}</span>
               </div>
               {values.map((v, i) => {
                 const isBest = v === best;
@@ -343,17 +342,17 @@ function CompareView({ scenarios, garments, onClearSelection, onPickMore }: Comp
                   : 0;
                 return (
                   <div key={scenarios[i].id} style={{ background: SW_COLORS.paper, border: `1px solid ${isBest ? row.color : SW_COLORS.line}`, borderRadius: SW_RADIUS.sm, padding: '8px 10px', position: 'relative', overflow: 'hidden' }}>
-                    <div style={{ position: 'absolute', left: 0, bottom: 0, width: `${w}%`, height: 4, background: isBest ? row.color : alpha(row.color, 0.25) }}/>
+                    <div style={{ position: 'absolute', left: 0, bottom: 0, width: `${w}%`, height: 4, background: isBest ? row.color : `${row.color}40` }}/>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-                      <span style={{ fontFamily: SW_FONTS.display, fontSize: 18, fontWeight: 700, color: isBest ? row.color : SW_COLORS.ink }}>
+                      <span style={{ fontFamily: SW_FONTS.display, fontSize: 18, fontWeight: 900, color: isBest ? row.color : SW_COLORS.ink }}>
                         {row.format(v)}
                       </span>
                       {stdShown > 0 && (
-                        <span style={{ fontFamily: SW_FONTS.mono, fontSize: 10.5, fontWeight: 700, color: SW_COLORS.muted }}>±{row.format(stdShown)}</span>
+                        <span style={{ fontFamily: SW_FONTS.mono, fontSize: 10, fontWeight: 700, color: SW_COLORS.muted }}>±{row.format(stdShown)}</span>
                       )}
-                      <span style={{ fontFamily: SW_FONTS.mono, fontSize: 10.5, fontWeight: 700, color: SW_COLORS.muted }}>{row.unit}</span>
+                      <span style={{ fontFamily: SW_FONTS.mono, fontSize: 10, fontWeight: 700, color: SW_COLORS.muted }}>{row.unit}</span>
                       {isBest && (
-                        <span style={{ marginLeft: 'auto', fontFamily: SW_FONTS.body, fontSize: 10.5, fontWeight: 700, color: row.color }}>Best</span>
+                        <span style={{ marginLeft: 'auto', fontFamily: SW_FONTS.mono, fontSize: 9, fontWeight: 800, color: row.color, letterSpacing: '0.5px' }}>BEST</span>
                       )}
                     </div>
                   </div>
@@ -364,8 +363,8 @@ function CompareView({ scenarios, garments, onClearSelection, onPickMore }: Comp
         })}
       </div>
 
-      <div style={{ marginTop: 18, padding: 12, background: SW_COLORS.brandLite, borderRadius: SW_RADIUS.sm, border: `1px solid ${alpha(SW_COLORS.brand, 0.19)}`, fontSize: 12, color: SW_COLORS.ink, lineHeight: 1.5 }}>
-        <strong>Reading the comparison:</strong> each row is one KPI. The leader on that row gets the coloured border + "Best" badge. Use this with the academic
+      <div style={{ marginTop: 18, padding: 12, background: SW_COLORS.brandLite, borderRadius: SW_RADIUS.sm, border: `1px solid ${SW_COLORS.brand}30`, fontSize: 12, color: SW_COLORS.ink, lineHeight: 1.5 }}>
+        <strong>Reading the comparison:</strong> each row is one KPI. The leader on that row gets the coloured border + "BEST" badge. Use this with the academic
         rubric — a layout/staffing change is "better" only when it wins on the KPIs that matter for the order, with statistically meaningful margin. Re-run a few
         seeds before declaring victory.
       </div>

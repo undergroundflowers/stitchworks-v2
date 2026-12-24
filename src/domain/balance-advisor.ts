@@ -96,7 +96,7 @@ export function suggestBalanceActions(input: BalanceAdvisorInput): BalanceSugges
             ? `${bal.excluded.length} workstation${bal.excluded.length === 1 ? '' : 's'} sit on this line but none of them carry an operation.`
             : 'This line has no workstations on it.',
         action:
-          'Open Build, drop stations onto the line, and bind each one to an operation from the bulletin.',
+          'Open BUILD, drop stations onto the line, and bind each one to an operation from the bulletin.',
       },
     ];
   }
@@ -155,7 +155,7 @@ export function suggestBalanceActions(input: BalanceAdvisorInput): BalanceSugges
         `${label(bottleneck)} has a nominal SMV of ${min3(bottleneck.nominalMin)} min, but a shared operator ` +
         `multiplies its cycle by ${mult.toFixed(2)}× to ${min3(bottleneck.cycleMin)} min/pc. ` +
         `That single decision is what caps the line at ${bal.capacityPerHr.toFixed(0)} pcs/hr.`,
-      action: `Open Build, select ${bottleneck.name}, and use Restore own operator — or share a slack station instead of the pacer.`,
+      action: `Open BUILD, select ${bottleneck.name}, and use RESTORE OWN OPERATOR — or share a slack station instead of the pacer.`,
       wsId: bottleneck.wsId,
     });
   }
@@ -237,7 +237,7 @@ export function suggestBalanceActions(input: BalanceAdvisorInput): BalanceSugges
       severity: 'warn',
       title: `${mismatched.length} station${mismatched.length === 1 ? '' : 's'} staffed differently from the channels the run uses`,
       detail:
-        `${label(worst)} is staffed for ${worst.staffed} operator${worst.staffed === 1 ? '' : 's'} in Build but runs ${worst.servers} parallel channel${worst.servers === 1 ? '' : 's'} in the engine` +
+        `${label(worst)} is staffed for ${worst.staffed} operator${worst.staffed === 1 ? '' : 's'} in BUILD but runs ${worst.servers} parallel channel${worst.servers === 1 ? '' : 's'} in the engine` +
         (mismatched.length > 1 ? `, and ${mismatched.length - 1} other station${mismatched.length === 2 ? ' does' : 's do'} the same.` : '.') +
         ' Every bar on this chart is drawn from the channel count, because that is what paces the line.',
       action: 'Set the channel count on the station itself (the ± control below the bar) so the roster and the run agree.',
@@ -263,7 +263,7 @@ export function suggestBalanceActions(input: BalanceAdvisorInput): BalanceSugges
                 : `${e.name} — the line has no garment`,
           )
           .join(' · ') + (unbound.length > 4 ? ` · +${unbound.length - 4} more` : ''),
-      action: 'Bind each one to an operation in Build, or move it off this line — an unbound station occupies floor space and contributes no capacity.',
+      action: 'Bind each one to an operation in BUILD, or move it off this line — an unbound station occupies floor space and contributes no capacity.',
       wsId: unbound[0].wsId,
     });
   }

@@ -72,9 +72,9 @@ export function CollapsedRail({ side, label, onExpand, style }: CollapsedRailPro
         style={{
           fontFamily: SW_FONTS.mono,
           fontSize: 12,
-          fontWeight: 700,
+          fontWeight: 800,
           lineHeight: 1,
-          color: hover ? SW_COLORS.brandText : SW_COLORS.muted,
+          color: hover ? SW_COLORS.brand : SW_COLORS.muted,
         }}
       >
         {side === 'left' ? '»' : '«'}
@@ -82,9 +82,10 @@ export function CollapsedRail({ side, label, onExpand, style }: CollapsedRailPro
       <span
         style={{
           writingMode: 'vertical-rl',
-          fontFamily: SW_FONTS.body,
-          fontSize: 12,
-          fontWeight: 600,
+          fontFamily: SW_FONTS.display,
+          fontSize: 10,
+          fontWeight: 900,
+          letterSpacing: '0.18em',
           color: hover ? SW_COLORS.ink : SW_COLORS.muted,
           whiteSpace: 'nowrap',
         }}
@@ -125,14 +126,14 @@ export function PaneCollapseButton({ side, onClick, label }: PaneCollapseButtonP
         alignItems: 'center',
         justifyContent: 'center',
         background: 'transparent',
-        border: `1px solid ${hover ? SW_COLORS.muted : SW_COLORS.lineStrong}`,
+        border: `1px solid ${hover ? SW_COLORS.ink : SW_COLORS.line}`,
         borderRadius: SW_RADIUS.sm,
         cursor: 'pointer',
         padding: 0,
         lineHeight: 1,
         fontFamily: SW_FONTS.mono,
         fontSize: 15,
-        fontWeight: 700,
+        fontWeight: 800,
         color: hover ? SW_COLORS.ink : SW_COLORS.muted,
         transition: `border-color ${SW_MOTION.instant}ms linear, color ${SW_MOTION.instant}ms linear`,
       }}

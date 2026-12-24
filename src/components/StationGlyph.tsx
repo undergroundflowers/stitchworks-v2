@@ -105,9 +105,9 @@ export function StationGlyph({
             textAnchor="middle"
             fontFamily={SW_FONTS.mono}
             fontSize={fontSize}
-            fontWeight={700}
+            fontWeight={800}
             fill={alpha(SW_COLORS.ink, 0.55)}
-            style={{ pointerEvents: 'none' }}
+            style={{ pointerEvents: 'none', letterSpacing: '0.06em' }}
           >
             {text ?? label?.slice(0, 10).toUpperCase()}
           </text>

@@ -93,7 +93,7 @@ export function Dialog({
 
   if (!open) return null;
 
-  const confirmVariant: ButtonVariant = variant === 'danger' ? 'dangerSolid' : 'primary';
+  const confirmVariant: ButtonVariant = variant === 'danger' ? 'danger' : 'primary';
 
   return (
     <div
@@ -106,7 +106,6 @@ export function Dialog({
         inset: 0,
         zIndex: 10040,
         background: SW_COLORS.overlay,
-        backdropFilter: 'blur(3px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -127,9 +126,9 @@ export function Dialog({
           overflowY: 'auto',
           background: SW_COLORS.paper,
           borderRadius: SW_RADIUS.lg,
-          boxShadow: SW_SHADOWS.overlay,
+          boxShadow: SW_SHADOWS.hi,
           border: `1px solid ${SW_COLORS.line}`,
-          padding: '22px 24px',
+          padding: 22,
           outline: 'none',
           fontFamily: SW_FONTS.body,
           animation: 'sw-pop-in 150ms cubic-bezier(0.2, 0.8, 0.3, 1)',
@@ -137,26 +136,25 @@ export function Dialog({
       >
         <div
           style={{
-            fontSize: 15.5,
-            fontWeight: 700,
-            letterSpacing: '-0.01em',
+            fontFamily: SW_FONTS.display,
+            fontSize: 17,
             color: SW_COLORS.ink,
-            marginBottom: 6,
+            marginBottom: 8,
           }}
         >
           {title}
         </div>
         <div
           style={{
-            fontSize: 13,
-            lineHeight: 1.5,
+            fontSize: 13.5,
+            lineHeight: 1.55,
             color: SW_COLORS.muted,
-            marginBottom: 18,
+            marginBottom: 20,
           }}
         >
           {children ?? message}
         </div>
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
           {cancelLabel !== null && (
             <Button variant="secondary" onClick={onCancel}>
               {cancelLabel}

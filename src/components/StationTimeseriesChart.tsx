@@ -42,7 +42,7 @@
  */
 
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { alpha, inkOf } from '../design/color-utils';
+import { alpha } from '../design/color-utils';
 import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_SHADOWS } from '../design/tokens';
 import type { StationHistoryPoint, StationView } from '../simulation';
 import type { QuantityId } from '../simulation/notation';
@@ -292,14 +292,15 @@ export function StationTimeseriesChart({
             alignItems: 'center',
             justifyContent: 'center',
             fontFamily: SW_FONTS.mono,
-            fontSize: 10.5,
+            fontSize: 10,
             fontWeight: 700,
-            color: SW_COLORS.muted,
+            letterSpacing: '0.5px',
+            color: SW_COLORS.faint,
             border: `1px dashed ${SW_COLORS.line}`,
             borderRadius: SW_RADIUS.sm,
           }}
         >
-          {shown.length === 0 ? 'No lines selected' : 'Warming up — run the sim to see history'}
+          {shown.length === 0 ? 'NO LINES SELECTED' : 'WARMING UP — RUN THE SIM TO SEE HISTORY'}
         </div>
       </div>
     );
@@ -402,7 +403,7 @@ export function StationTimeseriesChart({
 
   const tickStyle: CSSProperties = {
     fontFamily: SW_FONTS.mono,
-    fontSize: 10.5,
+    fontSize: 10,
     fontVariantNumeric: 'tabular-nums',
   };
   /**
@@ -542,13 +543,14 @@ export function StationTimeseriesChart({
             y={height - 5}
             textAnchor="start"
             style={{
-              fontFamily: SW_FONTS.body,
-              fontSize: 10.5,
+              fontFamily: SW_FONTS.mono,
+              fontSize: 9,
               fontWeight: 700,
+              letterSpacing: '0.1em',
               fill: SW_COLORS.muted,
             }}
           >
-            Time
+            TIME
           </text>
 
           {/* Targets go underneath, so a converged solid line sits on top of
@@ -640,9 +642,9 @@ export function StationTimeseriesChart({
               alignItems: 'baseline',
               gap: 5,
               fontFamily: SW_FONTS.mono,
-              fontSize: 10.5,
+              fontSize: 9,
               fontWeight: 700,
-              letterSpacing: '0.06em',
+              letterSpacing: '0.08em',
               textTransform: 'uppercase',
               color: SW_COLORS.muted,
               whiteSpace: 'nowrap',
@@ -685,7 +687,7 @@ export function StationTimeseriesChart({
               whiteSpace: 'nowrap',
             }}
           >
-            <div style={{ fontSize: 10.5, color: SW_COLORS.muted, marginBottom: 3 }}>
+            <div style={{ fontSize: 10, color: SW_COLORS.muted, marginBottom: 3 }}>
               {basis === 'step'
                 ? `${fmtClock(active.stepFrom)} – ${fmtClock(active.time)}`
                 : `average up to ${fmtClock(active.time)}`}
@@ -721,7 +723,7 @@ export function StationTimeseriesChart({
 function ReadoutRow({ spec, value, target }: { spec: MetricSpec; value: string; target: number }) {
   return (
     <>
-      <Sym quantity={spec.quantity} color={inkOf(SW_COLORS[spec.colorKey])} />
+      <Sym quantity={spec.quantity} color={SW_COLORS[spec.colorKey]} />
       <span style={{ fontWeight: 700, color: SW_COLORS.ink, textAlign: 'right' }}>{value}</span>
       <TargetText spec={spec} target={target} />
     </>
@@ -730,7 +732,7 @@ function ReadoutRow({ spec, value, target }: { spec: MetricSpec; value: string; 
 
 /** `target 0.42`, or the unstable flag when theory has no steady state. */
 function TargetText({ spec, target }: { spec: MetricSpec; target: number }) {
-  if (target === Infinity) return <span style={{ color: SW_COLORS.alarmInk }}>target ∞ (unstable)</span>;
+  if (target === Infinity) return <span style={{ color: SW_COLORS.alarm }}>target ∞ (unstable)</span>;
   if (!Number.isFinite(target)) return <span />;
   return <span style={{ color: SW_COLORS.muted }}>target {spec.fmt(target)}</span>;
 }
@@ -766,21 +768,22 @@ function ChartLegend({
             <div style={{ minWidth: 0 }}>
               <div
                 style={{
-                  fontFamily: SW_FONTS.body,
-                  fontSize: 10.5,
+                  fontFamily: SW_FONTS.mono,
+                  fontSize: 10,
                   color: SW_COLORS.muted,
-                  letterSpacing: '0.06em',
+                  letterSpacing: '0.6px',
                   textTransform: 'uppercase',
                   fontWeight: 700,
                 }}
               >
-                {spec.caption} <Sym quantity={spec.quantity} bracketed color={inkOf(color)} />
+                {spec.caption} <Sym quantity={spec.quantity} bracketed color={color} />
               </div>
               <div
                 style={{
-                  fontFamily: SW_FONTS.body,
-                  fontSize: 10.5,
+                  fontFamily: SW_FONTS.mono,
+                  fontSize: 10,
                   fontWeight: 700,
+                  letterSpacing: '0.4px',
                   color: SW_COLORS.muted,
                   marginTop: 2,
                 }}
@@ -869,7 +872,7 @@ export function StationMetricLegend({ active, onChange }: StationMetricLegendPro
                 gap: 8,
                 padding: '6px 10px',
                 border: 'none',
-                borderRadius: SW_RADIUS.xs,
+                borderRadius: SW_RADIUS.sm - 2,
                 background: on ? SW_COLORS.paper : 'transparent',
                 color: on ? SW_COLORS.ink : SW_COLORS.muted,
                 fontFamily: SW_FONTS.body,
@@ -882,7 +885,7 @@ export function StationMetricLegend({ active, onChange }: StationMetricLegendPro
             >
               <Swatch color={on ? color : SW_COLORS.faint} />
               <span>
-                {spec.caption} <Sym quantity={spec.quantity} bracketed color={on ? inkOf(color) : undefined} />
+                {spec.caption} <Sym quantity={spec.quantity} bracketed color={on ? color : undefined} />
               </span>
             </button>
           );
@@ -893,10 +896,10 @@ export function StationMetricLegend({ active, onChange }: StationMetricLegendPro
           display: 'flex',
           alignItems: 'center',
           gap: 14,
-          fontFamily: SW_FONTS.body,
-          fontSize: 10.5,
+          fontFamily: SW_FONTS.mono,
+          fontSize: 10,
           fontWeight: 700,
-          letterSpacing: '0.06em',
+          letterSpacing: '0.5px',
           textTransform: 'uppercase',
           color: SW_COLORS.muted,
           whiteSpace: 'nowrap',
@@ -954,12 +957,12 @@ export function StationMetricReadout({
         const ref = refs[m];
         return (
           <span key={m} style={{ display: 'inline-flex', alignItems: 'baseline', gap: 5 }}>
-            <Sym quantity={spec.quantity} color={inkOf(SW_COLORS[spec.colorKey])} />
+            <Sym quantity={spec.quantity} color={SW_COLORS[spec.colorKey]} />
             <span style={{ fontWeight: 700, color: SW_COLORS.ink }}>
               {latest ? spec.fmt(valueOf(latest, spec, basis)) : '—'}
             </span>
             {ref === Infinity ? (
-              <span style={{ color: SW_COLORS.alarmInk }}>/ ∞</span>
+              <span style={{ color: SW_COLORS.alarm }}>/ ∞</span>
             ) : Number.isFinite(ref) ? (
               <span style={{ color: SW_COLORS.muted }}>/ {spec.fmt(ref)}</span>
             ) : null}

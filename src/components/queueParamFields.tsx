@@ -68,10 +68,10 @@ export function SubHeader({ children, style }: { children: ReactNode; style?: CS
   return (
     <div
       style={{
-        fontFamily: SW_FONTS.body,
-        fontSize: 10.5,
+        fontFamily: SW_FONTS.mono,
+        fontSize: 10,
         color: SW_COLORS.muted,
-        letterSpacing: '0.06em',
+        letterSpacing: '0.6px',
         textTransform: 'uppercase',
         fontWeight: 700,
         ...style,
@@ -259,9 +259,9 @@ export function NumberField({
     <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       <span
         style={{
-          fontFamily: SW_FONTS.body,
-          fontSize: 10.5,
-          letterSpacing: '0.06em',
+          fontFamily: SW_FONTS.mono,
+          fontSize: 10,
+          letterSpacing: '0.5px',
           textTransform: 'uppercase',
           color: SW_COLORS.muted,
           fontWeight: 700,
@@ -296,9 +296,9 @@ export function CapacityField({
     <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       <span
         style={{
-          fontFamily: SW_FONTS.body,
-          fontSize: 10.5,
-          letterSpacing: '0.06em',
+          fontFamily: SW_FONTS.mono,
+          fontSize: 10,
+          letterSpacing: '0.5px',
           textTransform: 'uppercase',
           color: SW_COLORS.muted,
           fontWeight: 700,
@@ -356,9 +356,9 @@ export function DropdownField<T extends string>({
     <label style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
       <span
         style={{
-          fontFamily: SW_FONTS.body,
-          fontSize: 10.5,
-          letterSpacing: '0.06em',
+          fontFamily: SW_FONTS.mono,
+          fontSize: 10,
+          letterSpacing: '0.5px',
           textTransform: 'uppercase',
           color: SW_COLORS.muted,
           fontWeight: 700,
@@ -370,6 +370,7 @@ export function DropdownField<T extends string>({
         value={value}
         disabled={!editable}
         onChange={(v) => onChange(v as T)}
+        variant="light"
         size="sm"
         width="100%"
         options={options}
@@ -436,6 +437,7 @@ const blockFieldLabel: CSSProperties = {
   fontFamily: SW_FONTS.body,
   fontSize: 12,
   fontWeight: 500,
+  letterSpacing: '0.005em',
   color: SW_COLORS.muted,
   display: 'block',
 };
@@ -460,10 +462,10 @@ const helpDot = (open: boolean): CSSProperties => ({
   padding: 0,
   width: 16,
   height: 16,
-  borderRadius: SW_RADIUS.sm,
+  borderRadius: 8,
   fontFamily: SW_FONTS.display,
-  fontSize: 10.5,
-  fontWeight: 700,
+  fontSize: 10,
+  fontWeight: 900,
   lineHeight: 1,
   cursor: 'pointer',
   display: 'inline-flex',
@@ -532,7 +534,7 @@ export function BlockParamRow({
         <div
           style={{
             marginTop: 4,
-            fontSize: 10.5,
+            fontSize: 10,
             lineHeight: 1.45,
             color: SW_COLORS.muted,
             whiteSpace: 'pre-line',

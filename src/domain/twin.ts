@@ -665,10 +665,10 @@ export function lineSystemBadge(line: SewingLine, twin: Twin): string {
   const policy = { ...DEFAULT_LINE_POLICY, ...(line.policy ?? {}) };
   if (policy.pieceFlow) {
     const cap = policy.maxWipPerStation;
-    return cap > 0 ? `Piece flow · max WIP ${cap}` : 'Piece flow';
+    return cap > 0 ? `PIECE FLOW · MAX WIP ${cap}` : 'PIECE FLOW';
   }
   void twin;
-  return `Bundle ${policy.bundleSize}`;
+  return `BUNDLE ${policy.bundleSize}`;
 }
 
 // ============================================================================

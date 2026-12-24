@@ -32,13 +32,13 @@ import { Button } from './Button';
 function severityStyle(severity: FindingSeverity): { color: string; label: string } {
   switch (severity) {
     case 'critical':
-      return { color: SW_COLORS.alarmInk, label: 'Critical' };
+      return { color: SW_COLORS.alarm, label: 'CRITICAL' };
     case 'warn':
-      return { color: SW_COLORS.warnInk, label: 'Fix this' };
+      return { color: SW_COLORS.warn, label: 'FIX THIS' };
     case 'opportunity':
-      return { color: SW_COLORS.brandText, label: 'Opportunity' };
+      return { color: SW_COLORS.fabric, label: 'OPPORTUNITY' };
     case 'info':
-      return { color: SW_COLORS.muted, label: 'Note' };
+      return { color: SW_COLORS.muted, label: 'NOTE' };
   }
 }
 
@@ -60,13 +60,14 @@ function SeverityChip({ severity }: { severity: FindingSeverity }) {
       style={{
         flex: 'none',
         padding: '2px 6px',
-        borderRadius: SW_RADIUS.xs,
-        fontFamily: SW_FONTS.body,
-        fontSize: 10.5,
+        borderRadius: 4,
+        fontFamily: SW_FONTS.mono,
+        fontSize: 10,
         fontWeight: 700,
+        letterSpacing: '0.3px',
         lineHeight: 1.3,
         whiteSpace: 'nowrap',
-        background: alpha(sev.color, 0.1),
+        background: alpha(sev.color, 0.16),
         color: sev.color,
       }}
     >
@@ -129,7 +130,7 @@ function FindingBody({
         <span>{finding.action}</span>
       </div>
       {finding.expect && (
-        <div style={{ ...SW_TYPE.caption, color: SW_COLORS.muted, marginTop: 4 }}>
+        <div style={{ ...SW_TYPE.caption, color: SW_COLORS.faint, marginTop: 4 }}>
           Expect: {finding.expect}
         </div>
       )}
@@ -138,7 +139,7 @@ function FindingBody({
           <Button variant="primary" size="sm" onClick={() => onApply(finding)}>
             {applyLabel(finding)}
           </Button>
-          <span style={{ ...SW_TYPE.caption, color: SW_COLORS.muted }}>
+          <span style={{ ...SW_TYPE.caption, color: SW_COLORS.faint }}>
             {describePatch(finding.patch, stations)}
           </span>
         </div>
@@ -361,8 +362,9 @@ export function LineRemarks({ findings, stations, onApply }: LineRemarksProps) {
               gap: 8,
               padding: '7px 10px',
               borderRadius: SW_RADIUS.sm,
-              border: `1px solid ${alpha(sev.color, 0.3)}`,
-              background: alpha(sev.color, 0.05),
+              border: `1px solid ${alpha(sev.color, 0.35)}`,
+              borderLeft: `3px solid ${sev.color}`,
+              background: alpha(sev.color, 0.07),
             }}
           >
             <SeverityChip severity={f.severity} />

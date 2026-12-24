@@ -19,8 +19,7 @@
 
 import { memo, type ReactNode } from 'react';
 import { Stat } from '../Stat';
-import { LINE_COLORS, SW_COLORS, SW_FONTS, SW_RADIUS, SW_TYPE } from '../../design/tokens';
-import { alpha } from '../../design/color-utils';
+import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_TYPE } from '../../design/tokens';
 import type { AggregateKpis } from '../../simulation';
 
 export interface KpiTileProps {
@@ -91,7 +90,7 @@ function MultiLineHistoryChartBase({
         );
       })}
       {usable.map((r) => {
-        const stroke = LINE_COLORS[r.line.color] ?? SW_COLORS.brand;
+        const stroke = DEPT_LINE_COLORS[r.line.color] ?? SW_COLORS.brand;
         const d = r.agg.averagedHistory
           .map((p, i) => `${i ? 'L' : 'M'} ${xs(p.time)} ${ys(p.produced * r.bundleSize)}`)
           .join(' ');
@@ -100,6 +99,19 @@ function MultiLineHistoryChartBase({
     </svg>
   );
 }
+
+/** Department-colour palette mirrored from Builder so per-line rows pick up
+ *  the same accent the sewing-line strip uses in LiveSim. */
+export const DEPT_LINE_COLORS: Record<string, string> = {
+  brand: SW_COLORS.brand,
+  blue: SW_COLORS.fabric,
+  green: SW_COLORS.ok,
+  yellow: SW_COLORS.warn,
+  red: SW_COLORS.alarm,
+  steel: SW_COLORS.steel,
+  bobbin: SW_COLORS.bobbin,
+  thread: SW_COLORS.thread,
+};
 
 /** Renders the structured body of a KPI-tile info popover. */
 function KpiFormulaBase({
@@ -120,7 +132,7 @@ function KpiFormulaBase({
       </div>
       {where && where.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '0.06em', color: SW_COLORS.muted, textTransform: 'uppercase' }}>
+          <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.08em', color: SW_COLORS.muted, textTransform: 'uppercase' }}>
             where
           </div>
           {where.map(([k, v]) => (
@@ -134,7 +146,7 @@ function KpiFormulaBase({
         <div style={{ fontSize: 11, color: SW_COLORS.muted, fontStyle: 'italic' }}>{note}</div>
       )}
       {replication && (
-        <div style={{ fontSize: 10.5, color: SW_COLORS.muted, borderTop: `1px solid ${SW_COLORS.line}`, paddingTop: 6 }}>
+        <div style={{ fontSize: 10, color: SW_COLORS.muted, borderTop: `1px solid ${SW_COLORS.line}`, paddingTop: 6 }}>
           {replication}
         </div>
       )}
@@ -192,7 +204,7 @@ function ChartHeaderBase({
               ) : (
                 <span style={{ width: 10, height: 10, background: l.color, borderRadius: 2 }} />
               )}
-              <span>{l.label}</span>
+              <span style={{ letterSpacing: '0.02em' }}>{l.label}</span>
             </span>
           ))}
         </div>
@@ -223,28 +235,28 @@ function ChartInferenceBase({
         padding: '10px 12px',
         background: SW_COLORS.brandLite,
         borderLeft: `3px solid ${SW_COLORS.brand}`,
-        borderRadius: SW_RADIUS.xs,
+        borderRadius: 4,
         fontSize: 11,
         lineHeight: 1.55,
         color: SW_COLORS.ink,
       }}
     >
       <div style={{ display: 'flex', gap: 8 }}>
-        <span style={{ ...SW_TYPE.overline, fontWeight: 700, color: SW_COLORS.brandText, minWidth: 60 }}>
-          Observe
+        <span style={{ ...SW_TYPE.overline, fontWeight: 800, color: SW_COLORS.brand, letterSpacing: '0.06em', minWidth: 60 }}>
+          OBSERVE
         </span>
         <span>{observation}</span>
       </div>
       <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-        <span style={{ ...SW_TYPE.overline, fontWeight: 700, color: SW_COLORS.brandText, minWidth: 60 }}>
-          Infer
+        <span style={{ ...SW_TYPE.overline, fontWeight: 800, color: SW_COLORS.brand, letterSpacing: '0.06em', minWidth: 60 }}>
+          INFER
         </span>
         <span>{inference}</span>
       </div>
       {action && (
         <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-          <span style={{ ...SW_TYPE.overline, fontWeight: 700, color: SW_COLORS.brandText, minWidth: 60 }}>
-            Action
+          <span style={{ ...SW_TYPE.overline, fontWeight: 800, color: SW_COLORS.brand, letterSpacing: '0.06em', minWidth: 60 }}>
+            ACTION
           </span>
           <span>{action}</span>
         </div>
@@ -300,10 +312,10 @@ function CumulativeOutputChartBase({ history, targetPerHr = 0, warmupMin = 0 }: 
       {/* Warm-up region — first traversal time, shaded grey */}
       {warmupMin > 0 && warmupMin < maxT && (
         <>
-          <rect x={padL} y={padT} width={xs(warmupMin) - padL} height={innerH} fill={SW_COLORS.paperEdge} />
+          <rect x={padL} y={padT} width={xs(warmupMin) - padL} height={innerH} fill="#0F141908" />
           <line x1={xs(warmupMin)} y1={padT} x2={xs(warmupMin)} y2={padT + innerH} stroke={SW_COLORS.faint} strokeDasharray="3 3" />
           <text x={xs(warmupMin) + 4} y={padT + 11} fill={SW_COLORS.muted} fontSize="9" fontFamily={SW_FONTS.mono} fontWeight={700}>
-            Warm-up {Math.round(warmupMin)}m
+            WARM-UP {Math.round(warmupMin)}m
           </text>
         </>
       )}
@@ -345,16 +357,16 @@ function CumulativeOutputChartBase({ history, targetPerHr = 0, warmupMin = 0 }: 
       <g>
         <circle cx={xs(finalPt.time)} cy={ys(finalPt.produced)} r={3.5} fill={SW_COLORS.brand} />
         <rect x={xs(finalPt.time) + 6} y={ys(finalPt.produced) - 9} width={48} height={18} rx={3} fill={SW_COLORS.brand} />
-        <text x={xs(finalPt.time) + 30} y={ys(finalPt.produced) + 4} textAnchor="middle" fill={SW_COLORS.onAccent} fontSize="10" fontWeight={700} fontFamily={SW_FONTS.mono}>
+        <text x={xs(finalPt.time) + 30} y={ys(finalPt.produced) + 4} textAnchor="middle" fill="#fff" fontSize="10" fontWeight={800} fontFamily={SW_FONTS.mono}>
           {Math.round(finalPt.produced).toLocaleString()}
         </text>
       </g>
       {/* Axis titles */}
       <text x={padL - 32} y={padT + innerH / 2} fill={SW_COLORS.muted} fontSize="9" fontFamily={SW_FONTS.mono} fontWeight={700} transform={`rotate(-90 ${padL - 32} ${padT + innerH / 2})`} textAnchor="middle">
-        Pieces
+        PIECES
       </text>
       <text x={padL + innerW / 2} y={h - 1} fill={SW_COLORS.muted} fontSize="9" fontFamily={SW_FONTS.mono} fontWeight={700} textAnchor="middle">
-        Sim minutes
+        SIM MINUTES
       </text>
     </svg>
   );
@@ -383,7 +395,7 @@ function ThroughputChartBase({ history, targetPerHr = 0, warmupMin = 0 }: Histor
   return (
     <svg viewBox={`0 0 ${w} ${h}`} style={{ width:'100%' }}>
       {warmupMin > 0 && warmupMin < maxT && (
-        <rect x={padL} y={padT} width={xs(warmupMin) - padL} height={innerH} fill={SW_COLORS.paperEdge} />
+        <rect x={padL} y={padT} width={xs(warmupMin) - padL} height={innerH} fill="#0F141908" />
       )}
       {Array.from({ length: yTicks + 1 }).map((_, i) => {
         const v = (maxY / yTicks) * i;
@@ -411,7 +423,7 @@ function ThroughputChartBase({ history, targetPerHr = 0, warmupMin = 0 }: Histor
       {/* Filled area under throughput */}
       <path
         d={`M ${xs(history[0].time)} ${ys(0)} ${history.map((h) => `L ${xs(h.time)} ${ys(h.throughputPerHr)}`).join(' ')} L ${xs(finalPt.time)} ${ys(0)} Z`}
-        fill={alpha(SW_COLORS.ok, 0.13)}
+        fill={`${SW_COLORS.ok}22`}
       />
       <path
         d={history.map((h, i) => `${i ? 'L' : 'M'} ${xs(h.time)} ${ys(h.throughputPerHr)}`).join(' ')}
@@ -421,7 +433,7 @@ function ThroughputChartBase({ history, targetPerHr = 0, warmupMin = 0 }: Histor
         PCS / HR
       </text>
       <text x={padL + innerW / 2} y={h - 1} fill={SW_COLORS.muted} fontSize="9" fontFamily={SW_FONTS.mono} fontWeight={700} textAnchor="middle">
-        Sim minutes
+        SIM MINUTES
       </text>
     </svg>
   );
@@ -467,7 +479,7 @@ function WipChartBase({ history, meanWip }: { history: HistorySeries['history'];
       })}
       <path
         d={`M ${xs(history[0].time)} ${ys(0)} ${history.map((p) => `L ${xs(p.time)} ${ys(p.wip)}`).join(' ')} L ${xs(history[history.length - 1].time)} ${ys(0)} Z`}
-        fill={alpha(SW_COLORS.bobbin, 0.13)}
+        fill={`${SW_COLORS.bobbin}22`}
       />
       <path
         d={history.map((p, i) => `${i ? 'L' : 'M'} ${xs(p.time)} ${ys(p.wip)}`).join(' ')}
@@ -476,16 +488,16 @@ function WipChartBase({ history, meanWip }: { history: HistorySeries['history'];
       {meanWip > 0 && (
         <>
           <line x1={padL} y1={ys(meanWip)} x2={w - 8} y2={ys(meanWip)} stroke={SW_COLORS.warn} strokeWidth="1.5" strokeDasharray="5 4" />
-          <text x={w - 12} y={ys(meanWip) - 4} textAnchor="end" fill={SW_COLORS.warnInk} fontSize="9" fontFamily={SW_FONTS.mono} fontWeight={700}>
+          <text x={w - 12} y={ys(meanWip) - 4} textAnchor="end" fill={SW_COLORS.warn} fontSize="9" fontFamily={SW_FONTS.mono} fontWeight={800}>
             x̄ {Math.round(meanWip).toLocaleString()}
           </text>
         </>
       )}
       <text x={padL - 32} y={padT + innerH / 2} fill={SW_COLORS.muted} fontSize="9" fontFamily={SW_FONTS.mono} fontWeight={700} transform={`rotate(-90 ${padL - 32} ${padT + innerH / 2})`} textAnchor="middle">
-        Bundles
+        BUNDLES
       </text>
       <text x={padL + innerW / 2} y={h - 1} fill={SW_COLORS.muted} fontSize="9" fontFamily={SW_FONTS.mono} fontWeight={700} textAnchor="middle">
-        Sim minutes
+        SIM MINUTES
       </text>
     </svg>
   );
@@ -519,7 +531,7 @@ function LittlesLawPanelBase({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <div style={{ ...SW_TYPE.heading }}>Little's law · check</div>
+      <div style={{ ...SW_TYPE.heading }}>LITTLE'S LAW · CHECK</div>
       <div style={{ fontSize: 12, color: SW_COLORS.muted, marginTop: 4, marginBottom: 14, lineHeight: 1.45 }}>
         Steady-state queueing identity: <strong style={{ color: SW_COLORS.ink, fontFamily: SW_FONTS.mono }}>L = λ × W</strong>. If observed WIP and the prediction diverge by &gt;15 %, the run isn't in steady state — extend simulation time or trim warm-up.
       </div>
@@ -531,19 +543,19 @@ function LittlesLawPanelBase({
         <LLRow label="L observed" value={`${observed.toFixed(1)} bundles`} accent={SW_COLORS.warn} />
       </div>
 
-      <div style={{ marginTop: 14, padding: '10px 12px', border: `1px solid ${withinTol ? SW_COLORS.okEdge : SW_COLORS.warnEdge}`, borderRadius: SW_RADIUS.sm, background: withinTol ? SW_COLORS.okWell : SW_COLORS.warnWell }}>
+      <div style={{ marginTop: 14, padding: '10px 12px', border: `1px solid ${withinTol ? SW_COLORS.ok : SW_COLORS.warn}`, borderRadius: SW_RADIUS.sm, background: withinTol ? '#1FB36B11' : '#F5A62311' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-          <span style={{ ...SW_TYPE.kicker, fontWeight: 700, color: SW_COLORS.muted }}>
-            Agreement
+          <span style={{ ...SW_TYPE.kicker, fontWeight: 800, letterSpacing: '0.1em', color: SW_COLORS.muted }}>
+            AGREEMENT
           </span>
-          <span style={{ fontFamily: SW_FONTS.mono, fontSize: 12, fontWeight: 700, color: withinTol ? SW_COLORS.okInk : SW_COLORS.warnInk }}>
+          <span style={{ fontFamily: SW_FONTS.mono, fontSize: 12, fontWeight: 900, color: withinTol ? SW_COLORS.ok : SW_COLORS.warn }}>
             {withinTol ? '✓ within ±15 %' : `⚠ ${deltaPct > 0 ? '+' : ''}${deltaPct.toFixed(0)} %`}
           </span>
         </div>
-        <div style={{ marginTop: 6, height: 6, background: SW_COLORS.line, borderRadius: SW_RADIUS.xs, overflow: 'hidden' }}>
+        <div style={{ marginTop: 6, height: 6, background: SW_COLORS.line, borderRadius: 3, overflow: 'hidden' }}>
           <div style={{ width: `${Math.round(ratio * 100)}%`, height: '100%', background: withinTol ? SW_COLORS.ok : SW_COLORS.warn }} />
         </div>
-        <div style={{ marginTop: 6, fontSize: 10.5, color: SW_COLORS.muted, fontFamily: SW_FONTS.mono }}>
+        <div style={{ marginTop: 6, fontSize: 10, color: SW_COLORS.muted, fontFamily: SW_FONTS.mono }}>
           ratio {observed > 0 && predictedBundles > 0 ? `${(ratio * 100).toFixed(0)} %` : '—'}
         </div>
       </div>
@@ -554,11 +566,11 @@ function LittlesLawPanelBase({
 function LLRow({ label, value, accent }: { label: string; value: string; accent: string }) {
   return (
     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', borderBottom: `1px dashed ${SW_COLORS.line}`, paddingBottom: 6 }}>
-      <span style={{ fontFamily: SW_FONTS.body, fontSize: 10.5, fontWeight: 700, color: SW_COLORS.muted }}>
+      <span style={{ fontFamily: SW_FONTS.mono, fontSize: 10, fontWeight: 800, color: SW_COLORS.muted, letterSpacing: '0.08em' }}>
         <span style={{ display: 'inline-block', width: 6, height: 6, background: accent, borderRadius: 1, marginRight: 6 }} />
         {label}
       </span>
-      <span style={{ fontFamily: SW_FONTS.mono, fontSize: 12, fontWeight: 700, color: SW_COLORS.ink }}>
+      <span style={{ fontFamily: SW_FONTS.mono, fontSize: 12, fontWeight: 800, color: SW_COLORS.ink }}>
         {value}
       </span>
     </div>
@@ -610,7 +622,7 @@ function UtilizationBarChartBase({
         return (
           <g key={i}>
             <line x1={x} y1={0} x2={x} y2={top.length * (barH + gap)} stroke={isThreshold ? SW_COLORS.faint : SW_COLORS.line} strokeDasharray={isThreshold ? '3 3' : undefined} />
-            <text x={x} y={top.length * (barH + gap) + 12} textAnchor="middle" fill={isThreshold ? SW_COLORS.ink : SW_COLORS.muted} fontSize="9" fontFamily={SW_FONTS.mono} fontWeight={isThreshold ? 800 : 600}>
+            <text x={x} y={top.length * (barH + gap) + 12} textAnchor="middle" fill={isThreshold ? SW_COLORS.steel : SW_COLORS.muted} fontSize="9" fontFamily={SW_FONTS.mono} fontWeight={isThreshold ? 800 : 600}>
               {Math.round(u * 100)}%
             </text>
           </g>
@@ -639,7 +651,7 @@ function UtilizationBarChartBase({
             {/* Filled bar */}
             <rect x={labelW} y={y + 2} width={u * innerW} height={barH - 4} fill={zoneColor(u)} rx={2} />
             {/* Value */}
-            <text x={labelW + u * innerW + 4} y={y + barH / 2 + 3} fill={SW_COLORS.ink} fontSize="10" fontWeight={700} fontFamily={SW_FONTS.mono}>
+            <text x={labelW + u * innerW + 4} y={y + barH / 2 + 3} fill={SW_COLORS.ink} fontSize="10" fontWeight={800} fontFamily={SW_FONTS.mono}>
               {Math.round(u * 100)}%
             </text>
             <title>{`${s.opCode ? `${s.opCode} · ` : ''}${s.opName}${s.lineName ? ` · ${s.lineName}` : ''} — util ${(u * 100).toFixed(1)}%, queue ${s.queueLen.toFixed(1)}`}</title>
@@ -724,7 +736,7 @@ function QueueParetoChartBase({
         return (
           <g key={`${s.lineName ?? ''}::${s.opId}::${i}`}>
             <rect x={bx} y={by} width={bw} height={bh} fill={i === 0 ? SW_COLORS.alarm : SW_COLORS.thread} rx={2} />
-            <text x={bx + bw / 2} y={by - 4} textAnchor="middle" fill={SW_COLORS.ink} fontSize="9" fontWeight={700} fontFamily={SW_FONTS.mono}>
+            <text x={bx + bw / 2} y={by - 4} textAnchor="middle" fill={SW_COLORS.ink} fontSize="9" fontWeight={800} fontFamily={SW_FONTS.mono}>
               {Math.round(s.queueLen)}
             </text>
             <text x={bx + bw / 2} y={padT + innerH + 12} textAnchor="middle" fill={SW_COLORS.muted} fontSize="9" fontWeight={700} fontFamily={SW_FONTS.mono}>
@@ -744,13 +756,13 @@ function QueueParetoChartBase({
       ))}
       {/* Axis labels */}
       <text x={padL - 20} y={padT + innerH / 2} fill={SW_COLORS.muted} fontSize="9" fontFamily={SW_FONTS.mono} fontWeight={700} transform={`rotate(-90 ${padL - 20} ${padT + innerH / 2})`} textAnchor="middle">
-        Queue length
+        QUEUE LEN
       </text>
       <text x={w - padR + 26} y={padT + innerH / 2} fill={SW_COLORS.muted} fontSize="9" fontFamily={SW_FONTS.mono} fontWeight={700} transform={`rotate(90 ${w - padR + 26} ${padT + innerH / 2})`} textAnchor="middle">
         CUM %
       </text>
       <text x={padL + innerW / 2} y={h - 36} fill={SW_COLORS.muted} fontSize="9" fontFamily={SW_FONTS.mono} fontWeight={700} textAnchor="middle">
-        Stations · descending queue depth
+        STATIONS · descending queue depth
       </text>
     </svg>
   );

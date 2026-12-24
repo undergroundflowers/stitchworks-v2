@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { SW_COLORS, SW_FONTS, SW_MOTION, SW_RADIUS, SW_SHADOWS } from '../design/tokens';
+import { SW_COLORS, SW_MOTION, SW_RADIUS, SW_TYPE } from '../design/tokens';
+import { alpha } from '../design/color-utils';
 
 /**
  * The canvas view switcher, in one place.
@@ -45,12 +46,13 @@ export function ViewSwitch<T extends string>({
               zIndex: 6,
             }),
         display: 'flex',
-        gap: 1,
-        background: inline ? SW_COLORS.segTrack : SW_COLORS.paper,
-        padding: 3,
-        borderRadius: SW_RADIUS.sm,
-        border: inline ? 'none' : `1px solid ${SW_COLORS.line}`,
-        boxShadow: inline ? 'none' : SW_SHADOWS.float,
+        gap: 2,
+        background: alpha(SW_COLORS.void, 0.92),
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
+        padding: 2,
+        borderRadius: SW_RADIUS.sm + 2,
+        border: `1px solid ${SW_COLORS.line}`,
       }}
     >
       {options.map((o) => (
@@ -68,19 +70,16 @@ export function ViewSwitch<T extends string>({
             if (value !== o.value) e.currentTarget.style.color = SW_COLORS.muted;
           }}
           style={{
-            fontFamily: SW_FONTS.body,
-            fontSize: 12.5,
-            fontWeight: value === o.value ? 600 : 500,
-            lineHeight: 1.4,
-            background: value === o.value ? SW_COLORS.segOn : 'transparent',
-            color: value === o.value ? SW_COLORS.segOnInk : SW_COLORS.muted,
+            ...SW_TYPE.kicker,
+            letterSpacing: '0.08em',
+            background: value === o.value ? SW_COLORS.brand : 'transparent',
+            color: value === o.value ? SW_COLORS.void : SW_COLORS.muted,
             border: 'none',
-            padding: '5px 13px',
+            padding: '7px 13px',
             display: 'inline-flex',
             alignItems: 'center',
             cursor: 'pointer',
-            borderRadius: SW_RADIUS.xs,
-            boxShadow: value === o.value ? SW_SHADOWS.card : 'none',
+            borderRadius: SW_RADIUS.sm,
             transition: `background ${SW_MOTION.instant}ms ${SW_MOTION.standard}, color ${SW_MOTION.instant}ms ${SW_MOTION.standard}`,
           }}
         >

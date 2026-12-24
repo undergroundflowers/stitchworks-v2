@@ -2,16 +2,18 @@
    applied via inline styles on each component. Add global rules here only
    when they cannot reasonably be expressed at the component level. */
 
+/* Ground and foreground are published by applyVibe as CSS variables so the few
+   rules that genuinely must be global (the focus ring, the scrollbars) can read
+   the live theme. The fallbacks are the "Control Room" defaults. */
 html,
 body,
 #root {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-ui);
-  font-size: 14px;
+  background: var(--sw-paper, #0b0f16);
+  color: var(--sw-ink, #e8edf5);
+  font-family: 'IBM Plex Sans', 'Inter', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -30,7 +32,7 @@ body,
    unusable by keyboard; this is the single biggest accessibility fix available.
    Deliberately ink and not brand — brand reads as "selected", not "focused". */
 :focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid var(--sw-ink, #e8edf5);
   outline-offset: 2px;
 }
 
@@ -38,25 +40,14 @@ body,
    is swallowed by the adjacent tile. Flip those to an inset ring instead. */
 [data-sw-canvas-object]:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--focus-ring);
+  box-shadow: inset 0 0 0 2px var(--sw-ink, #e8edf5);
 }
 
-/* Controls do not inherit the page's face on their own. */
-button,
-input,
-select,
-textarea {
-  font-family: inherit;
-}
-
-::selection {
-  background: var(--sel-bg);
-}
-
-/* Scrollbars are chrome too: thin, and quiet until reached for. */
+/* Scrollbars are chrome too — a default light scrollbar on a near-black panel
+   is the loudest thing on the screen. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--sb-thumb) transparent;
+  scrollbar-color: var(--sw-line, #e8edf566) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -69,27 +60,27 @@ textarea {
 }
 
 *::-webkit-scrollbar-thumb {
-  background: var(--sb-thumb);
+  background: var(--sw-line, #e8edf566);
   border-radius: 999px;
   border: 3px solid transparent;
   background-clip: content-box;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: var(--sb-thumb-hov);
+  background: var(--sw-muted, #e8edf599);
   background-clip: content-box;
 }
 
 /* Canvas stage ground — a two-frequency blueprint grid (48px majors over 12px
-   minors). Lives here because it's a background-image
+   minors) drawn in ink at 6% / 2%. Lives here because it's a background-image
    pattern, which inline styles can't share without repeating the gradient
    strings at every stage. */
 .sw-stage-grid {
   background-image:
-    linear-gradient(to right, var(--stage-line) 1px, transparent 1px),
-    linear-gradient(var(--stage-line) 1px, transparent 1px),
-    linear-gradient(to right, var(--stage-line-sub) 1px, transparent 1px),
-    linear-gradient(var(--stage-line-sub) 1px, transparent 1px);
+    linear-gradient(to right, rgba(232, 237, 245, 0.06) 1px, transparent 1px),
+    linear-gradient(rgba(232, 237, 245, 0.06) 1px, transparent 1px),
+    linear-gradient(to right, rgba(232, 237, 245, 0.02) 1px, transparent 1px),
+    linear-gradient(rgba(232, 237, 245, 0.02) 1px, transparent 1px);
   background-size:
     48px 48px,
     48px 48px,
@@ -122,10 +113,10 @@ textarea {
 @keyframes sw-pulse-bottleneck {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(255, 59, 48, 0);
+    box-shadow: 0 0 0 0 rgba(255, 77, 85, 0);
   }
   50% {
-    box-shadow: 0 0 0 4px rgba(255, 59, 48, 0.3);
+    box-shadow: 0 0 0 4px rgba(255, 77, 85, 0.3);
   }
 }
 

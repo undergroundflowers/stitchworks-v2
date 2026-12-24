@@ -12,7 +12,7 @@
  * read on the row it is about and Apply sits beside the numbers behind it.
  */
 
-import { Navigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { LineScopePicker, LineSimEmpty, PageTitleBar, ViewSwitch } from '../components';
 import { OperatorLoadPanel } from '../components/OperatorLoadPanel';
 import { SW_COLORS } from '../design/tokens';
@@ -46,6 +46,7 @@ const MOVED_TO_REPORTS = new Set(['reports', 'stations']);
 const DEFAULT_TAB: InsightTab = 'queues';
 
 export function InsightsPage() {
+  const navigate = useNavigate();
   const { allLines, emptyReason, unassignedStationCount, runs, twin } = useLineSim();
   /**
    * The open tab lives in the URL, not in component state.
@@ -97,9 +98,10 @@ export function InsightsPage() {
           scopes every tab below, not any one of them. */}
       <PageTitleBar
         title="Statistics"
+        onBack={() => navigate('/')}
         center={<LineScopePicker lines={allLines} />}
         right={
-          // Table view / graph view. The same segmented control BUILD and RUN use
+          // Table view / graph view. The same orange pill BUILD and RUN use
           // for their views, icons only — the two shapes say what the words
           // did, and the tooltip still names each.
           <ViewSwitch<InsightTab>
@@ -114,7 +116,7 @@ export function InsightsPage() {
         }
       />
 
-      <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: '6px 20px 60px' }}>
+      <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: 24 }}>
       {tab === 'queues' && (
         <>
           <QueueIndexPage embedded />

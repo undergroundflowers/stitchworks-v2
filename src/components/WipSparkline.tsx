@@ -20,7 +20,7 @@
  */
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { SW_COLORS, SW_FONTS, SW_RADIUS } from '../design/tokens';
+import { SW_COLORS, SW_FONTS } from '../design/tokens';
 import { fmtTick, fmtTime, timeTicks } from './chart-axis';
 import type { HistoryPoint } from '../simulation';
 
@@ -62,7 +62,7 @@ export function WipSparkline({
   }, []);
 
   const enough = history.length >= 2;
-  const yLabel = yField === 'wip' ? 'WIP' : 'output/hr';
+  const yLabel = yField === 'wip' ? 'WIP' : 'OUT/hr';
 
   // Every sample is in play for the cursor, so the pointer handler needs the
   // same scales the marks use. Declared before the early return would be the
@@ -134,12 +134,13 @@ export function WipSparkline({
           fontFamily: SW_FONTS.mono,
           fontSize: 11,
           fontWeight: 700,
-          color: SW_COLORS.muted,
+          letterSpacing: '0.6px',
+          color: SW_COLORS.faint,
           border: `1px dashed ${SW_COLORS.line}`,
-          borderRadius: SW_RADIUS.sm,
+          borderRadius: 6,
         }}
       >
-        Warming up — run the sim to see {yLabel} history
+        WARMING UP — RUN THE SIM TO SEE {yLabel} HISTORY
       </div>
     );
   }
@@ -195,9 +196,9 @@ export function WipSparkline({
               dominantBaseline="middle"
               style={{
                 fontFamily: SW_FONTS.mono,
-                fontSize: 10.5,
+                fontSize: 10,
                 fontVariantNumeric: 'tabular-nums',
-                fill: SW_COLORS.muted,
+                fill: SW_COLORS.faint,
               }}
             >
               {v.toFixed(yDec)}
@@ -211,9 +212,10 @@ export function WipSparkline({
           transform={`translate(11 ${PAD.top + plotH / 2}) rotate(-90)`}
           textAnchor="middle"
           style={{
-            fontFamily: SW_FONTS.body,
-            fontSize: 10.5,
+            fontFamily: SW_FONTS.mono,
+            fontSize: 9,
             fontWeight: 700,
+            letterSpacing: '0.12em',
             fill: SW_COLORS.muted,
           }}
         >
@@ -245,9 +247,9 @@ export function WipSparkline({
               }
               style={{
                 fontFamily: SW_FONTS.mono,
-                fontSize: 10.5,
+                fontSize: 10,
                 fontVariantNumeric: 'tabular-nums',
-                fill: SW_COLORS.muted,
+                fill: SW_COLORS.faint,
               }}
             >
               {fmtTick(t, stepMin)}
@@ -304,7 +306,7 @@ export function WipSparkline({
             alignItems: 'baseline',
             gap: 6,
             padding: '3px 8px',
-            borderRadius: SW_RADIUS.sm,
+            borderRadius: 5,
             background: SW_COLORS.overlay,
             border: `1px solid ${SW_COLORS.lineSoft}`,
             fontFamily: SW_FONTS.mono,
@@ -318,7 +320,7 @@ export function WipSparkline({
           <span style={{ fontSize: 12, fontWeight: 700, color: SW_COLORS.ink }}>
             {fmtValue(active[yField])}
           </span>
-          <span style={{ fontSize: 10.5, color: SW_COLORS.muted }}>
+          <span style={{ fontSize: 10, color: SW_COLORS.muted }}>
             {yLabel} · t = {fmtTime(active.time)}
           </span>
         </div>
@@ -334,14 +336,15 @@ export function WipSparkline({
             pointerEvents: 'none',
             display: 'flex',
             gap: 10,
-            fontFamily: SW_FONTS.body,
-            fontSize: 10.5,
+            fontFamily: SW_FONTS.mono,
+            fontSize: 10,
             fontWeight: 700,
+            letterSpacing: '0.5px',
             color: SW_COLORS.muted,
           }}
         >
           <span>
-            Peak <span style={{ color: SW_COLORS.ink }}>{fmtValue(rawMax)}</span>
+            PEAK <span style={{ color: SW_COLORS.ink }}>{fmtValue(rawMax)}</span>
           </span>
           <span>
             NOW <span style={{ color: SW_COLORS.ink }}>{fmtValue(last[yField])}</span>
