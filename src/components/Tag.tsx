@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { SW_COLORS, SW_TYPE } from '../design/tokens';
+import { alpha, textTone } from '../design/color-utils';
 
 interface TagProps {
   children: ReactNode;
@@ -10,8 +11,8 @@ interface TagProps {
 }
 
 export function Tag({ children, color = SW_COLORS.ink, bg, soft, dot }: TagProps) {
-  const _bg = bg || (soft ? `${color}18` : color);
-  const _fg = soft ? color : '#fff';
+  const _bg = bg || (soft ? alpha(color, 0.09) : color);
+  const _fg = soft ? textTone(color) : color === SW_COLORS.warn ? SW_COLORS.onWarn : '#fff';
   return (
     <span
       style={{
@@ -34,7 +35,7 @@ export function Tag({ children, color = SW_COLORS.ink, bg, soft, dot }: TagProps
             width: 6,
             height: 6,
             borderRadius: '50%',
-            background: soft ? color : '#fff',
+            background: _fg,
           }}
         />
       )}

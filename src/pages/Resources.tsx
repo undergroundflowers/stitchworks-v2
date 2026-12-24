@@ -607,7 +607,7 @@ function OperationsPanel({ garments, initialGarmentId, openNewGarment }: Operati
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-            <strong style={{ color: SW_COLORS.warn }}>
+            <strong style={{ color: SW_COLORS.warnText }}>
               {importFailures.length} file{importFailures.length === 1 ? '' : 's'} skipped during import
             </strong>
             <Button variant="ghost" size="sm" onClick={() => setImportFailures([])}>Dismiss</Button>
@@ -778,7 +778,7 @@ function ImportPreviewModal({
         {preview.warnings.length > 0 && (
           <div style={{ padding: '8px 18px 0', display: 'flex', flexDirection: 'column', gap: 4 }}>
             {preview.warnings.map((w, i) => (
-              <div key={i} style={{ fontSize: 11, color: SW_COLORS.warn }}>⚠ {w}</div>
+              <div key={i} style={{ fontSize: 11, color: SW_COLORS.warnText }}>⚠ {w}</div>
             ))}
           </div>
         )}
@@ -987,7 +987,7 @@ function LayoutPreviewModal({
               <Tag soft>{`${binding.matched} of ${placement.stations.length} stations matched`}</Tag>
               <Tag soft>{`${binding.unplacedOps.length} bulletin operations with no station`}</Tag>
               {open.length > 0 && (
-                <span style={{ fontSize: 11, color: SW_COLORS.warn }}>
+                <span style={{ fontSize: 11, color: SW_COLORS.warnText }}>
                   {open.length} without an operation. {binding.matched > 0
                     ? 'They stay on the floor but out of the flow until you match them below.'
                     : 'Match at least one below, or the line runs at catalogue default cycles.'}
@@ -1000,7 +1000,7 @@ function LayoutPreviewModal({
               )}
             </>
           ) : (
-            <span style={{ fontSize: 11, color: SW_COLORS.warn }}>
+            <span style={{ fontSize: 11, color: SW_COLORS.warnText }}>
               No operation bulletin matched. Stations will run at catalogue default cycles.
             </span>
           )}
@@ -1018,7 +1018,7 @@ function LayoutPreviewModal({
         {preview.warnings.length > 0 && (
           <div style={{ padding: '8px 18px 0', display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 80, overflow: 'auto' }}>
             {preview.warnings.slice(0, 6).map((w, i) => (
-              <div key={i} style={{ fontSize: 11, color: SW_COLORS.warn }}>⚠ {w}</div>
+              <div key={i} style={{ fontSize: 11, color: SW_COLORS.warnText }}>⚠ {w}</div>
             ))}
             {preview.warnings.length > 6 && (
               <div style={{ fontSize: 11, color: SW_COLORS.muted }}>… and {preview.warnings.length - 6} more</div>
@@ -1103,7 +1103,7 @@ function LayoutPreviewModal({
                     </td>
                   )}
                   {stationSmv && (
-                    <td style={{ padding: '4px 8px', fontFamily: SW_FONTS.mono, fontSize: 11, color: stationSmv[i] == null ? SW_COLORS.warn : SW_COLORS.ink }}>
+                    <td style={{ padding: '4px 8px', fontFamily: SW_FONTS.mono, fontSize: 11, color: stationSmv[i] == null ? SW_COLORS.warnText : SW_COLORS.ink }}>
                       {stationSmv[i] == null ? '—' : stationSmv[i]!.toFixed(3)}
                     </td>
                   )}
@@ -1248,7 +1248,7 @@ const headerField: React.CSSProperties = {
   border: `1px solid ${SW_COLORS.line}`,
   background: SW_COLORS.paper,
   color: HEADER_FIELD_TEXT,
-  colorScheme: 'dark',
+  colorScheme: 'inherit',
   fontFamily: SW_FONTS.body,
   fontSize: 13,
   fontWeight: 700,

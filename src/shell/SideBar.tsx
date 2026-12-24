@@ -1,6 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SW_COLORS, SW_FONTS, SW_RADIUS } from '../design/tokens';
-import { alpha } from '../design/color-utils';
 import { DRILL_PARENTS, ROUTES, type RouteDef } from '../lib/routes';
 
 /** Fixed pixel width of the rail. Tuned so the icon + small label below it
@@ -15,9 +14,8 @@ export const SIDEBAR_WIDTH = 76;
  * FACTORY picker that already sits in the Builder top bar — same name, less
  * room, no way to act on it — so the rail is nav and nothing else.
  *
- * Dark like everything else now. The rail used to be the one inverted (light)
- * surface in the app, which made it the loudest element on screen — the
- * chrome should recede so the canvas is the brightest thing.
+ * It takes the same ground as the page's cards in either theme: the chrome
+ * should recede so the canvas is the brightest thing.
  *
  * Each tab used to carry hide and lock toggles, plus an overflow popover for
  * whatever had been hidden — roughly 320 lines of affordance. That made sense
@@ -65,11 +63,11 @@ export function SideBar() {
     <div
       style={{
         width: SIDEBAR_WIDTH,
-        background: SW_COLORS.paper,
-        color: SW_COLORS.ink,
+        background: SW_COLORS.rail,
+        color: SW_COLORS.railInk,
         display: 'flex',
         flexDirection: 'column',
-        borderRight: `1px solid ${SW_COLORS.lineSoft}`,
+        borderRight: `1px solid ${SW_COLORS.railLine}`,
         flexShrink: 0,
         height: '100%',
       }}
@@ -87,17 +85,17 @@ export function SideBar() {
         }}
       >
         <svg width="28" height="28" viewBox="0 0 32 32">
-          <rect x="2" y="2" width="28" height="28" rx="5" fill={SW_COLORS.brand} />
+          <rect x="2" y="2" width="28" height="28" rx="5" fill={SW_COLORS.brandFill} />
           <path
             d="M9 9 L23 9 M9 16 L23 16 M9 23 L23 23"
-            stroke={SW_COLORS.void}
+            stroke={SW_COLORS.onBrand}
             strokeWidth="2.4"
             strokeLinecap="square"
             strokeDasharray="2 2"
           />
           <path
             d="M9 9 Q9 16 23 16 Q23 23 9 23"
-            stroke={SW_COLORS.void}
+            stroke={SW_COLORS.onBrand}
             strokeWidth="2.4"
             fill="none"
             strokeLinecap="square"
@@ -105,7 +103,7 @@ export function SideBar() {
         </svg>
       </div>
 
-      <div style={{ height: 1, background: SW_COLORS.lineSoft, margin: '4px 10px 6px' }} />
+      <div style={{ height: 1, background: SW_COLORS.railLine, margin: '4px 10px 6px' }} />
 
       <div
         style={{
@@ -129,7 +127,7 @@ export function SideBar() {
       </div>
 
       {/* Help and Settings — pinned to the bottom, glyph only. */}
-      <div style={{ borderTop: `1px solid ${SW_COLORS.lineSoft}`, padding: '8px 6px 10px', display: 'flex', flexDirection: 'column', gap: 2 }}>
+      <div style={{ borderTop: `1px solid ${SW_COLORS.railLine}`, padding: '8px 6px 10px', display: 'flex', flexDirection: 'column', gap: 2 }}>
         <NavTile
           route={ROUTES.find((r) => r.id === 'help')!}
           active={currentRoute === 'help'}
@@ -167,23 +165,23 @@ function NavTile({ route, active, onNavigate, iconOnly = false }: NavTileProps) 
       title={route.label}
       onMouseEnter={(e) => {
         if (!active) {
-          e.currentTarget.style.background = SW_COLORS.steel;
-          e.currentTarget.style.color = SW_COLORS.ink;
+          e.currentTarget.style.background = SW_COLORS.railHover;
+          e.currentTarget.style.color = SW_COLORS.railInk;
         }
       }}
       onMouseLeave={(e) => {
         if (!active) {
           e.currentTarget.style.background = 'transparent';
-          e.currentTarget.style.color = alpha(SW_COLORS.ink, 0.75);
+          e.currentTarget.style.color = SW_COLORS.railText;
         }
       }}
       style={{
         width: '100%',
-        background: active ? SW_COLORS.brandLite : 'transparent',
+        background: active ? SW_COLORS.railActive : 'transparent',
         border: 'none',
         cursor: 'pointer',
         padding: iconOnly ? '8px 0' : '8px 0 6px',
-        color: active ? SW_COLORS.brandText : alpha(SW_COLORS.ink, 0.75),
+        color: active ? SW_COLORS.railActiveText : SW_COLORS.railText,
         fontFamily: SW_FONTS.mono,
         fontSize: 9,
         fontWeight: 600,
@@ -206,7 +204,7 @@ function NavTile({ route, active, onNavigate, iconOnly = false }: NavTileProps) 
             top: 8,
             bottom: 8,
             width: 3,
-            background: SW_COLORS.brand,
+            background: SW_COLORS.brandFill,
             borderRadius: 2,
           }}
         />

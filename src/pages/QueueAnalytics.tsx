@@ -36,6 +36,7 @@ import {
   type StationSeriesBasis,
 } from '../components';
 import { SW_COLORS, SW_FONTS, SW_RADIUS } from '../design/tokens';
+import { alpha } from '../design/color-utils';
 import type { StationView } from '../simulation';
 import { useLineSim } from '../simulation/useLineSim';
 import { useSimSession } from '../simulation/useSimSession';
@@ -146,7 +147,7 @@ export function QueueAnalyticsPage({ embedded = false }: QueueAnalyticsPageProps
           <button
             type="button"
             onClick={() => step(60)}
-            style={{ ...navBtn(), background: SW_COLORS.brand, color: SW_COLORS.paper, border: 'none' }}
+            style={{ ...navBtn(), background: SW_COLORS.brandFill, color: SW_COLORS.onBrand, border: 'none' }}
             title="Advance the sim by 1 hour"
           >
             +1 hr
@@ -307,7 +308,7 @@ function StationRow({
         padding: 12,
         border: `1px solid ${isBottleneck ? SW_COLORS.alarm : SW_COLORS.line}`,
         borderRadius: SW_RADIUS.md,
-        background: isBottleneck ? `${SW_COLORS.alarm}08` : SW_COLORS.paper,
+        background: isBottleneck ? alpha(SW_COLORS.alarm, 0.031) : SW_COLORS.paper,
       }}
     >
       <RowHeader
@@ -391,7 +392,7 @@ function RowHeader({
               fontSize: 10,
               fontWeight: 700,
               letterSpacing: '0.3px',
-              background: `${SW_COLORS.alarm}20`,
+              background: alpha(SW_COLORS.alarm, 0.13),
               color: SW_COLORS.alarm,
               fontFamily: SW_FONTS.mono,
             }}

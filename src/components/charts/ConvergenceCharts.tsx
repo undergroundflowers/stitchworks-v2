@@ -165,7 +165,7 @@ function ConvergenceChartBase({ station, history, metric }: ConvergenceChartProp
           style={{
             ...SW_TYPE.micro,
             marginLeft: 'auto',
-            color: converged ? SW_COLORS.ok : SW_COLORS.warn,
+            color: converged ? SW_COLORS.ok : SW_COLORS.warnText,
             fontWeight: 800,
           }}
         >
@@ -292,7 +292,7 @@ function BalkRatePanelBase({ station }: { station: StationView }) {
       <Readout
         label="Agreement"
         value={gap <= 0.1 ? 'converged' : `${(gap * 100).toFixed(0)}% off`}
-        accent={gap <= 0.1 ? SW_COLORS.ok : SW_COLORS.warn}
+        accent={gap <= 0.1 ? SW_COLORS.ok : SW_COLORS.warnText}
       />
     </div>
   );
@@ -336,7 +336,7 @@ function LittlesLawCheckBase({ station }: { station: StationView }) {
         <Readout
           label="Residual"
           value={holds ? 'holds' : `${(residual * 100).toFixed(0)}%`}
-          accent={holds ? SW_COLORS.ok : SW_COLORS.warn}
+          accent={holds ? SW_COLORS.ok : SW_COLORS.warnText}
         />
       </div>
       {!holds && (

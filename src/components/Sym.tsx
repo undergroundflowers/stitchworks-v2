@@ -74,7 +74,7 @@ export function FieldLabel({ quantity, name, showUnit = true, style }: FieldLabe
       {name ?? q.name}{' '}
       <Sym quantity={quantity} bracketed color={SW_COLORS.brandText} />
       {showUnit && q.unit ? (
-        <span style={{ textTransform: 'none', opacity: 0.7 }}> {q.unit}</span>
+        <span style={{ textTransform: 'none', opacity: 'var(--sw-hint-opacity)' }}> {q.unit}</span>
       ) : null}
     </span>
   );

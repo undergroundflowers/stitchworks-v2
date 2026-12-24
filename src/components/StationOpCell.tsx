@@ -86,7 +86,7 @@ export function StationOpCell({ operations, assigned, picked, suggestion, onPick
         </button>
       )}
       {assigned.length === 0 && !suggested && (
-        <span style={{ fontSize: 11, color: picked ? SW_COLORS.muted : SW_COLORS.warn }}>
+        <span style={{ fontSize: 11, color: picked ? SW_COLORS.muted : SW_COLORS.warnText }}>
           {picked ? 'No operation' : 'No match'}
         </span>
       )}
