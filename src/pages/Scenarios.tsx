@@ -1,4 +1,5 @@
 import { SW_COLORS, SW_FONTS, SW_RADIUS } from '../design/tokens';
+import { alpha } from '../design/color-utils';
 import { Card, Button, SectionHeader, ToggleGroup, Stat, EmptyState, useConfirm } from '../components';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -342,7 +343,7 @@ function CompareView({ scenarios, garments, onClearSelection, onPickMore }: Comp
                   : 0;
                 return (
                   <div key={scenarios[i].id} style={{ background: SW_COLORS.paper, border: `1px solid ${isBest ? row.color : SW_COLORS.line}`, borderRadius: SW_RADIUS.sm, padding: '8px 10px', position: 'relative', overflow: 'hidden' }}>
-                    <div style={{ position: 'absolute', left: 0, bottom: 0, width: `${w}%`, height: 4, background: isBest ? row.color : `${row.color}40` }}/>
+                    <div style={{ position: 'absolute', left: 0, bottom: 0, width: `${w}%`, height: 4, background: isBest ? row.color : alpha(row.color, 0.25) }}/>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
                       <span style={{ fontFamily: SW_FONTS.display, fontSize: 18, fontWeight: 900, color: isBest ? row.color : SW_COLORS.ink }}>
                         {row.format(v)}
@@ -363,7 +364,7 @@ function CompareView({ scenarios, garments, onClearSelection, onPickMore }: Comp
         })}
       </div>
 
-      <div style={{ marginTop: 18, padding: 12, background: SW_COLORS.brandLite, borderRadius: SW_RADIUS.sm, border: `1px solid ${SW_COLORS.brand}30`, fontSize: 12, color: SW_COLORS.ink, lineHeight: 1.5 }}>
+      <div style={{ marginTop: 18, padding: 12, background: SW_COLORS.brandLite, borderRadius: SW_RADIUS.sm, border: `1px solid ${alpha(SW_COLORS.brand, 0.19)}`, fontSize: 12, color: SW_COLORS.ink, lineHeight: 1.5 }}>
         <strong>Reading the comparison:</strong> each row is one KPI. The leader on that row gets the coloured border + "BEST" badge. Use this with the academic
         rubric — a layout/staffing change is "better" only when it wins on the KPIs that matter for the order, with statistically meaningful margin. Re-run a few
         seeds before declaring victory.

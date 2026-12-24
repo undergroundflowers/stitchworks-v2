@@ -42,7 +42,7 @@
  */
 
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { alpha } from '../design/color-utils';
+import { alpha, textTone } from '../design/color-utils';
 import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_SHADOWS } from '../design/tokens';
 import type { StationHistoryPoint, StationView } from '../simulation';
 import type { QuantityId } from '../simulation/notation';
@@ -416,7 +416,7 @@ export function StationTimeseriesChart({
   const axisPaintId = (id: StationScaleId) => `${paintId}-${id}`;
   const axisInk = (id: StationScaleId, members: StationMetric[]) =>
     members.length === 1
-      ? SW_COLORS[METRICS[members[0]].colorKey]
+      ? textTone(SW_COLORS[METRICS[members[0]].colorKey])
       : `url(#${CSS.escape(axisPaintId(id))})`;
 
   const cursorX = at == null ? 0 : xAt(history[at].time);
@@ -469,7 +469,7 @@ export function StationTimeseriesChart({
               .map((a) => (
                 <linearGradient key={a.id} id={axisPaintId(a.id)} x1="0" x2="1" y1="0" y2="0">
                   {a.members.flatMap((m, i) => {
-                    const color = SW_COLORS[METRICS[m].colorKey];
+                    const color = textTone(SW_COLORS[METRICS[m].colorKey]);
                     return [
                       <stop key={`${m}-a`} offset={i / a.members.length} stopColor={color} />,
                       <stop key={`${m}-b`} offset={(i + 1) / a.members.length} stopColor={color} />,
@@ -655,7 +655,7 @@ export function StationTimeseriesChart({
                 key={m}
                 quantity={METRICS[m].quantity}
                 size={11}
-                color={SW_COLORS[METRICS[m].colorKey]}
+                color={textTone(SW_COLORS[METRICS[m].colorKey])}
               />
             ))}
             <span>{SCALES[a.id].unit}</span>
@@ -723,7 +723,7 @@ export function StationTimeseriesChart({
 function ReadoutRow({ spec, value, target }: { spec: MetricSpec; value: string; target: number }) {
   return (
     <>
-      <Sym quantity={spec.quantity} color={SW_COLORS[spec.colorKey]} />
+      <Sym quantity={spec.quantity} color={textTone(SW_COLORS[spec.colorKey])} />
       <span style={{ fontWeight: 700, color: SW_COLORS.ink, textAlign: 'right' }}>{value}</span>
       <TargetText spec={spec} target={target} />
     </>
@@ -776,7 +776,7 @@ function ChartLegend({
                   fontWeight: 700,
                 }}
               >
-                {spec.caption} <Sym quantity={spec.quantity} bracketed color={color} />
+                {spec.caption} <Sym quantity={spec.quantity} bracketed color={textTone(color)} />
               </div>
               <div
                 style={{
@@ -885,7 +885,7 @@ export function StationMetricLegend({ active, onChange }: StationMetricLegendPro
             >
               <Swatch color={on ? color : SW_COLORS.faint} />
               <span>
-                {spec.caption} <Sym quantity={spec.quantity} bracketed color={on ? color : undefined} />
+                {spec.caption} <Sym quantity={spec.quantity} bracketed color={on ? textTone(color) : undefined} />
               </span>
             </button>
           );
@@ -957,7 +957,7 @@ export function StationMetricReadout({
         const ref = refs[m];
         return (
           <span key={m} style={{ display: 'inline-flex', alignItems: 'baseline', gap: 5 }}>
-            <Sym quantity={spec.quantity} color={SW_COLORS[spec.colorKey]} />
+            <Sym quantity={spec.quantity} color={textTone(SW_COLORS[spec.colorKey])} />
             <span style={{ fontWeight: 700, color: SW_COLORS.ink }}>
               {latest ? spec.fmt(valueOf(latest, spec, basis)) : '—'}
             </span>

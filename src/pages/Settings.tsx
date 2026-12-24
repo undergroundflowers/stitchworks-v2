@@ -1,4 +1,6 @@
 import { SW_COLORS, SW_FONTS, SW_RADIUS } from '../design/tokens';
+import { alpha } from '../design/color-utils';
+import { setTheme, useTheme, type Theme } from '../design/theme';
 import { Card, Button, SectionHeader, ToggleGroup, useConfirm } from '../components';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -12,6 +14,7 @@ export function SettingsPage() {
   const navigate = useNavigate();
   const project = useProject();
   const confirm = useConfirm();
+  const theme = useTheme();
   // Storage status for the PROJECT card footer — which backend persistence
   // is using (IndexedDB, or the localStorage fallback) and roughly how much
   // is stored. Fetched once on mount; IndexedDB reads are async.
@@ -198,7 +201,7 @@ export function SettingsPage() {
                                 color: SW_COLORS.brand,
                                 letterSpacing: '0.12em',
                                 padding: '1px 6px',
-                                border: `1px solid ${SW_COLORS.brand}55`,
+                                border: `1px solid ${alpha(SW_COLORS.brand, 0.33)}`,
                                 borderRadius: SW_RADIUS.sm,
                               }}
                             >
@@ -281,7 +284,7 @@ export function SettingsPage() {
                   alignSelf: 'center',
                   padding: '6px 10px',
                   borderRadius: SW_RADIUS.sm,
-                  background: importMsg.kind === 'ok' ? `${SW_COLORS.ok}20` : `${SW_COLORS.alarm}20`,
+                  background: importMsg.kind === 'ok' ? alpha(SW_COLORS.ok, 0.13) : alpha(SW_COLORS.alarm, 0.13),
                   color: importMsg.kind === 'ok' ? SW_COLORS.ok : SW_COLORS.alarm,
                   fontSize: 12, fontWeight: 700,
                 }}
@@ -292,6 +295,18 @@ export function SettingsPage() {
           </div>
           <div style={{ marginTop: 12, padding: 10, background: SW_COLORS.paperDeep, borderRadius: SW_RADIUS.sm, fontSize: 11, color: SW_COLORS.muted, lineHeight: 1.5 }}>
             Project + factory state auto-saves to your browser's local database (<code style={{ fontFamily: SW_FONTS.mono }}>{storageInfo?.backend ?? 'IndexedDB'}</code>{storageInfo ? ` · ~${storageInfo.kb < 1 ? '<1' : Math.round(storageInfo.kb).toLocaleString()} KB used` : ''}) on every change. Use Export to share or back up; Import restores from a <code style={{ fontFamily: SW_FONTS.mono }}>.swproj</code> JSON file.
+          </div>
+        </Card>
+
+        <Card padding={22} style={{ marginBottom: 14 }}>
+          <div style={{ fontFamily: SW_FONTS.display, fontSize: 14, fontWeight: 900, marginBottom: 14 }}>APPEARANCE</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '10px 0' }}>
+            <div style={{ flex: 1, fontSize: 13, fontWeight: 700 }}>Theme</div>
+            <ToggleGroup
+              value={theme}
+              onChange={(v) => setTheme(v as Theme)}
+              options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]}
+            />
           </div>
         </Card>
 

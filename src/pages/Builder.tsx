@@ -28,7 +28,7 @@ import {
 } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PML_CATEGORY_TINT, SW_COLORS, SW_CONTROL, SW_FONTS, SW_MOTION, SW_RADIUS, SW_SHADOWS, SW_TYPE } from '../design/tokens';
-import { alpha, contrastInk } from '../design/color-utils';
+import { alpha, textTone } from '../design/color-utils';
 import {
   Caret,
   Chevron,
@@ -262,9 +262,9 @@ function resolveFixture(catalogId: string): IsoFixture | undefined {
 // vibe system mutates the token objects in place, and a module-level const
 // would capture the pre-vibe values forever.
 const btnPrim = (): CSSProperties => ({
-  background: SW_COLORS.brand,
+  background: SW_COLORS.brandFill,
   border: 'none',
-  color: SW_COLORS.paper,
+  color: SW_COLORS.onBrand,
   padding: '6px 12px',
   fontFamily: SW_FONTS.display,
   fontSize: 11,
@@ -1704,12 +1704,12 @@ export function BuilderPage() {
                       : alpha(SW_COLORS.ok, 0.10),
                 borderColor:
                   errorCount > 0
-                    ? SW_COLORS.alarm + '55'
+                    ? alpha(SW_COLORS.alarm, 0.33)
                     : warnCount > 0
-                      ? SW_COLORS.warn + '55'
+                      ? alpha(SW_COLORS.warn, 0.33)
                       : SW_COLORS.okDeep,
                 color:
-                  errorCount > 0 ? SW_COLORS.alarm : warnCount > 0 ? SW_COLORS.warn : SW_COLORS.ok,
+                  errorCount > 0 ? SW_COLORS.alarm : warnCount > 0 ? SW_COLORS.warnText : SW_COLORS.ok,
                 fontFamily: SW_FONTS.mono,
                 fontSize: 10,
                 fontWeight: 800,
@@ -1785,7 +1785,7 @@ export function BuilderPage() {
                       }}
                       title={iss.wsId ? 'Click to select this block in the inspector' : undefined}
                     >
-                      <strong style={{ color: tone, fontFamily: SW_FONTS.mono, marginRight: 6 }}>
+                      <strong style={{ color: textTone(tone), fontFamily: SW_FONTS.mono, marginRight: 6 }}>
                         {glyph} {iss.level.toUpperCase()}
                       </strong>
                       {iss.message}
@@ -1902,9 +1902,9 @@ export function BuilderPage() {
             style={{
               ...btnPrim(),
               ...btnIcon(),
-              background: savedAt ? SW_COLORS.ok : SW_COLORS.brand,
+              background: savedAt ? SW_COLORS.ok : SW_COLORS.brandFill,
               border: 'none',
-              color: SW_COLORS.void,
+              color: savedAt ? SW_COLORS.paper : SW_COLORS.onBrand,
               transition: 'background 160ms',
             }}
             aria-label="Save"
@@ -1943,7 +1943,7 @@ export function BuilderPage() {
             style={{
               ...btnIcon(),
               color: activeScenarioId === null ? SW_COLORS.muted : SW_COLORS.alarm,
-              borderColor: activeScenarioId === null ? SW_COLORS.line : SW_COLORS.alarm + '60',
+              borderColor: activeScenarioId === null ? SW_COLORS.line : alpha(SW_COLORS.alarm, 0.38),
               cursor: activeScenarioId === null ? 'not-allowed' : 'pointer',
               opacity: activeScenarioId === null ? 0.55 : 1,
             }}
@@ -1982,8 +1982,8 @@ export function BuilderPage() {
                 disabled={!canSimulate}
                 style={{
                   ...btnPrim(),
-                  background: canSimulate ? SW_COLORS.brand : SW_COLORS.steel,
-                  color: canSimulate ? SW_COLORS.void : SW_COLORS.muted,
+                  background: canSimulate ? SW_COLORS.brandFill : SW_COLORS.steel,
+                  color: canSimulate ? SW_COLORS.onBrand : SW_COLORS.muted,
                   cursor: canSimulate ? 'pointer' : 'not-allowed',
                   opacity: canSimulate ? 1 : 0.65,
                 }}
@@ -2007,7 +2007,7 @@ export function BuilderPage() {
               style={{
                 background: activeScenarioId === bestScenario.id ? SW_COLORS.okDeep : alpha(SW_COLORS.ok, 0.10),
                 border: `1px solid ${SW_COLORS.okDeep}`,
-                color: activeScenarioId === bestScenario.id ? SW_COLORS.void : SW_COLORS.ok,
+                color: activeScenarioId === bestScenario.id ? SW_COLORS.paper : SW_COLORS.ok,
                 padding: '5px 9px',
                 fontFamily: SW_FONTS.display,
                 fontSize: 10,
@@ -2196,7 +2196,7 @@ export function BuilderPage() {
           overflow: 'hidden',
           // Void ground with a faint overhead glow — the SVG above it keeps
           // its background transparent so this vignette reads through.
-          background: `radial-gradient(120% 90% at 50% 12%, ${alpha(SW_COLORS.paperDeep, 0.55)} 0%, ${SW_COLORS.void} 70%)`,
+          background: `radial-gradient(120% 90% at 50% 12%, ${SW_COLORS.canvasHi} 0%, ${SW_COLORS.canvasLo} 70%)`,
           cursor: cam.spacePan
             ? (cam.panning ? 'grabbing' : 'grab')
             : cam.panning
@@ -2223,7 +2223,7 @@ export function BuilderPage() {
               left: 12,
               zIndex: 5,
               padding: '7px 11px',
-              background: SW_COLORS.paper + 'ee',
+              background: alpha(SW_COLORS.paper, 0.93),
               color: SW_COLORS.muted,
               border: `1px solid ${SW_COLORS.line}`,
               backdropFilter: 'blur(8px)',
@@ -2248,7 +2248,7 @@ export function BuilderPage() {
               left: 12,
               zIndex: 5,
               padding: '7px 11px',
-              background: SW_COLORS.paper + 'ee',
+              background: alpha(SW_COLORS.paper, 0.93),
               color: SW_COLORS.muted,
               border: `1px solid ${SW_COLORS.line}`,
               backdropFilter: 'blur(8px)',
@@ -2507,8 +2507,8 @@ export function BuilderPage() {
             style={{
               ...SW_TYPE.kicker,
               letterSpacing: '0.08em',
-              background: connect.on ? SW_COLORS.brand : 'transparent',
-              color: connect.on ? SW_COLORS.void : SW_COLORS.muted,
+              background: connect.on ? SW_COLORS.brandFill : 'transparent',
+              color: connect.on ? SW_COLORS.onBrand : SW_COLORS.muted,
               border: 'none',
               padding: '7px 13px',
               cursor: 'pointer',
@@ -2791,7 +2791,7 @@ function Palette(props: PaletteProps) {
         gridColumn: '1',
         gridRow: '2',
         borderRight: `1px solid ${SW_COLORS.line}`,
-        borderTop: `3px solid ${SW_COLORS.brand}`,
+        borderTop: `3px solid ${SW_COLORS.brandFill}`,
         background: SW_COLORS.steel,
         display: 'flex',
         flexDirection: 'column',
@@ -3403,7 +3403,7 @@ function CanvasSVG(props: CanvasSVGProps) {
           y={Math.min(selectRect.sy0, selectRect.sy1)}
           width={Math.abs(selectRect.sx1 - selectRect.sx0)}
           height={Math.abs(selectRect.sy1 - selectRect.sy0)}
-          fill={SW_COLORS.brand + '18'}
+          fill={alpha(SW_COLORS.brand, 0.09)}
           stroke={SW_COLORS.brand}
           strokeWidth={1 / Math.max(0.001, zoom)}
           strokeDasharray={`${4 / Math.max(0.001, zoom)} ${3 / Math.max(0.001, zoom)}`}
@@ -3568,7 +3568,7 @@ function SewingLineBand({
       <polygon
         points={ptsToStr([tl, tr, br, bl])}
         fill={accent}
-        fillOpacity={0.08}
+        style={{ fillOpacity: 'var(--sw-band-opacity)' }}
         stroke={accent}
         strokeOpacity={0.85}
         strokeWidth={1.6}
@@ -3623,7 +3623,7 @@ function ProcessLineBand({
         height={maxY - minY}
         rx={6}
         fill={accent}
-        fillOpacity={0.08}
+        style={{ fillOpacity: 'var(--sw-band-opacity)' }}
         stroke={accent}
         strokeOpacity={0.85}
         strokeWidth={1.6}
@@ -4136,7 +4136,7 @@ function WorkstationSprite({
             width={sharedOnDemand ? 74 : 44}
             height={14}
             rx={3}
-            fill={SW_COLORS.brand}
+            fill={SW_COLORS.brandFill}
             fillOpacity={0.95}
           />
           <text
@@ -4146,7 +4146,7 @@ function WorkstationSprite({
             fontFamily={SW_FONTS.mono}
             fontSize={9}
             fontWeight={800}
-            fill="#fff"
+            fill={SW_COLORS.onAction}
             style={{ letterSpacing: '0.05em' }}
           >
             {sharedOnDemand ? '⇄ ON DEMAND' : `⇄ ${sharedPct}%`}
@@ -6359,7 +6359,7 @@ function Inspector(props: InspectorProps) {
         gridColumn: '5',
         gridRow: '2',
         borderLeft: `1px solid ${SW_COLORS.line}`,
-        borderTop: `3px solid ${SW_COLORS.brand}`,
+        borderTop: `3px solid ${SW_COLORS.brandFill}`,
         background: SW_COLORS.steel,
         display: 'flex',
         flexDirection: 'column',
@@ -6919,7 +6919,7 @@ function BlockSection({
                   borderRadius: 4,
                 }}
               >
-                <block.spec.Icon size={16} color={contrastInk(catTint.stroke)} title={block.spec.label} />
+                <block.spec.Icon size={16} color={catTint.on} title={block.spec.label} />
               </span>
               <span style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0, textAlign: 'left' }}>
                 <span
@@ -7535,7 +7535,7 @@ function LensSection({ id, title, active, children }: { id: string; title: strin
       style={{
         marginTop: 12,
         padding: 10,
-        background: active ? SW_COLORS.brandLite + '60' : SW_COLORS.paperDeep,
+        background: active ? alpha(SW_COLORS.brandLite, 0.38) : SW_COLORS.paperDeep,
         borderRadius: 6,
         border: `1px solid ${active ? SW_COLORS.brand : SW_COLORS.line}`,
       }}
@@ -7779,7 +7779,7 @@ function IsoLegend({ lens, canvasMode }: { lens: Lens; canvasMode: CanvasMode })
         hint="Pieces move tied together, a bundle at a time."
       />
       <LegendRow
-        glyph={<CarrierGlyph letter="P" color={SW_COLORS.steel} width={1.6} />}
+        glyph={<CarrierGlyph letter="P" color={SW_COLORS.muted} width={1.6} />}
         label="P · piece"
         hint="One piece is passed on as soon as it is done."
       />
@@ -7947,8 +7947,8 @@ function ControlsMenu() {
           color: SW_COLORS.muted,
           letterSpacing: '0.12em',
           padding: '6px 10px',
-          background: SW_COLORS.paper + 'cc',
-          border: `1px solid ${open ? SW_COLORS.brand + '99' : SW_COLORS.line}`,
+          background: alpha(SW_COLORS.paper, 0.8),
+          border: `1px solid ${open ? alpha(SW_COLORS.brand, 0.6) : SW_COLORS.line}`,
           borderRadius: 6,
           cursor: 'pointer',
           textTransform: 'uppercase',
@@ -7972,7 +7972,7 @@ function ControlsMenu() {
           background: SW_COLORS.steel,
           backdropFilter: 'blur(8px)',
           WebkitBackdropFilter: 'blur(8px)',
-          border: open ? `1px solid ${SW_COLORS.brand}66` : '1px solid transparent',
+          border: open ? `1px solid ${alpha(SW_COLORS.brand, 0.4)}` : '1px solid transparent',
           borderRadius: 6,
           boxShadow: open ? SW_SHADOWS.hud : 'none',
           padding: open ? 4 : 0,
@@ -8007,7 +8007,7 @@ function ControlsMenu() {
               style={{
                 fontWeight: 800,
                 color: SW_COLORS.ink,
-                background: `${SW_COLORS.ink}0F`,
+                background: alpha(SW_COLORS.ink, 0.059),
                 border: `1px solid ${SW_COLORS.line}`,
                 borderRadius: 4,
                 padding: '2px 6px',

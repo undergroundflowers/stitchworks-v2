@@ -22,7 +22,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_TYPE } from '../design/tokens';
-import { alpha } from '../design/color-utils';
+import { alpha, textTone } from '../design/color-utils';
 import {
   CumulativeOutputChart,
   ThroughputChart,
@@ -581,7 +581,7 @@ export function LiveSimPage() {
     fontFamily: SW_FONTS.mono,
     fontSize: 13,
     fontWeight: 700,
-    colorScheme: 'dark',
+    colorScheme: 'inherit',
   };
 
   // The panel itself, handed to the dock. Two columns rather than the
@@ -810,11 +810,6 @@ export function LiveSimPage() {
         // takes every pixel that is left.
         display: 'flex',
         flexDirection: 'column',
-        // Dark ground. This read `background: ink / color: paper` from before
-        // the Control Room flip made `ink` the near-white and `paper` the
-        // near-black — which painted the whole HUD white-on-white. The
-        // `surface="dark"` children and `colorScheme: 'dark'` inputs below
-        // are the evidence of the original intent.
         background: SW_COLORS.paper,
         color: SW_COLORS.ink,
       }}
@@ -829,7 +824,7 @@ export function LiveSimPage() {
           display: 'flex',
           alignItems: 'center',
           gap: 14,
-          borderBottom: '1px solid #ffffff15',
+          borderBottom: `1px solid ${alpha(SW_COLORS.stageInk, 0.08)}`,
           flexWrap: 'nowrap',
           minWidth: 0,
         }}
@@ -990,9 +985,9 @@ export function LiveSimPage() {
                 fontSize: 10,
                 fontWeight: 900,
                 letterSpacing: '0.12em',
-                color: '#fff',
-                background: scopedLine ? SW_COLORS.brand : '#ffffff14',
-                border: `1px solid ${scopedLine ? SW_COLORS.brand : '#ffffff30'}`,
+                color: scopedLine ? SW_COLORS.onAction : SW_COLORS.stageInk,
+                background: scopedLine ? SW_COLORS.brandFill : alpha(SW_COLORS.stageInk, 0.08),
+                border: `1px solid ${scopedLine ? SW_COLORS.brand : alpha(SW_COLORS.stageInk, 0.19)}`,
                 borderRadius: SW_RADIUS.sm,
                 cursor: 'pointer',
               }}
@@ -1013,7 +1008,7 @@ export function LiveSimPage() {
           flex: 1,
           minHeight: 0,
           overflow: 'hidden',
-          background: 'radial-gradient(ellipse at 50% 30%, #182231 0%, #0a0d12 100%)',
+          background: `radial-gradient(ellipse at 50% 30%, ${SW_COLORS.stageHi} 0%, ${SW_COLORS.stageLo} 100%)`,
         }}
       >
         {view === 'iso' && (
@@ -1111,10 +1106,10 @@ export function LiveSimPage() {
                 alignItems: 'center',
                 gap: 8,
                 padding: '4px 10px',
-                background: '#0a0d12cc',
-                border: '1px solid #ffffff20',
+                background: alpha(SW_COLORS.stagePanel, 0.8),
+                border: `1px solid ${alpha(SW_COLORS.stageInk, 0.13)}`,
                 borderRadius: SW_RADIUS.sm,
-                color: '#fff',
+                color: SW_COLORS.stageInk,
                 fontFamily: SW_FONTS.mono,
                 fontSize: 10,
                 fontWeight: 900,
@@ -1125,7 +1120,7 @@ export function LiveSimPage() {
             >
               <span style={{ color: SW_COLORS.brand }}>▣</span>
               <span>STATS</span>
-              <Chevron open={hudOpen} color="#ffffff80" />
+              <Chevron open={hudOpen} color={SW_COLORS.stageText} />
             </button>
             {hudOpen && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -1263,8 +1258,8 @@ function PerLineStatsRow({
         display: 'flex',
         flexDirection: 'column',
         gap: 4,
-        background: '#0a0d12cc',
-        border: '1px solid #ffffff15',
+        background: alpha(SW_COLORS.stagePanel, 0.8),
+        border: `1px solid ${alpha(SW_COLORS.stageInk, 0.08)}`,
         borderRadius: SW_RADIUS.sm,
         padding: '6px 10px',
         backdropFilter: 'blur(6px)',
@@ -1275,7 +1270,7 @@ function PerLineStatsRow({
           fontFamily: SW_FONTS.mono,
           fontSize: 9,
           fontWeight: 800,
-          color: '#ffffff80',
+          color: SW_COLORS.stageText,
           letterSpacing: '0.2em',
         }}
       >
@@ -1309,7 +1304,7 @@ function PerLineStatsRow({
               />
               <span
                 style={{
-                  color: '#fff',
+                  color: SW_COLORS.stageInk,
                   fontWeight: 700,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
@@ -1343,11 +1338,11 @@ function PerLineCell({
 }) {
   return (
     <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-      <span style={{ color: '#ffffff60', fontSize: 9, fontWeight: 800, letterSpacing: '0.1em' }}>
+      <span style={{ color: SW_COLORS.stageText, fontSize: 9, fontWeight: 800, letterSpacing: '0.1em' }}>
         {label}
       </span>
-      <span style={{ color, fontWeight: 800 }}>{value}</span>
-      <span style={{ color: '#ffffff60', fontSize: 9 }}>{unit}</span>
+      <span style={{ color: textTone(color), fontWeight: 800 }}>{value}</span>
+      <span style={{ color: SW_COLORS.stageText, fontSize: 9 }}>{unit}</span>
     </div>
   );
 }
@@ -1357,19 +1352,19 @@ function SimHudStat({ label, value, unit, color, title }: SimHudStatProps) {
     <div
       title={title}
       style={{
-        background: '#ffffff08',
-        border: '1px solid #ffffff15',
+        background: SW_COLORS.stageCard,
+        border: `1px solid ${alpha(SW_COLORS.stageInk, 0.08)}`,
         borderRadius: SW_RADIUS.sm,
         padding: '8px 14px',
         minWidth: 120,
       }}
     >
-      <div style={{ fontFamily: SW_FONTS.mono, fontSize: 9, fontWeight: 700, color: '#ffffff80', letterSpacing: '1px' }}>
+      <div style={{ fontFamily: SW_FONTS.mono, fontSize: 9, fontWeight: 700, color: SW_COLORS.stageText, letterSpacing: '1px' }}>
         {label}
       </div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginTop: 2 }}>
-        <span style={{ fontFamily: SW_FONTS.display, fontSize: 22, fontWeight: 900, color }}>{value}</span>
-        <span style={{ fontSize: 10, color: '#ffffff80', fontFamily: SW_FONTS.mono, fontWeight: 600 }}>{unit}</span>
+        <span style={{ fontFamily: SW_FONTS.display, fontSize: 22, fontWeight: 900, color: textTone(color) }}>{value}</span>
+        <span style={{ fontSize: 10, color: SW_COLORS.stageText, fontFamily: SW_FONTS.mono, fontWeight: 600 }}>{unit}</span>
       </div>
     </div>
   );
@@ -1483,7 +1478,7 @@ function legendEntriesForView(view: SimView): SimLegendEntry[] {
           hint: 'Radial glow sized by utilisation × queue. Green → orange → red.',
         },
         {
-          glyph: <DotGlyph color="#fff" />,
+          glyph: <DotGlyph color={SW_COLORS.stageInk} />,
           label: 'Station marker',
           hint: 'White dot at the centre of each blob = the station\'s anchor point.',
         },
@@ -1715,19 +1710,19 @@ function PanZoomViewport({
 function IsoTableGlyph({ color }: { color: string }) {
   return (
     <svg width={32} height={24} viewBox="0 0 32 24">
-      <polygon points="6,18 16,22 26,18 16,14" fill={SW_PAL.cream} stroke="#0F1419" strokeWidth={0.5} />
-      <polygon points="6,18 16,14 16,8 6,12" fill={SW_PAL.creamLo} stroke="#0F1419" strokeWidth={0.5} />
-      <polygon points="26,18 16,14 16,8 26,12" fill={SW_PAL.cream} stroke="#0F1419" strokeWidth={0.5} />
-      <polygon points="10,10 16,12.4 22,10 16,7.6" fill={color} stroke="#0F1419" strokeWidth={0.5} />
-      <polygon points="10,10 16,7.6 16,3.6 10,6" fill={shade(color, -0.2)} stroke="#0F1419" strokeWidth={0.5} />
-      <polygon points="22,10 16,7.6 16,3.6 22,6" fill={color} stroke="#0F1419" strokeWidth={0.5} />
+      <polygon points="6,18 16,22 26,18 16,14" fill={SW_PAL.cream} stroke={SW_COLORS.spriteEdge} strokeWidth={0.5} />
+      <polygon points="6,18 16,14 16,8 6,12" fill={SW_PAL.creamLo} stroke={SW_COLORS.spriteEdge} strokeWidth={0.5} />
+      <polygon points="26,18 16,14 16,8 26,12" fill={SW_PAL.cream} stroke={SW_COLORS.spriteEdge} strokeWidth={0.5} />
+      <polygon points="10,10 16,12.4 22,10 16,7.6" fill={color} stroke={SW_COLORS.spriteEdge} strokeWidth={0.5} />
+      <polygon points="10,10 16,7.6 16,3.6 10,6" fill={shade(color, -0.2)} stroke={SW_COLORS.spriteEdge} strokeWidth={0.5} />
+      <polygon points="22,10 16,7.6 16,3.6 22,6" fill={color} stroke={SW_COLORS.spriteEdge} strokeWidth={0.5} />
     </svg>
   );
 }
 function DotGlyph({ color }: { color: string }) {
   return (
     <svg width={16} height={16} viewBox="0 0 16 16">
-      <circle cx={8} cy={8} r={4.5} fill={color} stroke="#0F1419" strokeWidth={0.8} />
+      <circle cx={8} cy={8} r={4.5} fill={color} stroke={SW_COLORS.spriteEdge} strokeWidth={0.8} />
     </svg>
   );
 }
@@ -1773,15 +1768,15 @@ function IsoOperatorBody({
       {/* Belt — thin contrast band where torso meets legs */}
       <rect x={-2.6} y={-1.9} width={5.2} height={0.8} fill={SW_COLORS.ink} />
       {/* Torso / shirt — main body block */}
-      <rect x={-3} y={-7} width={6} height={5.5} rx={0.9} fill={shirt} stroke="#0F1419" strokeWidth={0.5} />
+      <rect x={-3} y={-7} width={6} height={5.5} rx={0.9} fill={shirt} stroke={SW_COLORS.spriteEdge} strokeWidth={0.5} />
       {/* Solid side-shade on the left face of the torso (not opacity) */}
       <rect x={-3} y={-7} width={1.7} height={5.5} rx={0.9} fill={shirtDark} />
       {/* Collar V */}
       <polygon points="-1.3,-7 1.3,-7 0,-5.3" fill={shirtDark} />
       {/* Pocket — small light patch on the right face of the shirt */}
-      <rect x={0.6} y={-4.8} width={1.9} height={2.6} fill={shirtLite} stroke="#0F1419" strokeWidth={0.3} />
+      <rect x={0.6} y={-4.8} width={1.9} height={2.6} fill={shirtLite} stroke={SW_COLORS.spriteEdge} strokeWidth={0.3} />
       {/* Head (skin) */}
-      <circle cx={0} cy={-9.6} r={2.6} fill={SKIN} stroke="#0F1419" strokeWidth={0.5} />
+      <circle cx={0} cy={-9.6} r={2.6} fill={SKIN} stroke={SW_COLORS.spriteEdge} strokeWidth={0.5} />
       {/* Hair cap — rounded dome over the head */}
       <path d="M -2.4 -10 Q 0 -12.6 2.4 -10 L 2.4 -8.7 L -2.4 -8.7 Z" fill={HAIR} />
     </g>
@@ -1793,7 +1788,7 @@ function OperatorGlyph({ working }: { working: boolean }) {
   // just scaled to fit the 20×24 viewBox used by other legend glyphs.
   return (
     <svg width={20} height={24} viewBox="0 0 20 24">
-      <ellipse cx={10} cy={21} rx={6} ry={1.8} fill="#0F141955" />
+      <ellipse cx={10} cy={21} rx={6} ry={1.8} fill={alpha(SW_COLORS.spriteEdge, 0.33)} />
       <g transform="translate(10, 18) scale(1.35)">
         <IsoOperatorBody working={working} />
       </g>
@@ -1843,7 +1838,7 @@ function BottleneckGlyph() {
 function CardGlyph({ color }: { color: string }) {
   return (
     <svg width={30} height={22} viewBox="0 0 30 22">
-      <rect x={2} y={3} width={26} height={16} rx={3} fill={`${color}25`} stroke={color} strokeWidth={1.2} />
+      <rect x={2} y={3} width={26} height={16} rx={3} fill={alpha(color, 0.15)} stroke={color} strokeWidth={1.2} />
       <rect x={2} y={3} width={26} height={4} rx={3} fill={color} />
     </svg>
   );
@@ -1851,7 +1846,7 @@ function CardGlyph({ color }: { color: string }) {
 function ConveyorDotGlyph() {
   return (
     <svg width={32} height={16} viewBox="0 0 32 16">
-      <line x1={2} y1={8} x2={30} y2={8} stroke="#ffffff40" strokeWidth={1.5} strokeDasharray="3 2" />
+      <line x1={2} y1={8} x2={30} y2={8} stroke={alpha(SW_COLORS.stageInk, 0.25)} strokeWidth={1.5} strokeDasharray="3 2" />
       <circle cx={8} cy={8} r={2.5} fill={SW_COLORS.thread} />
       <circle cx={18} cy={8} r={2.5} fill={SW_COLORS.thread} opacity={0.8} />
       <circle cx={26} cy={8} r={2.5} fill={SW_COLORS.thread} opacity={0.6} />
@@ -1861,9 +1856,9 @@ function ConveyorDotGlyph() {
 function UtilBarGlyph() {
   return (
     <svg width={32} height={14} viewBox="0 0 32 14">
-      <rect x={2} y={5} width={28} height={4} fill="#ffffff20" />
+      <rect x={2} y={5} width={28} height={4} fill={alpha(SW_COLORS.stageInk, 0.13)} />
       <rect x={2} y={5} width={18} height={4} fill={SW_COLORS.ok} />
-      <text x={2} y={13} fontFamily={SW_FONTS.mono} fontSize={6} fill="#ffffff90" fontWeight={700}>
+      <text x={2} y={13} fontFamily={SW_FONTS.mono} fontSize={6} fill={SW_COLORS.stageText} fontWeight={700}>
         2/3
       </text>
     </svg>
@@ -1894,8 +1889,8 @@ function ArrowGlyph({ color }: { color: string }) {
 function DiamondGlyph() {
   return (
     <svg width={18} height={18} viewBox="0 0 18 18">
-      <circle cx={9} cy={9} r={7.5} fill="#ffffff22" />
-      <text x={9} y={12.5} textAnchor="middle" fontFamily={SW_FONTS.display} fontSize={12} fontWeight={900} fill="#fff">
+      <circle cx={9} cy={9} r={7.5} fill={alpha(SW_COLORS.stageInk, 0.13)} />
+      <text x={9} y={12.5} textAnchor="middle" fontFamily={SW_FONTS.display} fontSize={12} fontWeight={900} fill={SW_COLORS.stageInk}>
         ◆
       </text>
     </svg>
@@ -2225,7 +2220,7 @@ function SimIsoView({ stations, bottleneckOpIndex, simTime, floor, selectedOpId,
               y1={a.sy}
               x2={b.sx}
               y2={b.sy}
-              stroke="#ffffff30"
+              stroke={alpha(SW_COLORS.stageInk, 0.19)}
               strokeWidth={2.4}
               strokeDasharray="6 4"
               style={{ animation: 'sim-march 0.8s linear infinite' }}
@@ -2267,7 +2262,7 @@ function SimIsoView({ stations, bottleneckOpIndex, simTime, floor, selectedOpId,
                     strokeWidth={1.5}
                     style={{ animation: 'sim-ping 1.6s ease-out infinite', transformBox: 'fill-box', transformOrigin: 'center' }}
                   />
-                  <circle cx={bp.sx} cy={bp.sy} r={8} fill="#0F1419CC" stroke={SW_COLORS.alarm} strokeWidth={2} />
+                  <circle cx={bp.sx} cy={bp.sy} r={8} fill={alpha(SW_COLORS.stagePanel, 0.8)} stroke={SW_COLORS.alarm} strokeWidth={2} />
                   <text x={bp.sx} y={bp.sy + 3.5} textAnchor="middle" fontSize={10} fontWeight={800} fill={SW_COLORS.alarm}>!</text>
                 </g>
               );
@@ -2312,14 +2307,14 @@ function SimIsoView({ stations, bottleneckOpIndex, simTime, floor, selectedOpId,
           const p = isoProj(wx, wy, z);
           return (
             <g key={`bnd-${bnd.agentId}`} pointerEvents="none">
-              <ellipse cx={p.sx} cy={p.sy + 4} rx={5} ry={1.6} fill="#0F141944" />
+              <ellipse cx={p.sx} cy={p.sy + 4} rx={5} ry={1.6} fill={alpha(SW_COLORS.spriteEdge, 0.27)} />
               <rect
                 x={p.sx - 4}
                 y={p.sy - 4}
                 width={8}
                 height={8}
                 fill={fill}
-                stroke="#0F1419"
+                stroke={SW_COLORS.spriteEdge}
                 strokeWidth={0.6}
                 opacity={0.92}
               />
@@ -2328,7 +2323,7 @@ function SimIsoView({ stations, bottleneckOpIndex, simTime, floor, selectedOpId,
                 y1={p.sy - 4}
                 x2={p.sx + 3}
                 y2={p.sy - 4}
-                stroke="#0F1419"
+                stroke={SW_COLORS.spriteEdge}
                 strokeWidth={0.5}
                 opacity={0.7}
               />
@@ -2357,18 +2352,18 @@ function SimIsoView({ stations, bottleneckOpIndex, simTime, floor, selectedOpId,
             const p = isoProj(x, y, 0.3);
             return (
               <g key={`wip-${i}-${k}`} pointerEvents="none">
-                <ellipse cx={p.sx} cy={p.sy + 4} rx={5} ry={1.6} fill="#0F141944" />
+                <ellipse cx={p.sx} cy={p.sy + 4} rx={5} ry={1.6} fill={alpha(SW_COLORS.spriteEdge, 0.27)} />
                 <rect
                   x={p.sx - 4}
                   y={p.sy - 4}
                   width={8}
                   height={8}
                   fill={colors[(i + k) % colors.length]}
-                  stroke="#0F1419"
+                  stroke={SW_COLORS.spriteEdge}
                   strokeWidth={0.6}
                   opacity={0.92}
                 />
-                <line x1={p.sx - 3} y1={p.sy - 4} x2={p.sx + 3} y2={p.sy - 4} stroke="#0F1419" strokeWidth={0.5} opacity={0.7} />
+                <line x1={p.sx - 3} y1={p.sy - 4} x2={p.sx + 3} y2={p.sy - 4} stroke={SW_COLORS.spriteEdge} strokeWidth={0.5} opacity={0.7} />
               </g>
             );
           });
@@ -2444,7 +2439,7 @@ function IsoSewingStation({
             cy={c.sy - o.sy}
             rx={rx}
             ry={ry}
-            fill={`${SW_COLORS.brand}18`}
+            fill={alpha(SW_COLORS.brand, 0.09)}
             stroke={SW_COLORS.brand}
             strokeWidth={2.5}
             pointerEvents="none"
@@ -2491,7 +2486,7 @@ function IsoSewingStation({
             cy={a.sy - o.sy}
             r={2.4}
             fill={pipCol}
-            stroke="#0F1419"
+            stroke={SW_COLORS.spriteEdge}
             strokeWidth={0.5}
           />
         );
@@ -2515,14 +2510,14 @@ function IsoSewingStation({
         const bw = Math.max(84, Math.ceil(inner) + 20);
         return (
           <g transform={`translate(${p.sx}, ${p.sy})`} pointerEvents="none">
-            <rect x={-bw / 2} y={-32} width={bw} height={30} rx={4} fill="#0a0d12" stroke="#ffffff20" strokeWidth={1} />
+            <rect x={-bw / 2} y={-32} width={bw} height={30} rx={4} fill={SW_COLORS.stagePanel} stroke={alpha(SW_COLORS.stageInk, 0.13)} strokeWidth={1} />
             <text
               x={-bw / 2 + 10}
               y={-21}
               fontFamily={SW_FONTS.mono}
               fontSize={10}
               fontWeight={900}
-              fill="#fff"
+              fill={SW_COLORS.stageInk}
               letterSpacing="0.05em"
             >
               {nameText}
@@ -2548,7 +2543,7 @@ function IsoSewingStation({
               fontFamily={SW_FONTS.mono}
               fontSize={8}
               fontWeight={700}
-              fill={isHot ? SW_COLORS.alarm : '#ffffffaa'}
+              fill={isHot ? SW_COLORS.alarm : alpha(SW_COLORS.stageInk, 0.67)}
             >
               Q={s.queueLen} · {s.busy}/{s.serversTotal}
             </text>
@@ -2604,7 +2599,7 @@ function IsoSewingStation({
               cy={3}
               rx={Math.abs(stride) > 0.2 ? 7 : 6}
               ry={2.4}
-              fill="#0F141944"
+              fill={alpha(SW_COLORS.spriteEdge, 0.27)}
             />
             {/* Carried bundle — small fabric square the worker brings to the
                 machine on the way out and returns empty-handed. Only visible
@@ -2616,7 +2611,7 @@ function IsoSewingStation({
                 width={6}
                 height={4}
                 fill={SW_COLORS.thread}
-                stroke="#0F1419"
+                stroke={SW_COLORS.spriteEdge}
                 strokeWidth={0.4}
                 opacity={0.95}
                 transform={`translate(${stride * 0.3}, 0)`}
@@ -2722,7 +2717,7 @@ function IsoAmbientBlock({ amb }: { amb: AmbientLayout }) {
   const h = Math.max(0.2, Math.min(amb.base.h, 1.6));
 
   return (
-    <g transform={`translate(${origin.sx}, ${origin.sy})`} opacity={0.78} pointerEvents="none">
+    <g transform={`translate(${origin.sx}, ${origin.sy})`} style={{ opacity: 'var(--sw-ambient-3d)' }} pointerEvents="none">
       {/* Shadow under the block — sells the height. */}
       {(() => {
         const c = isoProj(amb.w / 2, amb.d / 2, 0);
@@ -2733,7 +2728,7 @@ function IsoAmbientBlock({ amb }: { amb: AmbientLayout }) {
             cy={c.sy - o.sy + 3}
             rx={amb.w * 14}
             ry={amb.d * 6}
-            fill="#0F141955"
+            fill={alpha(SW_COLORS.spriteEdge, 0.33)}
           />
         );
       })()}
@@ -2819,7 +2814,7 @@ function SimTopView({ stations, bottleneckOpIndex, simTime, floor, selectedOpId,
         const o = flatProj(a.gx, a.gy);
         const mark = stationMark(a.catalogId);
         return (
-          <g key={`amb-${a.wsId}`} transform={`translate(${o.sx}, ${o.sy})`} opacity={0.5} pointerEvents="none">
+          <g key={`amb-${a.wsId}`} transform={`translate(${o.sx}, ${o.sy})`} style={{ opacity: 'var(--sw-ambient-2d)' }} pointerEvents="none">
             <StationGlyph
               {...mark}
               label={mark.code || mark.markCode ? undefined : a.name}
@@ -2846,7 +2841,7 @@ function SimTopView({ stations, bottleneckOpIndex, simTime, floor, selectedOpId,
                 y1={a.sy}
                 x2={b.sx}
                 y2={b.sy}
-                stroke="#ffffff25"
+                stroke={alpha(SW_COLORS.stageInk, 0.15)}
                 strokeWidth={3}
                 strokeDasharray="6 6"
                 style={{ animation: 'sim-march 1s linear infinite' }}
@@ -2950,7 +2945,7 @@ function SimTopView({ stations, bottleneckOpIndex, simTime, floor, selectedOpId,
                 x={0}
                 y={-12}
                 textAnchor="middle"
-                fill={isHot ? SW_COLORS.alarm : '#ffffffcc'}
+                fill={isHot ? SW_COLORS.alarm : alpha(SW_COLORS.stageInk, 0.8)}
                 fontFamily={SW_FONTS.mono}
                 fontSize={10}
                 fontWeight={900}
@@ -2962,7 +2957,7 @@ function SimTopView({ stations, bottleneckOpIndex, simTime, floor, selectedOpId,
                 x={0}
                 y={-2}
                 textAnchor="middle"
-                fill="#ffffff80"
+                fill={SW_COLORS.stageText}
                 fontFamily={SW_FONTS.mono}
                 fontSize={8}
                 fontWeight={700}
@@ -3041,7 +3036,7 @@ function SimHeatView({ stations, bottleneckOpIndex, floor }: SimViewProps) {
             cy={p.sy}
             r={HEAT_BLOB_CELLS * FLAT_CELL}
             fill={`url(#sim-heat-${c.cellKey ?? c.s.opId}-${i})`}
-            style={{ mixBlendMode: 'screen' }}
+            style={{ mixBlendMode: 'var(--sw-heat-blend)' as CSSProperties['mixBlendMode'], opacity: 'var(--sw-heat-opacity)' }}
           />
         );
       })}
@@ -3053,19 +3048,19 @@ function SimHeatView({ stations, bottleneckOpIndex, floor }: SimViewProps) {
         const p = flatProj(c.gx + c.w / 2, c.gy + c.d / 2);
         return (
           <g key={`mk-${i}`} transform={`translate(${p.sx}, ${p.sy})`}>
-            <circle r={5} fill={isHot ? SW_COLORS.alarm : '#fff'} opacity={0.9} />
+            <circle r={5} fill={isHot ? SW_COLORS.alarm : SW_COLORS.stageInk} opacity={0.9} />
             <text
               y={-14}
               textAnchor="middle"
               fontFamily={SW_FONTS.mono}
               fontSize={9}
               fontWeight={800}
-              fill={isHot ? SW_COLORS.alarm : '#ffffffcc'}
+              fill={isHot ? SW_COLORS.alarm : alpha(SW_COLORS.stageInk, 0.8)}
               letterSpacing="0.05em"
             >
               {stationLabel(s)}
             </text>
-            <text y={20} textAnchor="middle" fontFamily={SW_FONTS.mono} fontSize={8} fill="#ffffff80">
+            <text y={20} textAnchor="middle" fontFamily={SW_FONTS.mono} fontSize={8} fill={SW_COLORS.stageText}>
               Q={s.queueLen} · {s.busy}/{s.serversTotal}
             </text>
           </g>
@@ -3159,7 +3154,7 @@ function SimLogicView({ stations, bottleneckOpIndex, simTime }: SimViewProps) {
   // dashed stroke so the path stays legible on the dark grid.
   function connectorColor(i: number): string {
     const s = stations[i];
-    if (!s) return '#ffffff80';
+    if (!s) return alpha(SW_COLORS.stageInk, 0.5);
     if (i === bottleneckOpIndex && s.queueLen > 0) return SW_COLORS.alarm;
     const occ = s.serversTotal > 0 ? s.busy / s.serversTotal : 0;
     if (occ >= 0.85) return SW_COLORS.warn;
@@ -3264,7 +3259,7 @@ function SimLogicView({ stations, bottleneckOpIndex, simTime }: SimViewProps) {
               width={CARD_W}
               height={CARD_H}
               rx={8}
-              fill="#0a0d12"
+              fill={SW_COLORS.stagePanel}
               stroke={isHot ? SW_COLORS.alarm : accent}
               strokeWidth={isHot ? 3 : 1.5}
             />
@@ -3277,7 +3272,7 @@ function SimLogicView({ stations, bottleneckOpIndex, simTime }: SimViewProps) {
               fontFamily={SW_FONTS.display}
               fontSize={13}
               fontWeight={900}
-              fill="#fff"
+              fill={SW_COLORS.stageInk}
               letterSpacing="0.08em"
             >
               {stationLabel(s)}
@@ -3296,7 +3291,7 @@ function SimLogicView({ stations, bottleneckOpIndex, simTime }: SimViewProps) {
               fontFamily={SW_FONTS.mono}
               fontSize={11}
               fontWeight={900}
-              fill="#fff"
+              fill={SW_COLORS.stageInk}
               letterSpacing="0.1em"
             >
               {cardAsset.glyph} {cardAsset.label}
@@ -3315,7 +3310,7 @@ function SimLogicView({ stations, bottleneckOpIndex, simTime }: SimViewProps) {
                 fontFamily={SW_FONTS.body}
                 fontSize={12}
                 fontWeight={700}
-                fill="#fff"
+                fill={SW_COLORS.stageInk}
               >
                 {s.opName.length > 30 ? s.opName.slice(0, 28) + '…' : s.opName}
               </text>
@@ -3327,7 +3322,7 @@ function SimLogicView({ stations, bottleneckOpIndex, simTime }: SimViewProps) {
               fontFamily={SW_FONTS.mono}
               fontSize={10}
               fontWeight={700}
-              fill="#ffffff80"
+              fill={SW_COLORS.stageText}
               letterSpacing="0.05em"
             >
               SMV {s.smv.toFixed(2)} min
@@ -3354,7 +3349,7 @@ function SimLogicView({ stations, bottleneckOpIndex, simTime }: SimViewProps) {
               fontFamily={SW_FONTS.mono}
               fontSize={9}
               fontWeight={800}
-              fill="#ffffff80"
+              fill={SW_COLORS.stageText}
               letterSpacing="0.15em"
             >
               THROUGHPUT (PCS/HR)
@@ -3368,7 +3363,7 @@ function SimLogicView({ stations, bottleneckOpIndex, simTime }: SimViewProps) {
               fontFamily={SW_FONTS.mono}
               fontSize={9}
               fontWeight={800}
-              fill="#ffffff90"
+              fill={SW_COLORS.stageText}
               letterSpacing="0.1em"
             >
               UTIL
@@ -3380,11 +3375,11 @@ function SimLogicView({ stations, bottleneckOpIndex, simTime }: SimViewProps) {
               fontFamily={SW_FONTS.mono}
               fontSize={11}
               fontWeight={800}
-              fill={utilCol}
+              fill={textTone(utilCol)}
             >
               {Math.round(occupancy * 100)}%
             </text>
-            <rect x={14} y={136} width={CARD_W - 28} height={6} rx={3} fill="#ffffff15" />
+            <rect x={14} y={136} width={CARD_W - 28} height={6} rx={3} fill={alpha(SW_COLORS.stageInk, 0.08)} />
             <rect
               x={14}
               y={136}
@@ -3396,14 +3391,14 @@ function SimLogicView({ stations, bottleneckOpIndex, simTime }: SimViewProps) {
 
             {/* Bottom metric tiles — Queue & Busy/Servers, each with a label. */}
             <g transform={`translate(14, ${CARD_H - 50})`}>
-              <rect width={(CARD_W - 38) / 2} height={36} rx={4} fill="#ffffff08" />
+              <rect width={(CARD_W - 38) / 2} height={36} rx={4} fill={alpha(SW_COLORS.stageInk, 0.031)} />
               <text
                 x={10}
                 y={14}
                 fontFamily={SW_FONTS.mono}
                 fontSize={8}
                 fontWeight={800}
-                fill="#ffffff80"
+                fill={SW_COLORS.stageText}
                 letterSpacing="0.1em"
               >
                 QUEUE
@@ -3414,7 +3409,7 @@ function SimLogicView({ stations, bottleneckOpIndex, simTime }: SimViewProps) {
                 fontFamily={SW_FONTS.mono}
                 fontSize={14}
                 fontWeight={900}
-                fill={queueOver ? SW_COLORS.alarm : '#fff'}
+                fill={queueOver ? SW_COLORS.alarm : SW_COLORS.stageInk}
               >
                 {s.queueLen}
               </text>
@@ -3425,20 +3420,20 @@ function SimLogicView({ stations, bottleneckOpIndex, simTime }: SimViewProps) {
                 fontFamily={SW_FONTS.mono}
                 fontSize={9}
                 fontWeight={700}
-                fill="#ffffff70"
+                fill={SW_COLORS.stageText}
               >
                 pcs
               </text>
             </g>
             <g transform={`translate(${14 + (CARD_W - 38) / 2 + 10}, ${CARD_H - 50})`}>
-              <rect width={(CARD_W - 38) / 2} height={36} rx={4} fill="#ffffff08" />
+              <rect width={(CARD_W - 38) / 2} height={36} rx={4} fill={alpha(SW_COLORS.stageInk, 0.031)} />
               <text
                 x={10}
                 y={14}
                 fontFamily={SW_FONTS.mono}
                 fontSize={8}
                 fontWeight={800}
-                fill="#ffffff80"
+                fill={SW_COLORS.stageText}
                 letterSpacing="0.1em"
               >
                 BUSY / SERVERS
@@ -3449,7 +3444,7 @@ function SimLogicView({ stations, bottleneckOpIndex, simTime }: SimViewProps) {
                 fontFamily={SW_FONTS.mono}
                 fontSize={14}
                 fontWeight={900}
-                fill="#fff"
+                fill={SW_COLORS.stageInk}
               >
                 {s.busy}/{s.serversTotal}
               </text>
@@ -3642,7 +3637,7 @@ function SewingLinesScope({
         // shorthand itself, and mixing the two makes React warn about
         // conflicting style properties on rerender.
         triggerStyle={{
-          border: `1px solid ${factoryActive ? '#ffffff20' : accent}`,
+          border: `1px solid ${factoryActive ? alpha(SW_COLORS.stageInk, 0.13) : accent}`,
           background: factoryActive ? 'transparent' : alpha(accent, 0.15),
         }}
       />

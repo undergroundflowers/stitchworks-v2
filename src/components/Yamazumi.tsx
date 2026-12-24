@@ -1,5 +1,5 @@
 import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_TYPE } from '../design/tokens';
-import { alpha } from '../design/color-utils';
+import { alpha, textTone } from '../design/color-utils';
 import { MACHINE_CATALOG, type MachineCategory } from '../domain/machines';
 import type { BalanceStation } from '../domain/line-balance';
 
@@ -325,7 +325,7 @@ function ReferenceLine({
           fontFamily: SW_FONTS.mono,
           fontSize: 10,
           fontWeight: 800,
-          color,
+          color: textTone(color),
           zIndex: 3,
           background: alpha(SW_COLORS.paper, 0.75),
           padding: '0 4px',
@@ -433,7 +433,7 @@ function Bar({
           display: 'flex',
           alignItems: 'flex-end',
           justifyContent: 'center',
-          color: SW_COLORS.paper,
+          color: barColor === SW_COLORS.brandFill ? SW_COLORS.onBrand : SW_COLORS.paper,
           fontFamily: SW_FONTS.mono,
           fontSize: 8,
           fontWeight: 800,
@@ -500,7 +500,7 @@ function ServersStepper({
           fontFamily: SW_FONTS.mono,
           fontSize: 10,
           fontWeight: 800,
-          color: st.staffed !== st.servers ? SW_COLORS.warn : SW_COLORS.muted,
+          color: st.staffed !== st.servers ? SW_COLORS.warnText : SW_COLORS.muted,
           minWidth: 10,
           textAlign: 'center',
           cursor: 'help',
@@ -566,7 +566,7 @@ const LEGEND: { cat: MachineCategory; label: string }[] = [
 
 function colorForCategory(cat: MachineCategory | undefined): string {
   switch (cat) {
-    case 'sewing':     return SW_COLORS.brand;
+    case 'sewing':     return SW_COLORS.brandFill;
     case 'manual':     return SW_COLORS.muted;
     case 'pressing':   return SW_COLORS.thread;
     case 'inspection': return SW_COLORS.bobbin;
@@ -574,6 +574,6 @@ function colorForCategory(cat: MachineCategory | undefined): string {
     case 'cutting':    return SW_COLORS.fabric;
     case 'spreading':  return SW_COLORS.fabric;
     case 'embroidery': return SW_COLORS.trim;
-    default:           return SW_COLORS.steel;
+    default:           return SW_COLORS.faint;
   }
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { SW_COLORS, SW_CONTROL, SW_FONTS, SW_MOTION, SW_RADIUS, SW_SHADOWS, SW_TYPE } from '../design/tokens';
-import { alpha } from '../design/color-utils';
+import { alpha, textTone } from '../design/color-utils';
 import { Icon } from './Icon';
 import { StageOverlay } from './StageOverlay';
 
@@ -142,12 +142,12 @@ function RoundButton({
         border: brand ? 'none' : `1px solid ${lit ? SW_COLORS.ink : SW_COLORS.line}`,
         background: brand
           ? hov
-            ? SW_COLORS.brandDeep
-            : SW_COLORS.brand
+            ? SW_COLORS.brandFillHover
+            : SW_COLORS.brandFill
           : lit
             ? SW_COLORS.steelLite
             : 'transparent',
-        color: brand ? SW_COLORS.void : lit ? SW_COLORS.ink : SW_COLORS.muted,
+        color: brand ? SW_COLORS.onBrand : lit ? SW_COLORS.ink : SW_COLORS.muted,
         boxShadow: brand ? `0 0 0 4px ${alpha(SW_COLORS.brand, 0.14)}` : 'none',
         transition: `background ${SW_MOTION.instant}ms linear, color ${SW_MOTION.instant}ms linear, border-color ${SW_MOTION.instant}ms linear`,
       }}
@@ -322,7 +322,7 @@ export function SimTransportDock({
               animation: playing ? 'sim-pulse 1s infinite' : undefined,
             }}
           />
-          <span style={{ ...SW_TYPE.micro, letterSpacing: '0.16em', color: statusTone }}>
+          <span style={{ ...SW_TYPE.micro, letterSpacing: '0.16em', color: textTone(statusTone) }}>
             {playing ? 'RUNNING' : 'PAUSED'}
           </span>
         </div>
@@ -398,7 +398,7 @@ export function SimTransportDock({
               style={{
                 height: '100%',
                 width: `${Math.max(0, Math.min(100, progressPct))}%`,
-                background: SW_COLORS.brand,
+                background: SW_COLORS.brandFill,
                 transition: `width ${SW_MOTION.base}ms linear`,
               }}
             />

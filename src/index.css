@@ -2,17 +2,15 @@
    applied via inline styles on each component. Add global rules here only
    when they cannot reasonably be expressed at the component level. */
 
-/* Ground and foreground are published by applyVibe as CSS variables so the few
-   rules that genuinely must be global (the focus ring, the scrollbars) can read
-   the live theme. The fallbacks are the "Control Room" defaults. */
+/* Colours come from the theme variables in design/theme.css. */
 html,
 body,
 #root {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: var(--sw-paper, #0b0f16);
-  color: var(--sw-ink, #e8edf5);
+  background: var(--sw-paper);
+  color: var(--sw-ink);
   font-family: 'IBM Plex Sans', 'Inter', system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -32,7 +30,7 @@ body,
    unusable by keyboard; this is the single biggest accessibility fix available.
    Deliberately ink and not brand — brand reads as "selected", not "focused". */
 :focus-visible {
-  outline: 2px solid var(--sw-ink, #e8edf5);
+  outline: 2px solid var(--sw-ink);
   outline-offset: 2px;
 }
 
@@ -40,14 +38,14 @@ body,
    is swallowed by the adjacent tile. Flip those to an inset ring instead. */
 [data-sw-canvas-object]:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--sw-ink, #e8edf5);
+  box-shadow: inset 0 0 0 2px var(--sw-ink);
 }
 
-/* Scrollbars are chrome too — a default light scrollbar on a near-black panel
-   is the loudest thing on the screen. */
+/* Scrollbars are chrome too — the browser default is louder than anything
+   it scrolls. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--sw-line, #e8edf566) transparent;
+  scrollbar-color: var(--sw-line) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -60,14 +58,14 @@ body,
 }
 
 *::-webkit-scrollbar-thumb {
-  background: var(--sw-line, #e8edf566);
+  background: var(--sw-line);
   border-radius: 999px;
   border: 3px solid transparent;
   background-clip: content-box;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: var(--sw-muted, #e8edf599);
+  background: var(--sw-muted);
   background-clip: content-box;
 }
 
@@ -77,10 +75,10 @@ body,
    strings at every stage. */
 .sw-stage-grid {
   background-image:
-    linear-gradient(to right, rgba(232, 237, 245, 0.06) 1px, transparent 1px),
-    linear-gradient(rgba(232, 237, 245, 0.06) 1px, transparent 1px),
-    linear-gradient(to right, rgba(232, 237, 245, 0.02) 1px, transparent 1px),
-    linear-gradient(rgba(232, 237, 245, 0.02) 1px, transparent 1px);
+    linear-gradient(to right, color-mix(in srgb, var(--sw-ink) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--sw-ink) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to right, color-mix(in srgb, var(--sw-ink) 2%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--sw-ink) 2%, transparent) 1px, transparent 1px);
   background-size:
     48px 48px,
     48px 48px,
@@ -113,10 +111,10 @@ body,
 @keyframes sw-pulse-bottleneck {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(255, 77, 85, 0);
+    box-shadow: 0 0 0 0 transparent;
   }
   50% {
-    box-shadow: 0 0 0 4px rgba(255, 77, 85, 0.3);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--sw-alarm) 30%, transparent);
   }
 }
 

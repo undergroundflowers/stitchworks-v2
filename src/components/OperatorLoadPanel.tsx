@@ -14,7 +14,7 @@
  */
 
 import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_TYPE } from '../design/tokens';
-import { alpha } from '../design/color-utils';
+import { alpha, textTone } from '../design/color-utils';
 import type { Twin } from '../domain/twin';
 import type { OperatorObserved } from '../simulation/pml-engine';
 import type { SimRunSlot } from '../simulation/useSimSession';
@@ -198,7 +198,7 @@ function OperatorRow({
           fontFamily: SW_FONTS.mono,
           fontSize: 12,
           fontWeight: 700,
-          color,
+          color: textTone(color),
           textAlign: 'right',
         }}
       >

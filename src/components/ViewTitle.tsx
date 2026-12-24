@@ -30,7 +30,7 @@ export function ViewTitle({ title, surface = 'light' }: ViewTitleProps) {
         fontWeight: 900,
         letterSpacing: '-0.01em',
         lineHeight: 1.1,
-        color: surface === 'dark' ? '#fff' : SW_COLORS.ink,
+        color: surface === 'dark' ? SW_COLORS.stageInk : SW_COLORS.ink,
       }}
     >
       {title}

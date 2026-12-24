@@ -1,5 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { SW_COLORS, SW_RADIUS, SW_TYPE } from '../design/tokens';
+import { alpha } from '../design/color-utils';
 
 export type ButtonVariant =
   | 'primary'
@@ -34,13 +35,13 @@ function variantColors(
 ): { bg: string; fg: string; bgHov: string; border: string } {
   switch (variant) {
     case 'primary':
-      return { bg: SW_COLORS.brand, fg: '#fff', bgHov: SW_COLORS.brandDeep, border: 'transparent' };
+      return { bg: SW_COLORS.brandFill, fg: SW_COLORS.onAction, bgHov: SW_COLORS.brandFillHover, border: 'transparent' };
     case 'secondary':
       return { bg: SW_COLORS.paper, fg: SW_COLORS.ink, bgHov: SW_COLORS.paperDeep, border: SW_COLORS.line };
     case 'ghost':
       return { bg: 'transparent', fg: SW_COLORS.ink, bgHov: SW_COLORS.paperDeep, border: 'transparent' };
     case 'dark':
-      return { bg: SW_COLORS.ink, fg: SW_COLORS.paper, bgHov: SW_COLORS.steel, border: 'transparent' };
+      return { bg: SW_COLORS.ink, fg: SW_COLORS.paper, bgHov: alpha(SW_COLORS.ink, 0.85), border: 'transparent' };
     case 'success':
       return { bg: SW_COLORS.ok, fg: '#fff', bgHov: SW_COLORS.okDeep, border: 'transparent' };
     case 'danger':

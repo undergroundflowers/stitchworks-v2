@@ -1,12 +1,17 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
+import './design/theme.css';
 import './index.css';
 import App from './App.tsx';
 import { ErrorBoundary, ToastProvider, ConfirmProvider } from './components';
+import { startTheme } from './design/theme';
 import { startFileLinkTracking } from './store/fileLink';
 import { startScenarioRunSaving } from './simulation/scenario-runs';
 import { startCroppedTextMarquee } from './lib/croppedTextMarquee';
+
+// Show the saved theme (light unless the user picked dark).
+startTheme();
 
 // Restore which .swproj file the open factory is linked to, and watch for edits.
 startFileLinkTracking();

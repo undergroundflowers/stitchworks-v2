@@ -116,9 +116,9 @@ export function HelpDot({
           padding: 0,
           borderRadius: 9,
           cursor: 'pointer',
-          background: open ? SW_COLORS.brand : 'transparent',
+          background: open ? SW_COLORS.brandFill : 'transparent',
           color: open
-            ? SW_COLORS.paper
+            ? SW_COLORS.onBrand
             : hover
               ? SW_COLORS.ink
               : SW_COLORS.muted,
