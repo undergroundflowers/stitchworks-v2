@@ -298,6 +298,20 @@ function advanceSlot(slot: SimRunSlot, target: number): void {
   slot.state = state;
 }
 
+/** Move every session to one frame, with fresh identities so subscribers
+ *  notice. Sessions share a clock, so whatever moves it must move them all. */
+function advanceSessions(
+  sessions: Record<string, SimSession>,
+  frame: number,
+): Record<string, SimSession> {
+  const next: Record<string, SimSession> = {};
+  for (const [k, s] of Object.entries(sessions)) {
+    for (const r of s.runs) advanceSlot(r, frame);
+    next[k] = { ...s, runs: [...s.runs] };
+  }
+  return next;
+}
+
 /** Evict least-recently-registered sessions beyond the cap. Object key order
  *  is insertion order, so the tail is the most recent. */
 function prune(sessions: Record<string, SimSession>, keep: string): Record<string, SimSession> {
@@ -355,8 +369,9 @@ export const useSimSession = create<SimSessionState>()((set, get) => ({
       };
 
       set((prev) => {
-        // Only the FIRST session to load positions the clock; after that the
-        // shared pointer is wherever the user left it.
+        // A session only positions the clock while it is still parked at the
+        // start; after that the shared pointer is wherever the user left it.
+        // A run that has just started playing is at 0 too, and is left alone.
         //
         // 'steady' parks at the end of the run rather than at the warm-up
         // boundary. Parking exactly ON the boundary makes the post-warm-up
@@ -364,14 +379,19 @@ export const useSimSession = create<SimSessionState>()((set, get) => ({
         // indistinguishable from the "no numbers" bug it was meant to fix.
         const parkAt = opts?.parkAt ?? 'steady';
         const frame =
-          prev.frame > 0
+          prev.frame > 0 || prev.playing
             ? prev.frame
             : parkAt === 'start'
               ? 0
               : maxFrame;
         for (const r of runs) advanceSlot(r, frame);
+        // When this moves the clock, the sessions already loaded have to come
+        // with it. Left behind, the Sim floor showed 0 s while the clock stood
+        // at the end of the shift, and PLAY had nowhere to go.
+        const others =
+          frame === prev.frame ? prev.sessions : advanceSessions(prev.sessions, frame);
         return {
-          sessions: prune({ ...prev.sessions, [key]: session }, key),
+          sessions: prune({ ...others, [key]: session }, key),
           frame,
           status: 'ready',
           error: null,
@@ -391,12 +411,7 @@ export const useSimSession = create<SimSessionState>()((set, get) => ({
     if (next === frame) return;
     // Every cached session tracks the shared clock. Advancing one that isn't
     // currently on screen costs O(stations) and keeps it ready to resume.
-    const nextSessions: Record<string, SimSession> = {};
-    for (const [k, s] of Object.entries(sessions)) {
-      for (const r of s.runs) advanceSlot(r, next);
-      nextSessions[k] = { ...s, runs: [...s.runs] };
-    }
-    set({ frame: next, sessions: nextSessions });
+    set({ frame: next, sessions: advanceSessions(sessions, next) });
   },
 
   step: (frames) => get().setFrame(get().frame + frames),
@@ -406,7 +421,16 @@ export const useSimSession = create<SimSessionState>()((set, get) => ({
     set({ playing: false });
   },
 
-  setPlaying: (playing) => set({ playing }),
+  setPlaying: (playing) => {
+    // Playing a finished shift replays it. Without the rewind the clock is
+    // already at its limit, so it would read RUNNING and never move.
+    if (playing) {
+      const s = get();
+      const end = selectMaxFrame(s);
+      if (end > 0 && s.frame >= end) s.setFrame(0);
+    }
+    set({ playing });
+  },
   setSpeed: (speed) => set({ speed: Math.max(0, speed) }),
   setFloorKey: (floorKey) => set({ floorKey }),
 }));

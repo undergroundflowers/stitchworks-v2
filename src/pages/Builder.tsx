@@ -94,6 +94,7 @@ import type {
   Operator,
   SewingLine,
   LinePolicy,
+  Twin,
 } from '../domain/twin';
 import {
   DEFAULT_LINE_POLICY,
@@ -425,7 +426,7 @@ export function BuilderPage() {
   const removeLine = useTwin((s) => s.removeLine);
   const setLineForWorkstations = useTwin((s) => s.setLineForWorkstations);
   const addWorkstation = useTwin((s) => s.addWorkstation);
-  const moveWorkstation = useTwin((s) => s.moveWorkstation);
+  const moveWorkstations = useTwin((s) => s.moveWorkstations);
   const updateWorkstation = useTwin((s) => s.updateWorkstation);
   const setProcessPositions = useTwin((s) => s.setProcessPositions);
   const removeWorkstation = useTwin((s) => s.removeWorkstation);
@@ -1229,6 +1230,27 @@ export function BuilderPage() {
   const zoomRef = useRef(zoom);
   zoomRef.current = zoom;
 
+  /** A station drag in flight: which stations, and how many cells they have
+   *  moved. Held here rather than written to the twin on every mouse move, so
+   *  one drag is one undo step and one save. */
+  const [floorDrag, setFloorDrag] = useState<
+    { ids: ReadonlySet<string>; dx: number; dy: number } | null
+  >(null);
+  /** The twin as the floor draws it: the real one, with any stations being
+   *  dragged shown where the pointer has them. */
+  const floorTwin = useMemo<Twin>(() => {
+    if (!floorDrag) return twin;
+    const { ids, dx, dy } = floorDrag;
+    return {
+      ...twin,
+      workstations: twin.workstations.map((w) =>
+        ids.has(w.id)
+          ? { ...w, position: { x: w.position.x + dx, y: w.position.y + dy } }
+          : w,
+      ),
+    };
+  }, [twin, floorDrag]);
+
   const startEntityDrag = useCallback(
     (kind: 'ws', id: string, e: React.MouseEvent) => {
       e.stopPropagation();
@@ -1269,6 +1291,7 @@ export function BuilderPage() {
       if (wsSnap.length === 0) return;
 
       let moved = false;
+      let last = { dx: 0, dy: 0 };
       function onMove(ev: MouseEvent) {
         const sx = (ev.clientX - startX) / zoomRef.current;
         const sy = (ev.clientY - startY) / zoomRef.current;
@@ -1277,18 +1300,26 @@ export function BuilderPage() {
         const dy = Math.round(delta.y);
         if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 3) return;
         moved = true;
-        for (const s of wsSnap) {
-          moveWorkstation(s.id, { x: s.x0 + dx, y: s.y0 + dy });
-        }
+        // Stations snap to cells, so most mouse moves change nothing.
+        if (dx === last.dx && dy === last.dy) return;
+        last = { dx, dy };
+        setFloorDrag({ ids, dx, dy });
       }
       function onUp() {
         window.removeEventListener('mousemove', onMove);
         window.removeEventListener('mouseup', onUp);
+        setFloorDrag(null);
+        moveWorkstations(
+          wsSnap.map((s) => ({
+            wsId: s.id,
+            position: { x: s.x0 + last.dx, y: s.y0 + last.dy },
+          })),
+        );
       }
       window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseup', onUp);
     },
-    [moveWorkstation, proj],
+    [moveWorkstations, proj],
   );
 
   // ── Select / Copy / Paste ──────────────────────────────────────────────────
@@ -2306,7 +2337,7 @@ export function BuilderPage() {
             }}
           >
             <CanvasSVG
-              twin={twin}
+              twin={floorTwin}
               lens={lens}
               hoverCell={hoverCell}
               drop={drop}

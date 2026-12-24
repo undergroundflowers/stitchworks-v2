@@ -185,8 +185,9 @@ export interface TwinState {
   }) => string;
   updateWorkstation: (id: string, patch: Partial<Omit<Workstation, 'id'>>) => void;
   removeWorkstation: (id: string) => void;
-  /** Move a workstation to a new world position. */
-  moveWorkstation: (id: string, position: Vec2) => void;
+  /** Move workstations to new world positions, as one undo step. Entries that
+   *  change nothing are ignored, and no history is written if none do. */
+  moveWorkstations: (entries: { wsId: string; position: Vec2 }[]) => void;
   /** Bulk-write freeform PROCESS-canvas positions (block.processPos) in a
    *  single undo step. Used by the process view for drag-commit and the
    *  "Auto-arrange" action. Ensures a block override exists (pinning the
@@ -699,10 +700,21 @@ export const useTwin = create<TwinState>()(
           })),
         ),
 
-      moveWorkstation: (id, position) =>
-        set((s) =>
-          patchWorkstation(s, id, (w) => ({ ...w, position: { ...position } })),
-        ),
+      moveWorkstations: (entries) =>
+        set((s) => {
+          const byId = new Map(entries.map((e) => [e.wsId, e.position]));
+          const moves = (w: Workstation) => {
+            const p = byId.get(w.id);
+            return !!p && (p.x !== w.position.x || p.y !== w.position.y);
+          };
+          if (!selectActiveTwin(s).workstations.some(moves)) return s;
+          return updateActive(s, (twin) => ({
+            ...twin,
+            workstations: twin.workstations.map((w) =>
+              moves(w) ? { ...w, position: { ...byId.get(w.id)! } } : w,
+            ),
+          }));
+        }),
 
       setProcessPositions: (entries) =>
         set((s) =>
@@ -1149,7 +1161,7 @@ export const useTwin = create<TwinState>()(
           addWorkstation: get().addWorkstation,
           updateWorkstation: get().updateWorkstation,
           removeWorkstation: get().removeWorkstation,
-          moveWorkstation: get().moveWorkstation,
+          moveWorkstations: get().moveWorkstations,
           setProcessPositions: get().setProcessPositions,
           rotateWorkstation: get().rotateWorkstation,
           duplicateWorkstation: get().duplicateWorkstation,
