@@ -19,7 +19,7 @@
  * efficiency); the views are pure visualisations of `SimState.stations`.
  */
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_TYPE } from '../design/tokens';
 import { alpha } from '../design/color-utils';
@@ -161,6 +161,20 @@ interface SimHudStatProps {
   color: string;
   /** Hover explanation, for a tile whose number needs one. */
   title?: string;
+}
+
+/** Whether the run is playing, for the looping marks drawn on the floor. */
+const SimPlayingContext = createContext(false);
+
+/**
+ * An endless SVG `<animate>` that only exists while the run plays.
+ *
+ * A looping animation repaints the whole floor every frame, so a paused screen
+ * kept the computer as busy as a running one. The CSS loops are held by the
+ * `sim-paused` class on the page; SMIL ignores CSS, so these are left out.
+ */
+function LoopAnimate(props: React.SVGProps<SVGAnimateElement>) {
+  return useContext(SimPlayingContext) ? <animate {...props} repeatCount="indefinite" /> : null;
 }
 
 export function LiveSimPage() {
@@ -782,7 +796,9 @@ export function LiveSimPage() {
   const efficiencyPct = Math.round(state.utilization * 100);
 
   return (
+    <SimPlayingContext value={playing}>
     <div
+      className={playing ? undefined : 'sim-paused'}
       style={{
         width: '100%',
         height: '100%',
@@ -1218,11 +1234,13 @@ export function LiveSimPage() {
       </div>
 
       <style>{`
+        .sim-paused * { animation-play-state: paused !important; }
         @keyframes sim-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
         @keyframes sim-march { to { stroke-dashoffset: -16; } }
         @keyframes sim-ping { 0% { opacity: 0.55; transform: scale(1); } 100% { opacity: 0; transform: scale(2.1); } }
       `}</style>
     </div>
+    </SimPlayingContext>
   );
 }
 
@@ -1787,8 +1805,8 @@ function PulseRingGlyph() {
     <svg width={24} height={24} viewBox="0 0 24 24">
       <circle cx={12} cy={12} r={5} fill={SW_COLORS.bobbin} stroke="#fff" strokeWidth={1} />
       <circle cx={12} cy={12} r={9} fill="none" stroke={SW_COLORS.brand} strokeWidth={1.2} opacity={0.7}>
-        <animate attributeName="r" values="8;10;8" dur="1.2s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0.7;0.3;0.7" dur="1.2s" repeatCount="indefinite" />
+        <LoopAnimate attributeName="r" values="8;10;8" dur="1.2s" />
+        <LoopAnimate attributeName="opacity" values="0.7;0.3;0.7" dur="1.2s" />
       </circle>
     </svg>
   );
@@ -1814,7 +1832,7 @@ function BottleneckGlyph() {
   return (
     <svg width={20} height={20} viewBox="0 0 20 20">
       <circle cx={10} cy={10} r={7} fill={SW_COLORS.alarm}>
-        <animate attributeName="r" values="6;8;6" dur="0.9s" repeatCount="indefinite" />
+        <LoopAnimate attributeName="r" values="6;8;6" dur="0.9s" />
       </circle>
       <text x={10} y={13.5} textAnchor="middle" fontFamily={SW_FONTS.display} fontSize={11} fontWeight={900} fill="#fff">
         !
@@ -2410,7 +2428,7 @@ function IsoSewingStation({
             opacity={0.85}
             pointerEvents="none"
           >
-            <animate attributeName="opacity" values="0.85;0.35;0.85" dur="0.9s" repeatCount="indefinite" />
+            <LoopAnimate attributeName="opacity" values="0.85;0.35;0.85" dur="0.9s" />
           </ellipse>
         );
       })()}
@@ -2656,7 +2674,7 @@ function IsoSewingStation({
         return (
           <g transform={`translate(${p.sx}, ${p.sy})`} pointerEvents="none">
             <circle r={7} fill={SW_COLORS.alarm}>
-              <animate attributeName="r" values="7;10;7" dur="0.8s" repeatCount="indefinite" />
+              <LoopAnimate attributeName="r" values="7;10;7" dur="0.8s" />
             </circle>
             <text x={0} y={3} textAnchor="middle" fontFamily={SW_FONTS.display} fontSize={10} fontWeight={900} fill="#fff">
               !
@@ -2956,7 +2974,7 @@ function SimTopView({ stations, bottleneckOpIndex, simTime, floor, selectedOpId,
             {isHot && (
               <g transform={`translate(${W + 8}, ${-8})`} pointerEvents="none">
                 <circle r={6} fill={SW_COLORS.alarm}>
-                  <animate attributeName="r" values="6;9;6" dur="0.8s" repeatCount="indefinite" />
+                  <LoopAnimate attributeName="r" values="6;9;6" dur="0.8s" />
                 </circle>
                 <text y={3.5} textAnchor="middle" fill="#fff" fontFamily={SW_FONTS.display} fontSize={9} fontWeight={900}>
                   !
@@ -3441,7 +3459,7 @@ function SimLogicView({ stations, bottleneckOpIndex, simTime }: SimViewProps) {
             {isHot && (
               <g transform={`translate(${CARD_W - 18}, 16)`} pointerEvents="none">
                 <circle r={9} fill="#fff" opacity={0.18}>
-                  <animate attributeName="r" values="9;14;9" dur="0.9s" repeatCount="indefinite" />
+                  <LoopAnimate attributeName="r" values="9;14;9" dur="0.9s" />
                 </circle>
                 <text
                   textAnchor="middle"
