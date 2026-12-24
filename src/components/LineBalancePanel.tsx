@@ -587,7 +587,7 @@ const SEVERITY_STYLE: Record<
   { bar: string; chip: string; chipText: string; label: string }
 > = {
   critical:    { bar: SW_COLORS.alarm, chip: SW_COLORS.alarm,     chipText: SW_COLORS.paper, label: 'CRITICAL' },
-  warn:        { bar: SW_COLORS.warn,  chip: SW_COLORS.warn,      chipText: SW_COLORS.paper, label: 'WARN' },
+  warn:        { bar: SW_COLORS.warn,  chip: SW_COLORS.warn,      chipText: SW_COLORS.onWarn, label: 'WARN' },
   opportunity: { bar: SW_COLORS.brand, chip: SW_COLORS.brand,     chipText: SW_COLORS.paper, label: 'OPPORTUNITY' },
   info:        { bar: SW_COLORS.faint, chip: SW_COLORS.paperEdge, chipText: SW_COLORS.muted, label: 'INFO' },
 };

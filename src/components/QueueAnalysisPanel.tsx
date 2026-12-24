@@ -186,7 +186,7 @@ export function QueueAnalysisPanel({ station, onChange }: QueueAnalysisPanelProp
               ? SW_COLORS.paperDeep
               : alpha(SW_COLORS.alarm, 0.1),
             borderLeft: `3px solid ${analytical.isStable ? SW_COLORS.line : SW_COLORS.alarm}`,
-            border: `1px solid ${alpha(analytical.isStable ? SW_COLORS.line : SW_COLORS.alarm, 0.5)}`,
+            border: `1px solid ${analytical.isStable ? SW_COLORS.line : alpha(SW_COLORS.alarm, 0.5)}`,
             borderRadius: SW_RADIUS.sm,
             padding: '10px 12px',
             fontSize: 12,
@@ -232,7 +232,7 @@ function StabilityDot({ color, label }: { color: string; label: string }) {
           height: 10,
           borderRadius: '50%',
           background: color,
-          boxShadow: `0 0 0 3px ${color}22`,
+          boxShadow: `0 0 0 3px ${alpha(color, 0.13)}`,
         }}
       />
       <span

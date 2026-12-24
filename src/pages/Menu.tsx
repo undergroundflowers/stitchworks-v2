@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, Button, Chevron, Tag, Logo, Icon, useConfirm } from '../components';
 import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_TYPE } from '../design/tokens';
+import { alpha } from '../design/color-utils';
 import { useTwin, selectActiveTwin } from '../store/twin';
 import {
   useProject,
@@ -185,8 +186,8 @@ export function MenuPage() {
     <div style={{
       width: '100%', height: '100%',
       background: `
-        radial-gradient(circle at 20% 20%, ${SW_COLORS.brandLite}40 0%, transparent 50%),
-        radial-gradient(circle at 80% 80%, #4F7CFF18 0%, transparent 50%),
+        radial-gradient(circle at 20% 20%, ${alpha(SW_COLORS.brandLite, 0.25)} 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, ${alpha(SW_COLORS.bobbin, 0.09)} 0%, transparent 50%),
         ${SW_COLORS.paper}
       `,
       overflow: 'auto',
@@ -256,7 +257,7 @@ export function MenuPage() {
               style={{
                 padding: '8px 12px',
                 borderRadius: SW_RADIUS.sm,
-                background: importMsg.kind === 'ok' ? `${SW_COLORS.ok}20` : `${SW_COLORS.alarm}20`,
+                background: importMsg.kind === 'ok' ? alpha(SW_COLORS.ok, 0.13) : alpha(SW_COLORS.alarm, 0.13),
                 color: importMsg.kind === 'ok' ? SW_COLORS.ok : SW_COLORS.alarm,
                 fontFamily: SW_FONTS.mono,
                 fontSize: 11,

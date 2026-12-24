@@ -38,7 +38,7 @@ import {
 } from '../components';
 import type { QuantityId } from '../simulation/notation';
 import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_TYPE } from '../design/tokens';
-import { alpha } from '../design/color-utils';
+import { alpha, textTone, wellText } from '../design/color-utils';
 import {
   describeDistShape,
   meanOf,
@@ -226,7 +226,7 @@ export function QueueIndexPage({ embedded = false }: QueueIndexPageProps = {}) {
           <button
             type="button"
             onClick={() => step(60)}
-            style={{ ...navBtn(), background: SW_COLORS.brand, color: SW_COLORS.paper, border: 'none' }}
+            style={{ ...navBtn(), background: SW_COLORS.brandFill, color: SW_COLORS.onBrand, border: 'none' }}
             title="Advance sim by 1 hour"
           >
             +1 hr
@@ -975,7 +975,7 @@ function RhoCell({ value, stable }: { value: number; stable: boolean }) {
           />
         ))}
       </span>
-      <span style={{ flex: 'none', minWidth: 52, textAlign: 'right', color, fontWeight: 700 }}>
+      <span style={{ flex: 'none', minWidth: 52, textAlign: 'right', color: textTone(color), fontWeight: 700 }}>
         {text}
         {!stable && <span style={{ marginLeft: 4 }}>✕</span>}
       </span>
@@ -1073,7 +1073,7 @@ function Tag({ color, children }: { color: string; children: React.ReactNode }) 
         letterSpacing: '0.3px',
         flex: 'none',
         background: alpha(color, 0.13),
-        color,
+        color: wellText(color),
         fontFamily: SW_FONTS.mono,
       }}
     >

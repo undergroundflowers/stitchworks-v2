@@ -18,6 +18,7 @@ import {
   type StationSeriesBasis,
 } from './StationTimeseriesChart';
 import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_TYPE } from '../design/tokens';
+import { textTone } from '../design/color-utils';
 import { meanOf, type StationHistoryPoint, type StationView } from '../simulation';
 import type { QuantityId } from '../simulation/notation';
 import type { QueueFinding } from '../domain/queue-advisor';
@@ -375,12 +376,12 @@ function VerdictRow({
       </div>
       <div style={right}>{row.fmt(row.sim)}</div>
       <div style={{ ...right, color: SW_COLORS.muted }}>{row.fmt(row.theory)}</div>
-      <div style={{ ...right, color }}>
+      <div style={{ ...right, color: textTone(color) }}>
         {Number.isFinite(row.gap) && row.gap !== 0
           ? `${row.gap > 0 ? '+' : ''}${(row.gap * 100).toFixed(0)}%`
           : '—'}
       </div>
-      <div style={{ color, fontWeight: 600 }}>{label}</div>
+      <div style={{ color: textTone(color), fontWeight: 600 }}>{label}</div>
     </>
   );
 }

@@ -19,7 +19,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_SHADOWS, SW_TYPE, SW_Z } from '../design/tokens';
-import { alpha } from '../design/color-utils';
+import { alpha, textTone, wellText } from '../design/color-utils';
 import {
   describePatch,
   type FindingSeverity,
@@ -68,7 +68,7 @@ function SeverityChip({ severity }: { severity: FindingSeverity }) {
         lineHeight: 1.3,
         whiteSpace: 'nowrap',
         background: alpha(sev.color, 0.16),
-        color: sev.color,
+        color: wellText(sev.color),
       }}
     >
       {sev.label}
@@ -389,7 +389,7 @@ function LineRemarkText({
   return (
     <span style={{ ...SW_TYPE.body, flex: 1, minWidth: 0, color: SW_COLORS.ink }}>
       <strong style={{ fontWeight: 600 }}>{title}</strong>
-      <span style={{ color: arrow, fontFamily: SW_FONTS.mono, margin: '0 6px' }}>→</span>
+      <span style={{ color: textTone(arrow), fontFamily: SW_FONTS.mono, margin: '0 6px' }}>→</span>
       <span style={{ color: SW_COLORS.muted }}>{action}</span>
     </span>
   );

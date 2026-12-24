@@ -72,8 +72,8 @@ export function ViewSwitch<T extends string>({
           style={{
             ...SW_TYPE.kicker,
             letterSpacing: '0.08em',
-            background: value === o.value ? SW_COLORS.brand : 'transparent',
-            color: value === o.value ? SW_COLORS.void : SW_COLORS.muted,
+            background: value === o.value ? SW_COLORS.brandFill : 'transparent',
+            color: value === o.value ? SW_COLORS.onBrand : SW_COLORS.muted,
             border: 'none',
             padding: '7px 13px',
             display: 'inline-flex',

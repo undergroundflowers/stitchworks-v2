@@ -1,95 +1,133 @@
 /**
- * Design tokens — single source of truth for colours, fonts, radii, shadows.
- * Plain objects so they read clearly in inline styles, typed `as const` so
- * TypeScript catches typos at the call site.
+ * Design tokens — the app's names for its colours, fonts, radii and shadows.
  *
- * These are now genuinely constant. The old "vibe" system (industrial /
- * workshop / arcade) mutated SW_COLORS, SW_FONTS and SW_RADIUS in place at
- * runtime, which is why callers were forbidden from hoisting token reads into
- * module-level consts. That system is gone, so the values below are the values
- * the app renders with — no runtime rewriting, no stale-capture hazard.
+ * Colours and shadows are CSS variables whose values live in `theme.css`, one
+ * set per theme, so switching theme repaints the app without re-rendering it
+ * (a running simulation is not disturbed). Because a colour here is a
+ * `var(--…)` string it cannot be parsed or have hex alpha glued on: derive
+ * with `alpha()` / `darken()` from `color-utils.ts`.
+ *
+ * Comments below give each token's ROLE. Pick by role, never by how a value
+ * happens to look in one theme.
  */
 import type { CSSProperties } from 'react';
 
 export const SW_COLORS = {
-  // Surface — "Control Room": a dark instrument ground. `paper` is the ground
-  // and `ink` the near-white foreground, so the two anchors swap job versus
-  // the old light system. Five surface values, each a real step apart (the old
-  // paper === paperDeep made every ghost/secondary hover invisible).
-  ink: '#E8EDF5',
-  paper: '#0B0F16',
-  paperDeep: '#131924',
-  paperEdge: '#1E2634',
-  steel: '#161D29',
-  steelLite: '#212B3A',
-  /** Deepest ground — the canvas stage and segmented-control wells sit a full
-   *  step below `paper` so floating panels read as glass above the floor. */
-  void: '#07090E',
+  /** Foreground: headings, values, body text. */
+  ink: 'var(--sw-ink)',
+  /** Cards, fields, bars: the surface work happens on. */
+  paper: 'var(--sw-paper)',
+  /** The page behind the cards, and wells inside them. */
+  paperDeep: 'var(--sw-paper-deep)',
+  paperEdge: 'var(--sw-paper-edge)',
+  /** Side panels and floating HUD panels. */
+  steel: 'var(--sw-steel)',
+  steelLite: 'var(--sw-steel-lite)',
+  /** Deepest ground: the canvas stage and segmented-control wells. A surface;
+   *  for text on a brand fill use `onBrand`. */
+  void: 'var(--sw-void)',
 
-  // Brand — the one colour that means "act on this", lifted for legibility on
-  // a dark ground. brandLite inverts from a pale tint to a dark tinted well.
-  brand: '#FF6B35',
-  brandDeep: '#E04E18',
-  brandLite: '#2A1710',
+  // Brand — the one colour that means "act on this".
+  brand: 'var(--sw-brand)',
+  brandDeep: 'var(--sw-brand-deep)',
+  /** Tinted well behind brand-coloured text. */
+  brandLite: 'var(--sw-brand-lite)',
   /** Hairline for brand-tinted chips/wells — brand at 1/3 alpha, so the edge
    *  reads orange without competing with a solid brand fill. */
-  brandEdge: '#FF6B3555',
-  /** Brand-tinted *text* on dark wells. Solid `brand` at 12–13px on
-   *  `brandLite` sits below 4.5:1; this lifted tint is the readable form. */
-  brandText: '#FF9E77',
+  brandEdge: 'var(--sw-brand-edge)',
+  /** Brand-tinted *text* on `brandLite` and other wells. */
+  brandText: 'var(--sw-brand-text)',
+  /** Solid brand GROUND: primary buttons, active tabs, the logo. `brand` itself
+   *  is for text, lines and marks, which need more contrast on a light page. */
+  brandFill: 'var(--sw-brand-fill)',
+  brandFillHover: 'var(--sw-brand-fill-hover)',
+  /** Text and glyphs on `brandFill`. */
+  onBrand: 'var(--sw-on-brand)',
+  /** The same, for primary Buttons and the logo, which dark sets in white. */
+  onAction: 'var(--sw-on-action)',
+
+  // The navigation rail.
+  rail: 'var(--sw-rail)',
+  railInk: 'var(--sw-rail-ink)',
+  railText: 'var(--sw-rail-text)',
+  railHover: 'var(--sw-rail-hover)',
+  railActive: 'var(--sw-rail-active)',
+  railActiveText: 'var(--sw-rail-active-text)',
+  railLine: 'var(--sw-rail-line)',
 
   // Data palette — named after garment-factory artefacts so they're memorable.
-  // Generated, not picked: oklch(0.74 0.145 H) with H stepping 36° from 170 to
-  // 350. Constant lightness and chroma means no hue shouts louder than another
-  // as adjacent solid fills, and confining the arc to the cool half makes
-  // collision with the green/amber/red status ramp structurally impossible.
-  thread: '#20C3AC', // H170 · QC, inspection
-  fabric: '#12B4DC', // H206 · cutting, spreading
-  bobbin: '#5AA2F0', // H242 · sewing floor, overlock
-  press: '#8E93F2', // H278 · finishing, pressing
-  trim: '#C685E4', // H314 · storage, materials
-  ship: '#F27FA8', // H350 · outbound, dispatch
+  // Cool hues only, so a department can never be mistaken for a status.
+  thread: 'var(--sw-thread)', // QC, inspection
+  fabric: 'var(--sw-fabric)', // cutting, spreading
+  bobbin: 'var(--sw-bobbin)', // sewing floor, overlock
+  press: 'var(--sw-press)', // finishing, pressing
+  trim: 'var(--sw-trim)', // storage, materials
+  ship: 'var(--sw-ship)', // outbound, dispatch
 
   // Status — the utilisation ramp. Warm on purpose: the data palette is cool,
   // so status can never be mistaken for a department.
-  ok: '#2BD07E', // util < 60% · flowing
-  warn: '#FFB223', // 60–85% · warming
-  alarm: '#FF4D55', // >= 85% · choked
-  // Pressed/hover shades of ok/alarm — mirrors brandDeep so Button hover
-  // states retheme with vibes instead of hardcoding.
-  okDeep: '#1FA862',
-  alarmDeep: '#D63B44',
-  /** Dark red-tinted well — the ground for bottleneck callouts, error chips
-   *  and "what to fix" advice cards. A surface, never a text colour. */
-  alarmWell: '#1C1114',
+  ok: 'var(--sw-ok)', // util < 60% · flowing
+  /** Amber FILL. For amber words use `warnText`, or `textTone()` on a variable. */
+  warn: 'var(--sw-warn)', // 60–85% · warming
+  warnText: 'var(--sw-warn-text)',
+  /** Text on a solid `warn` fill. */
+  onWarn: 'var(--sw-on-warn)',
+  alarm: 'var(--sw-alarm)', // >= 85% · choked
+  // Pressed/hover shades of ok/alarm — mirrors brandDeep.
+  okDeep: 'var(--sw-ok-deep)',
+  alarmDeep: 'var(--sw-alarm-deep)',
+  /** Red-tinted well — the ground for bottleneck callouts, error chips and
+   *  "what to fix" advice cards. A surface, never a text colour. */
+  alarmWell: 'var(--sw-alarm-well)',
 
-  // UI grays — alpha on `ink`.
-  line: '#E8EDF566',
-  muted: '#E8EDF599',
-  faint: '#E8EDF54F',
+  // UI greys.
+  line: 'var(--sw-line)',
+  muted: 'var(--sw-muted)',
+  faint: 'var(--sw-faint)',
+  /** Placeholder and side notes in HUD dropdowns. */
+  hudMeta: 'var(--sw-hud-meta)',
   /** Hairline for gridlines and disabled ticks — never text. */
-  lineSoft: '#E8EDF52E',
+  lineSoft: 'var(--sw-line-soft)',
   /** Canvas grid, cell tier — the dominant ruling on every canvas. Far
    *  fainter than `lineSoft`: a floor grid is a ruler you consult, not a
    *  structure you read, and at 40px pitch it covers the whole viewport. */
-  gridLine: '#E8EDF512',
+  gridLine: 'var(--sw-grid-line)',
   /** Canvas grid, sub-cell tier. Drawn under the cell tier so cell
    *  boundaries stay visually dominant as the grid subdivides on zoom. */
-  gridLineSub: '#E8EDF508',
+  gridLineSub: 'var(--sw-grid-line-sub)',
   /** Canvas grid, axis tier — the `x = 0` and `y = 0` rules. Several steps
    *  up from `gridLine` because these two lines are the only ones the user
    *  has to be able to pick out of the lattice: they are what the
    *  Inspector's "Position (cells)" numbers are measured from. */
-  gridAxis: '#E8EDF54F',
+  gridAxis: 'var(--sw-grid-axis)',
   /** Cell-coordinate tick labels along the axes, and the origin marker. */
-  gridAxisText: '#E8EDF599',
-  /**
-   * Modal/dialog backdrop. NOT ink-alpha: on a dark ground `ink` is the light
-   * end, so an ink-alpha scrim would paint a white wash over the app instead
-   * of dimming it. Derived from the ground.
-   */
-  overlay: '#04070CB8',
+  gridAxisText: 'var(--sw-grid-axis-text)',
+  /** Modal/dialog backdrop. */
+  overlay: 'var(--sw-overlay)',
+
+  /** Lit centre and falloff of the Builder's canvas ground. */
+  canvasHi: 'var(--sw-canvas-hi)',
+  canvasLo: 'var(--sw-canvas-lo)',
+
+  // The Run floor. Its labels float over the stage rather than sit on a card.
+  /** Lit centre and falloff of the floor's radial ground. */
+  stageHi: 'var(--sw-stage-hi)',
+  stageLo: 'var(--sw-stage-lo)',
+  /** Station labels and callouts on the floor. */
+  stagePanel: 'var(--sw-stage-panel)',
+  /** Text, glyphs and hairlines (through `alpha()`) on `stagePanel`. */
+  stageInk: 'var(--sw-stage-ink)',
+  /** Stat tiles in the Run HUD. */
+  stageCard: 'var(--sw-stage-card)',
+  /** Secondary text on `stagePanel`. */
+  stageText: 'var(--sw-stage-text)',
+  /** Outline of people, bundles and carts on the floor. */
+  spriteEdge: 'var(--sw-sprite-edge)',
 } as const;
+
+const pmlFill = (c: string) => `color-mix(in srgb, var(--sw-pml-${c}) 14%, transparent)`;
+/** Glyph on the two categories whose dark-theme solid is itself light. */
+const PML_ON_LIGHT = 'var(--sw-pml-on-light)';
 
 /**
  * Accent + well per PML block category — the colour vocabulary of the PROCESS
@@ -104,13 +142,13 @@ export const SW_COLORS = {
  * `domain` imports from `design`, not the reverse, and a type import back the
  * other way would invert that. Callers coalesce a miss to a neutral surface.
  */
-export const PML_CATEGORY_TINT: Record<string, { fill: string; stroke: string }> = {
-  lifecycle: { fill: 'rgba(242,193,46,0.14)', stroke: '#F2C12E' },
-  buffer:    { fill: 'rgba(61,110,229,0.14)', stroke: '#3D6EE5' },
-  service:   { fill: 'rgba(230,57,70,0.14)',  stroke: '#E63946' },
-  routing:   { fill: 'rgba(31,179,107,0.14)', stroke: '#1FB36B' },
-  batch:     { fill: 'rgba(126,91,239,0.14)', stroke: '#7E5BEF' },
-  movement:  { fill: 'rgba(200,145,94,0.14)', stroke: '#C8915E' },
+export const PML_CATEGORY_TINT: Record<string, { fill: string; stroke: string; on: string }> = {
+  lifecycle: { fill: pmlFill('lifecycle'), stroke: 'var(--sw-pml-lifecycle)', on: PML_ON_LIGHT },
+  buffer:    { fill: pmlFill('buffer'), stroke: 'var(--sw-pml-buffer)', on: '#FFFFFF' },
+  service:   { fill: pmlFill('service'), stroke: 'var(--sw-pml-service)', on: '#FFFFFF' },
+  routing:   { fill: pmlFill('routing'), stroke: 'var(--sw-pml-routing)', on: '#FFFFFF' },
+  batch:     { fill: pmlFill('batch'), stroke: 'var(--sw-pml-batch)', on: '#FFFFFF' },
+  movement:  { fill: pmlFill('movement'), stroke: 'var(--sw-pml-movement)', on: PML_ON_LIGHT },
 };
 
 /**
@@ -134,22 +172,17 @@ export const SW_FONTS = {
  */
 export const SW_RADIUS = { sm: 6, md: 10, lg: 14, xl: 22 } as const;
 
-/**
- * Shadows barely read on a near-black ground, so separation is carried by a 1px
- * hairline plus a real surface-value step. Cards lift with a 1px white-3% top
- * inset rather than a blur; the heavier steps exist only to rank floating
- * things above each other.
- */
+/** Elevation, lowest to highest. Values are per theme, in `theme.css`. */
 export const SW_SHADOWS = {
-  card: 'inset 0 1px 0 rgba(255,255,255,0.03), 0 1px 2px rgba(0,0,0,0.40)',
-  pop: '0 2px 8px rgba(0,0,0,0.50)',
-  hi: '0 12px 32px rgba(0,0,0,0.65)',
+  card: 'var(--sw-shadow-card)',
+  pop: 'var(--sw-shadow-pop)',
+  hi: 'var(--sw-shadow-hi)',
   /** Floating popovers/tooltips anchored to content. */
-  float: '0 6px 18px rgba(0,0,0,0.55)',
+  float: 'var(--sw-shadow-float)',
   /** Modal/dialog panels above a backdrop. */
-  overlay: '0 24px 64px rgba(0,0,0,0.70)',
+  overlay: 'var(--sw-shadow-overlay)',
   /** HUD dropdown panels (select menus, pickers) and canvas panels. */
-  hud: '0 8px 24px rgba(0,0,0,0.60)',
+  hud: 'var(--sw-shadow-hud)',
 } as const;
 
 /**

@@ -185,7 +185,7 @@ export function NewGarmentTemplateDialog({ onCancel, onCreate }: NewGarmentTempl
 
           <label style={{ gridColumn: '1 / 3' }}>
             <div style={labelStyle}>
-              OPERATIONS · one per line · <span style={{ fontWeight: 600, opacity: 0.7 }}>Name | SMV | Machine</span>
+              OPERATIONS · one per line · <span style={{ fontWeight: 600, opacity: 'var(--sw-hint-opacity)' }}>Name | SMV | Machine</span>
             </div>
             <textarea
               value={opsText}

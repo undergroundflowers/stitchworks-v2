@@ -266,7 +266,7 @@ function ModelRowView({ row, alt }: { row: ModelRow; alt: boolean }) {
             fontSize: 9,
             fontWeight: 800,
             letterSpacing: '0.08em',
-            color: exact ? SW_COLORS.ok : SW_COLORS.warn,
+            color: exact ? SW_COLORS.ok : SW_COLORS.warnText,
             marginRight: 6,
           }}
         >

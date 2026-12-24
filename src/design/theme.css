@@ -1,0 +1,260 @@
+/* The app's two colour themes. Light is the default; dark is opt-in through
+   `data-theme="dark"` on <html>, which `theme.ts` owns.
+
+   Components never read these directly: `tokens.ts` names them (SW_COLORS.brand
+   is `var(--sw-brand)`). Both blocks must define the same set of variables;
+   `theme.test.ts` checks that, and the contrast of the light set. */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces. White is reserved for the thing being worked on (cards, stations,
+     fields); panels and the page sit behind it on cool navy-tinted greys. */
+  --sw-ink: #14213d;
+  --sw-paper: #ffffff;
+  --sw-paper-deep: #edf1f7;
+  --sw-paper-edge: #dce3ed;
+  --sw-steel: #f6f8fb;
+  --sw-steel-lite: #e4eaf3;
+  --sw-void: #e4eaf3;
+
+  /* Brand. Fills are the same orange as the dark theme, labelled in navy (its
+     complement, and the only text that reads on it). Orange text, lines and
+     marks use a deeper cut that holds 4.5:1 on white. */
+  --sw-brand: #b23a06;
+  --sw-brand-deep: #9c3305;
+  --sw-brand-lite: #fdebe1;
+  --sw-brand-edge: #b23a0655;
+  --sw-brand-text: #a83605;
+  --sw-brand-fill: #ff6b35;
+  --sw-brand-fill-hover: #f4581f;
+  --sw-on-brand: #14213d;
+  --sw-on-action: #14213d;
+
+  --sw-rail: #ffffff;
+  --sw-rail-ink: #14213d;
+  --sw-rail-text: #4a5870;
+  --sw-rail-hover: #edf1f7;
+  --sw-rail-active: #fdebe1;
+  --sw-rail-active-text: #a83605;
+  --sw-rail-line: #cdd6e2;
+
+  /* Departments: the dark theme's hues, darkened until they work as text. */
+  --sw-thread: #0b7a6c;
+  --sw-fabric: #0a6f8f;
+  --sw-bobbin: #2463c4;
+  --sw-press: #5b52c9;
+  --sw-trim: #8f3fb3;
+  --sw-ship: #b83a6f;
+
+  /* Status. Amber cannot be both a clear fill and readable text on white, so
+     it is the one status with a separate text shade. */
+  --sw-ok: #147a48;
+  --sw-ok-deep: #0e5c36;
+  --sw-warn: #c08000;
+  --sw-warn-text: #855800;
+  --sw-on-warn: #14213d;
+  --sw-well-text-mix: 70%;
+  --sw-alarm: #c92a3b;
+  --sw-alarm-deep: #a31d2c;
+  --sw-alarm-well: #fdecee;
+
+  /* Greys. Opaque, so text keeps its contrast on any surface. */
+  --sw-line: #bcc7d6;
+  --sw-line-soft: #d9e0ea;
+  --sw-muted: #4a5870;
+  --sw-faint: #5f6c83;
+  --sw-hud-meta: #56637a;
+  --sw-hint-opacity: 1;
+  --sw-grid-line: #14213d14;
+  --sw-grid-line-sub: #14213d0a;
+  --sw-grid-axis: #14213d59;
+  --sw-grid-axis-text: #4a5870;
+  --sw-overlay: #14213d73;
+
+  /* The factory floor, and labels floating on it. */
+  --sw-canvas-hi: #fbfcfe;
+  --sw-canvas-lo: #eef2f8;
+  /* Tint of a sewing line's outline: it covers most of the canvas. */
+  --sw-band-opacity: 0.03;
+  /* How far fixtures outside the sewing line recede on the Run floor. */
+  --sw-ambient-3d: 0.9;
+  --sw-ambient-2d: 0.92;
+  /* Overlapping heat blobs add up: like ink on paper here, like light on dark. */
+  --sw-heat-blend: multiply;
+  --sw-heat-opacity: 0.6;
+  --sw-stage-hi: #f8fafd;
+  --sw-stage-lo: #e4eaf3;
+  --sw-stage-panel: #ffffff;
+  --sw-stage-card: #ffffffe0;
+  --sw-stage-ink: #14213d;
+  --sw-stage-text: #4a5870;
+  --sw-sprite-edge: #46536b;
+
+  /* Machine sprites. */
+  --sw-iso-cream: #ffffff;
+  --sw-iso-cream-hi: #ffffff;
+  --sw-iso-cream-lo: #c3cedd;
+  --sw-iso-ink: #7484a0;
+  --sw-iso-steel: #8a99b0;
+  --sw-iso-edge: #a9b6c8;
+  --sw-iso-paper: #f3f6fa;
+  --sw-iso-paper-shade: #cbd5e2;
+  --sw-iso-head: #d3dce8;
+  --sw-iso-head-lo: #a9b6c8;
+  --sw-iso-metal: #3f4d66;
+  --sw-iso-metal-lo: #46536b;
+
+  /* Process blocks: solid mark, tinted well, and the glyph on the solid. */
+  --sw-pml-lifecycle: #8a6100;
+  --sw-pml-buffer: #2f5fd0;
+  --sw-pml-service: #c42836;
+  --sw-pml-routing: #147a48;
+  --sw-pml-batch: #6843d6;
+  --sw-pml-movement: #8f5a24;
+  --sw-pml-on-light: #ffffff;
+
+  /* Generated-code panel. */
+  --sw-code-bg: #ffffff;
+  --sw-code-bar: #f6f8fb;
+  --sw-code-edge: #d9e0ea;
+  --sw-code-edge-hi: #bcc7d6;
+  --sw-code-text: #14213d;
+  --sw-code-ui: #4a5870;
+  --sw-code-gutter: #5f6c83;
+  --sw-code-comment: #5f6c83;
+  --sw-code-keyword: #7a35a8;
+  --sw-code-type: #147a48;
+  --sw-code-string: #a83605;
+  --sw-code-number: #855800;
+
+  /* Elevation: navy-tinted and soft, because on a light ground a black shadow
+     reads as dirt. */
+  --sw-shadow-card: 0 1px 2px rgba(20, 33, 61, 0.06);
+  --sw-shadow-pop: 0 2px 8px rgba(20, 33, 61, 0.12);
+  --sw-shadow-hi: 0 12px 32px rgba(20, 33, 61, 0.18);
+  --sw-shadow-float: 0 6px 18px rgba(20, 33, 61, 0.14);
+  --sw-shadow-overlay: 0 24px 64px rgba(20, 33, 61, 0.24);
+  --sw-shadow-hud: 0 6px 20px rgba(20, 33, 61, 0.12);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* "Control Room": a dark instrument ground. Surfaces are each a real step
+     apart; the canvas stage sits a full step below `paper`. */
+  --sw-ink: #e8edf5;
+  --sw-paper: #0b0f16;
+  --sw-paper-deep: #131924;
+  --sw-paper-edge: #1e2634;
+  --sw-steel: #161d29;
+  --sw-steel-lite: #212b3a;
+  --sw-void: #07090e;
+
+  --sw-brand: #ff6b35;
+  --sw-brand-deep: #e04e18;
+  --sw-brand-lite: #2a1710;
+  --sw-brand-edge: #ff6b3555;
+  --sw-brand-text: #ff9e77;
+  --sw-brand-fill: #ff6b35;
+  --sw-brand-fill-hover: #e04e18;
+  --sw-on-brand: #07090e;
+  --sw-on-action: #ffffff;
+
+  --sw-rail: #0b0f16;
+  --sw-rail-ink: #e8edf5;
+  --sw-rail-text: #e8edf5bf;
+  --sw-rail-hover: #161d29;
+  --sw-rail-active: #2a1710;
+  --sw-rail-active-text: #ff9e77;
+  --sw-rail-line: #e8edf52e;
+
+  /* oklch(0.74 0.145 H), H stepping 36° from 170 to 350: equal lightness, so
+     no hue shouts, and confined to the cool half, clear of the status ramp. */
+  --sw-thread: #20c3ac;
+  --sw-fabric: #12b4dc;
+  --sw-bobbin: #5aa2f0;
+  --sw-press: #8e93f2;
+  --sw-trim: #c685e4;
+  --sw-ship: #f27fa8;
+
+  --sw-ok: #2bd07e;
+  --sw-ok-deep: #1fa862;
+  --sw-warn: #ffb223;
+  --sw-warn-text: #ffb223;
+  --sw-on-warn: #0b0f16;
+  --sw-well-text-mix: 100%;
+  --sw-alarm: #ff4d55;
+  --sw-alarm-deep: #d63b44;
+  --sw-alarm-well: #1c1114;
+
+  --sw-line: #e8edf566;
+  --sw-line-soft: #e8edf52e;
+  --sw-muted: #e8edf599;
+  --sw-faint: #e8edf54f;
+  --sw-hud-meta: #e8edf570;
+  --sw-hint-opacity: 0.65;
+  --sw-grid-line: #e8edf512;
+  --sw-grid-line-sub: #e8edf508;
+  --sw-grid-axis: #e8edf54f;
+  --sw-grid-axis-text: #e8edf599;
+  --sw-overlay: #04070cb8;
+
+  --sw-canvas-hi: rgba(19, 25, 36, 0.55);
+  --sw-canvas-lo: #07090e;
+  --sw-band-opacity: 0.08;
+  --sw-ambient-3d: 0.78;
+  --sw-ambient-2d: 0.5;
+  --sw-heat-blend: screen;
+  --sw-heat-opacity: 1;
+  --sw-stage-hi: #182231;
+  --sw-stage-lo: #0a0d12;
+  --sw-stage-panel: #0a0d12;
+  --sw-stage-card: #ffffff08;
+  --sw-stage-ink: #ffffff;
+  --sw-stage-text: #ffffff80;
+  --sw-sprite-edge: #0f1419;
+
+  --sw-iso-cream: #2a3444;
+  --sw-iso-cream-hi: #3a4658;
+  --sw-iso-cream-lo: #1e2634;
+  --sw-iso-ink: #080b11;
+  --sw-iso-steel: #4a5768;
+  --sw-iso-edge: #131924;
+  --sw-iso-paper: #232d3d;
+  --sw-iso-paper-shade: #1a222e;
+  --sw-iso-head: #8794a6;
+  --sw-iso-head-lo: #5c6875;
+  --sw-iso-metal: #8794a6;
+  --sw-iso-metal-lo: #5c6875;
+
+  --sw-pml-lifecycle: #f2c12e;
+  --sw-pml-buffer: #3d6ee5;
+  --sw-pml-service: #e63946;
+  --sw-pml-routing: #1fb36b;
+  --sw-pml-batch: #7e5bef;
+  --sw-pml-movement: #c8915e;
+  --sw-pml-on-light: #1a1a1a;
+
+  --sw-code-bg: #0e1116;
+  --sw-code-bar: #161b22;
+  --sw-code-edge: #1f2530;
+  --sw-code-edge-hi: #2a3340;
+  --sw-code-text: #d8dee9;
+  --sw-code-ui: #c0c8d4;
+  --sw-code-gutter: #3d4856;
+  --sw-code-comment: #6b7480;
+  --sw-code-keyword: #c792ea;
+  --sw-code-type: #82d3a3;
+  --sw-code-string: #ffb86c;
+  --sw-code-number: #ffd479;
+
+  /* Shadows barely read on near-black, so cards lift with a white-3% top inset
+     and the heavier steps only rank floating things above each other. */
+  --sw-shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sw-shadow-pop: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --sw-shadow-hi: 0 12px 32px rgba(0, 0, 0, 0.65);
+  --sw-shadow-float: 0 6px 18px rgba(0, 0, 0, 0.55);
+  --sw-shadow-overlay: 0 24px 64px rgba(0, 0, 0, 0.7);
+  --sw-shadow-hud: 0 8px 24px rgba(0, 0, 0, 0.6);
+}

@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { PmlIconComponent } from '../assets/pml-icons';
 import { PML_CATEGORY_TINT, SW_COLORS } from '../design/tokens';
-import { contrastInk } from '../design/color-utils';
 
 /** Canvas size of a block face — the same square `processLayout` seeds. */
 export const PML_FACE_SIZE = 56;
@@ -60,7 +59,7 @@ export function PmlBlockFace({
     fill: SW_COLORS.paper,
     stroke: SW_COLORS.line,
   };
-  const ink = contrastInk(tint.stroke);
+  const ink = tint.on;
   const iconSize = size * ICON_RATIO;
 
   return (

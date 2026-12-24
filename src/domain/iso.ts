@@ -171,37 +171,41 @@ export function isoProjR(
 /**
  * Palette for the isometric sprites. Kept separate from SW_COLORS because these
  * are pigments for drawing objects (a machine body, a table top, a thread cone)
- * rather than UI roles, and they must not retheme when the vibe changes — a
- * sewing machine is the same colour in every theme.
+ * rather than UI roles. Values live in `design/theme.css`: slate machinery on
+ * the dark floor, white machinery on the light one.
  *
- * "Control Room" reads the floor as desaturated slate so that saturation always
+ * Both themes draw the machinery desaturated so that saturation always
  * means *state*: a choked station is the brightest thing on the stage precisely
  * because the machinery around it is not competing. The `cream*` names are kept
- * (the sprite modules reference them at ~200 call sites) but now carry slate
- * values — the machine-body ramp, light to dark.
+ * (the sprite modules reference them at ~200 call sites) but now carry
+ * neutral values — the machine-body ramp, light to dark.
  */
 export const SW_PAL = {
-  cream: '#2A3444',
-  creamHi: '#3A4658',
-  creamLo: '#1E2634',
-  ink: '#080B11',
-  steel: '#4A5768',
-  edge: '#131924',
+  cream: 'var(--sw-iso-cream)',
+  creamHi: 'var(--sw-iso-cream-hi)',
+  creamLo: 'var(--sw-iso-cream-lo)',
+  ink: 'var(--sw-iso-ink)',
+  steel: 'var(--sw-iso-steel)',
+  edge: 'var(--sw-iso-edge)',
   // Accent details — thread cones, spool caps, control panels. These are the one
   // place colour is allowed on a sprite, so they come from the app palette:
   // alarm, bobbin, warn and ok respectively.
-  red: '#FF4D55',
-  redLo: '#D63B44',
-  blue: '#5AA2F0',
-  blueLo: '#3A7DC9',
-  yellow: '#FFB223',
-  yellowLo: '#C9861A',
-  green: '#2BD07E',
+  red: 'var(--sw-alarm)',
+  redLo: 'var(--sw-alarm-deep)',
+  blue: 'var(--sw-bobbin)',
+  blueLo: 'color-mix(in srgb, var(--sw-bobbin) 80%, black)',
+  yellow: 'var(--sw-warn)',
+  yellowLo: 'color-mix(in srgb, var(--sw-warn) 78%, black)',
+  green: 'var(--sw-ok)',
   // Work surfaces — table tops, cutting beds.
-  paper: '#232D3D',
-  paperShade: '#1A222E',
-  metal: '#8794A6',
-  metalLo: '#5C6875',
+  paper: 'var(--sw-iso-paper)',
+  paperShade: 'var(--sw-iso-paper-shade)',
+  // The machine head standing on a table.
+  head: 'var(--sw-iso-head)',
+  headLo: 'var(--sw-iso-head-lo)',
+  // Marks and codes painted on a fixture's top face.
+  metal: 'var(--sw-iso-metal)',
+  metalLo: 'var(--sw-iso-metal-lo)',
   wood: '#8A6A4A',
   woodLo: '#5E452C',
 } as const;
@@ -305,7 +309,12 @@ export function CuboidFaces({ w, d, h, top, left, right, stroke, r = 0 }: Cuboid
 
 // Convenience: lighten/darken
 export function shade(color: string, amt: number): string {
-  // tiny shader — return a hex tinted toward black or white by amt (-1..1)
+  // tiny shader — tint toward black or white by amt (-1..1). Token colours are
+  // CSS variables only the browser can resolve, so those become a color-mix().
+  if (!color.startsWith('#')) {
+    const keep = Math.round((1 - Math.min(1, Math.abs(amt))) * 1000) / 10;
+    return `color-mix(in srgb, ${color} ${keep}%, ${amt > 0 ? 'white' : 'black'})`;
+  }
   const c = color.replace('#', '');
   const r = parseInt(c.slice(0, 2), 16),
     g = parseInt(c.slice(2, 4), 16),
@@ -400,7 +409,7 @@ function machineBox(family: GlyphFamily, code: string): IsoDrawFn {
       createElement(
         'g',
         { transform: `translate(${isoProjR(ox, oy, 0, r, w, d).sx - isoProjR(0, 0, 0, r, w, d).sx}, ${isoProjR(ox, oy, tableH, r, w, d).sy - isoProjR(0, 0, 0, r, w, d).sy})` },
-        CuboidFaces({ w: hw, d: hd, h: h * 0.45, top: SW_PAL.metal, left: SW_PAL.metalLo, right: SW_PAL.metal, r }),
+        CuboidFaces({ w: hw, d: hd, h: h * 0.45, top: SW_PAL.head, left: SW_PAL.headLo, right: SW_PAL.head, r }),
       ),
       topFaceMark(w, d, h, r, family, code),
     );

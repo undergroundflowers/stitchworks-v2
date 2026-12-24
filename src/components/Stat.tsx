@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_SHADOWS, SW_TYPE } from '../design/tokens';
+import { textTone } from '../design/color-utils';
 
 interface StatProps {
   /**
@@ -84,13 +85,13 @@ export function Stat({
             </InfoButton>
           )}
         </span>
-        {icon && <span style={{ fontSize: 14, color }}>{icon}</span>}
+        {icon && <span style={{ fontSize: 14, color: textTone(color) }}>{icon}</span>}
       </div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
         <span
           style={{
             ...(big ? SW_TYPE.display : SW_TYPE.displaySm),
-            color,
+            color: textTone(color),
           }}
         >
           {value}
@@ -186,8 +187,8 @@ function InfoButton({ label, children }: { label: string; children: ReactNode })
           // Open state is a brand fill, not `ink`: an ink chip on this ground
           // is a near-white dot, and it used to carry near-white `#fff` glyphs
           // — the "i" vanished exactly when it was active.
-          background: open ? SW_COLORS.brand : 'transparent',
-          color: open ? SW_COLORS.paper : SW_COLORS.muted,
+          background: open ? SW_COLORS.brandFill : 'transparent',
+          color: open ? SW_COLORS.onBrand : SW_COLORS.muted,
           border: `1px solid ${open ? SW_COLORS.brand : SW_COLORS.line}`,
           borderRadius: 999,
           fontSize: 9,

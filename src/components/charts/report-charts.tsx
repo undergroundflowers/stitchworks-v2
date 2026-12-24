@@ -20,6 +20,7 @@
 import { memo, type ReactNode } from 'react';
 import { Stat } from '../Stat';
 import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_TYPE } from '../../design/tokens';
+import { alpha } from '../../design/color-utils';
 import type { AggregateKpis } from '../../simulation';
 
 export interface KpiTileProps {
@@ -312,7 +313,7 @@ function CumulativeOutputChartBase({ history, targetPerHr = 0, warmupMin = 0 }: 
       {/* Warm-up region — first traversal time, shaded grey */}
       {warmupMin > 0 && warmupMin < maxT && (
         <>
-          <rect x={padL} y={padT} width={xs(warmupMin) - padL} height={innerH} fill="#0F141908" />
+          <rect x={padL} y={padT} width={xs(warmupMin) - padL} height={innerH} fill={alpha(SW_COLORS.spriteEdge, 0.06)} />
           <line x1={xs(warmupMin)} y1={padT} x2={xs(warmupMin)} y2={padT + innerH} stroke={SW_COLORS.faint} strokeDasharray="3 3" />
           <text x={xs(warmupMin) + 4} y={padT + 11} fill={SW_COLORS.muted} fontSize="9" fontFamily={SW_FONTS.mono} fontWeight={700}>
             WARM-UP {Math.round(warmupMin)}m
@@ -356,8 +357,8 @@ function CumulativeOutputChartBase({ history, targetPerHr = 0, warmupMin = 0 }: 
       {/* Final-value callout */}
       <g>
         <circle cx={xs(finalPt.time)} cy={ys(finalPt.produced)} r={3.5} fill={SW_COLORS.brand} />
-        <rect x={xs(finalPt.time) + 6} y={ys(finalPt.produced) - 9} width={48} height={18} rx={3} fill={SW_COLORS.brand} />
-        <text x={xs(finalPt.time) + 30} y={ys(finalPt.produced) + 4} textAnchor="middle" fill="#fff" fontSize="10" fontWeight={800} fontFamily={SW_FONTS.mono}>
+        <rect x={xs(finalPt.time) + 6} y={ys(finalPt.produced) - 9} width={48} height={18} rx={3} fill={SW_COLORS.brandFill} />
+        <text x={xs(finalPt.time) + 30} y={ys(finalPt.produced) + 4} textAnchor="middle" fill={SW_COLORS.onAction} fontSize="10" fontWeight={800} fontFamily={SW_FONTS.mono}>
           {Math.round(finalPt.produced).toLocaleString()}
         </text>
       </g>
@@ -395,7 +396,7 @@ function ThroughputChartBase({ history, targetPerHr = 0, warmupMin = 0 }: Histor
   return (
     <svg viewBox={`0 0 ${w} ${h}`} style={{ width:'100%' }}>
       {warmupMin > 0 && warmupMin < maxT && (
-        <rect x={padL} y={padT} width={xs(warmupMin) - padL} height={innerH} fill="#0F141908" />
+        <rect x={padL} y={padT} width={xs(warmupMin) - padL} height={innerH} fill={alpha(SW_COLORS.spriteEdge, 0.06)} />
       )}
       {Array.from({ length: yTicks + 1 }).map((_, i) => {
         const v = (maxY / yTicks) * i;
@@ -423,7 +424,7 @@ function ThroughputChartBase({ history, targetPerHr = 0, warmupMin = 0 }: Histor
       {/* Filled area under throughput */}
       <path
         d={`M ${xs(history[0].time)} ${ys(0)} ${history.map((h) => `L ${xs(h.time)} ${ys(h.throughputPerHr)}`).join(' ')} L ${xs(finalPt.time)} ${ys(0)} Z`}
-        fill={`${SW_COLORS.ok}22`}
+        fill={alpha(SW_COLORS.ok, 0.13)}
       />
       <path
         d={history.map((h, i) => `${i ? 'L' : 'M'} ${xs(h.time)} ${ys(h.throughputPerHr)}`).join(' ')}
@@ -479,7 +480,7 @@ function WipChartBase({ history, meanWip }: { history: HistorySeries['history'];
       })}
       <path
         d={`M ${xs(history[0].time)} ${ys(0)} ${history.map((p) => `L ${xs(p.time)} ${ys(p.wip)}`).join(' ')} L ${xs(history[history.length - 1].time)} ${ys(0)} Z`}
-        fill={`${SW_COLORS.bobbin}22`}
+        fill={alpha(SW_COLORS.bobbin, 0.13)}
       />
       <path
         d={history.map((p, i) => `${i ? 'L' : 'M'} ${xs(p.time)} ${ys(p.wip)}`).join(' ')}
@@ -488,7 +489,7 @@ function WipChartBase({ history, meanWip }: { history: HistorySeries['history'];
       {meanWip > 0 && (
         <>
           <line x1={padL} y1={ys(meanWip)} x2={w - 8} y2={ys(meanWip)} stroke={SW_COLORS.warn} strokeWidth="1.5" strokeDasharray="5 4" />
-          <text x={w - 12} y={ys(meanWip) - 4} textAnchor="end" fill={SW_COLORS.warn} fontSize="9" fontFamily={SW_FONTS.mono} fontWeight={800}>
+          <text x={w - 12} y={ys(meanWip) - 4} textAnchor="end" fill={SW_COLORS.warnText} fontSize="9" fontFamily={SW_FONTS.mono} fontWeight={800}>
             x̄ {Math.round(meanWip).toLocaleString()}
           </text>
         </>
@@ -548,7 +549,7 @@ function LittlesLawPanelBase({
           <span style={{ ...SW_TYPE.kicker, fontWeight: 800, letterSpacing: '0.1em', color: SW_COLORS.muted }}>
             AGREEMENT
           </span>
-          <span style={{ fontFamily: SW_FONTS.mono, fontSize: 12, fontWeight: 900, color: withinTol ? SW_COLORS.ok : SW_COLORS.warn }}>
+          <span style={{ fontFamily: SW_FONTS.mono, fontSize: 12, fontWeight: 900, color: withinTol ? SW_COLORS.ok : SW_COLORS.warnText }}>
             {withinTol ? '✓ within ±15 %' : `⚠ ${deltaPct > 0 ? '+' : ''}${deltaPct.toFixed(0)} %`}
           </span>
         </div>

@@ -1,4 +1,5 @@
 import { SW_COLORS, SW_FONTS, SW_RADIUS, SW_TYPE } from '../design/tokens';
+import { alpha, textTone } from '../design/color-utils';
 import { Card, Button, SectionHeader, HideableBox, HudSelect, LineBalancePanel, LineSimEmpty, Tag } from '../components';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -403,7 +404,7 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
                         <td style={{ padding: '8px', textAlign: 'right', fontFamily: SW_FONTS.mono, color: SW_COLORS.muted }}>{obPlan.toLocaleString()}</td>
                         <td style={{ padding: '8px', textAlign: 'right', fontFamily: SW_FONTS.mono, fontWeight: 800, color: SW_COLORS.brand }}>{Math.round(simMean).toLocaleString()}</td>
                         <td style={{ padding: '8px', textAlign: 'right', fontFamily: SW_FONTS.mono }}>{(ratio * 100).toFixed(0)}%</td>
-                        <td style={{ padding: '8px', textAlign: 'center', fontWeight: 900, color: verdictColor }}>{verdict}</td>
+                        <td style={{ padding: '8px', textAlign: 'center', fontWeight: 900, color: textTone(verdictColor) }}>{verdict}</td>
                       </tr>
                     );
                   })}
@@ -663,7 +664,7 @@ export function ReportsPage({ embedded = false }: { embedded?: boolean } = {}) {
                     legend={[
                       { color: SW_COLORS.brand, label: 'Cumulative produced' },
                       { color: SW_COLORS.faint, label: 'Theoretical ceiling', dashed: true },
-                      { color: `${SW_COLORS.ink}0F`, label: 'Warm-up region' },
+                      { color: alpha(SW_COLORS.ink, 0.059), label: 'Warm-up region' },
                     ]}
                   />
                   <CumulativeOutputChart
@@ -1153,7 +1154,7 @@ function SaveScenarioModal({
                 border: `1px solid ${SW_COLORS.line}`,
                 borderRadius: SW_RADIUS.sm,
                 background: SW_COLORS.paperDeep,
-                colorScheme: 'dark',
+                colorScheme: 'inherit',
                 fontFamily: SW_FONTS.body,
                 fontSize: 13,
                 color: SW_COLORS.ink,
@@ -1163,7 +1164,7 @@ function SaveScenarioModal({
 
           <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             <span style={{ fontFamily: SW_FONTS.mono, fontSize: 10, fontWeight: 800, color: SW_COLORS.muted, letterSpacing: '1px' }}>
-              NOTES <span style={{ fontWeight: 500, opacity: 0.6 }}>(optional)</span>
+              NOTES <span style={{ fontWeight: 500, opacity: 'var(--sw-hint-opacity)' }}>(optional)</span>
             </span>
             <textarea
               value={notes}
@@ -1175,7 +1176,7 @@ function SaveScenarioModal({
                 border: `1px solid ${SW_COLORS.line}`,
                 borderRadius: SW_RADIUS.sm,
                 background: SW_COLORS.paperDeep,
-                colorScheme: 'dark',
+                colorScheme: 'inherit',
                 fontFamily: SW_FONTS.body,
                 fontSize: 13,
                 color: SW_COLORS.ink,
@@ -1335,7 +1336,7 @@ function PerLineKpiTable({
                 </tr>
               );
             })}
-            <tr style={{ borderTop: `2px solid ${SW_COLORS.line}`, background: '#ffffff04' }}>
+            <tr style={{ borderTop: `2px solid ${SW_COLORS.line}`, background: alpha(SW_COLORS.stageInk, 0.016) }}>
               <td style={{ padding: '8px', textAlign: 'left', fontWeight: 900, letterSpacing: '0.08em' }}>FACTORY</td>
               <td style={{ padding: '8px', textAlign: 'right', color: SW_COLORS.brand, fontWeight: 900 }}>
                 {Math.round(factoryAgg.producedPieces.mean * periodMultiplier).toLocaleString()}

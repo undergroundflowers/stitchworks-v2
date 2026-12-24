@@ -292,12 +292,12 @@ export function generateTsCode(twin: Twin): string {
 // ============================================================================
 
 const HL_COLORS = {
-  comment: '#6b7480',
-  keyword: '#c792ea',
-  type: '#82d3a3',
-  string: '#ffb86c',
-  number: '#ffd479',
-  text: '#d8dee9',
+  comment: 'var(--sw-code-comment)',
+  keyword: 'var(--sw-code-keyword)',
+  type: 'var(--sw-code-type)',
+  string: 'var(--sw-code-string)',
+  number: 'var(--sw-code-number)',
+  text: 'var(--sw-code-text)',
 };
 
 const KEYWORDS = new Set(['import', 'from', 'const', 'new', 'connect', 'sim']);
@@ -379,9 +379,9 @@ export function ProcessCodeView({ twin }: ProcessCodeViewProps) {
           bottom: 56,
           left: 14,
           zIndex: 6,
-          background: '#0e1116',
-          color: '#d8dee9',
-          border: '1px solid #1f2530',
+          background: 'var(--sw-code-bg)',
+          color: 'var(--sw-code-text)',
+          border: '1px solid var(--sw-code-edge)',
           borderRadius: 6,
           padding: '6px 10px',
           fontFamily: SW_FONTS.mono,
@@ -407,9 +407,9 @@ export function ProcessCodeView({ twin }: ProcessCodeViewProps) {
         maxHeight: '70vh',
         display: 'flex',
         flexDirection: 'column',
-        background: '#0e1116',
+        background: 'var(--sw-code-bg)',
         color: HL_COLORS.text,
-        border: '1px solid #1f2530',
+        border: '1px solid var(--sw-code-edge)',
         borderRadius: 8,
         boxShadow: '0 8px 24px rgba(15, 20, 25, 0.18)',
         overflow: 'hidden',
@@ -420,8 +420,8 @@ export function ProcessCodeView({ twin }: ProcessCodeViewProps) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          background: '#161b22',
-          borderBottom: '1px solid #1f2530',
+          background: 'var(--sw-code-bar)',
+          borderBottom: '1px solid var(--sw-code-edge)',
           padding: '8px 12px',
         }}
       >
@@ -432,7 +432,7 @@ export function ProcessCodeView({ twin }: ProcessCodeViewProps) {
               width: 8,
               height: 8,
               borderRadius: '50%',
-              background: SW_COLORS.brand,
+              background: SW_COLORS.brandFill,
             }}
           />
           <span
@@ -441,7 +441,7 @@ export function ProcessCodeView({ twin }: ProcessCodeViewProps) {
               fontSize: 10,
               fontWeight: 900,
               letterSpacing: '0.14em',
-              color: '#c0c8d4',
+              color: 'var(--sw-code-ui)',
             }}
           >
             GENERATED CODE · TypeScript
@@ -484,7 +484,7 @@ export function ProcessCodeView({ twin }: ProcessCodeViewProps) {
                   width: 28,
                   textAlign: 'right',
                   marginRight: 12,
-                  color: '#3d4856',
+                  color: 'var(--sw-code-gutter)',
                   userSelect: 'none',
                   flex: '0 0 auto',
                 }}
@@ -499,14 +499,14 @@ export function ProcessCodeView({ twin }: ProcessCodeViewProps) {
 
       <footer
         style={{
-          background: '#161b22',
-          borderTop: '1px solid #1f2530',
+          background: 'var(--sw-code-bar)',
+          borderTop: '1px solid var(--sw-code-edge)',
           padding: '6px 12px',
           fontFamily: SW_FONTS.mono,
           fontSize: 9,
           fontWeight: 700,
           letterSpacing: '0.1em',
-          color: '#6b7480',
+          color: 'var(--sw-code-comment)',
         }}
       >
         {twin.workstations.length} BLOCKS · {twin.connectors.length} WIRES · LIVE-UPDATES AS YOU EDIT
@@ -517,9 +517,9 @@ export function ProcessCodeView({ twin }: ProcessCodeViewProps) {
 
 function codeBtnStyle(active: boolean): React.CSSProperties {
   return {
-    background: active ? SW_COLORS.brand : 'transparent',
-    color: active ? '#fff' : '#c0c8d4',
-    border: '1px solid ' + (active ? SW_COLORS.brand : '#2a3340'),
+    background: active ? SW_COLORS.brandFill : 'transparent',
+    color: active ? SW_COLORS.onAction : 'var(--sw-code-ui)',
+    border: '1px solid ' + (active ? SW_COLORS.brand : 'var(--sw-code-edge-hi)'),
     borderRadius: 4,
     padding: '3px 8px',
     fontFamily: SW_FONTS.mono,
